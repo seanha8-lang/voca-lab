@@ -6256,26 +6256,33 @@ function sheetHTML(){
     var pAv = mascotSVG(78, { animal: pr.avatar || 'animal_duck', body: 'body_natural', eyes: 'eyes_default', mouth: 'mouth_default' });
     var rec = profRecord(pr.nickname);
     var recTxt = rec.total ? ('나와의 전적: ' + rec.w + '승 ' + rec.l + '패' + (rec.d ? ' ' + rec.d + '무' : '')) : '아직 주고받은 대결이 없어요';
-    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
-      '<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">' +
-        '<div style="flex:none;line-height:0">' + pAv + '</div>' +
-        '<div><h3 style="margin:0;font-size:18px">' + esc(pr.nickname || '친구') + '</h3>' +
-          '<p class="hint" style="margin:3px 0 0">이번 주 <b>' + (S.profRank || '-') + '위</b> · <b class="num">' + (pr.points || 0) + '점</b></p>' +
-          '<p class="hint" style="margin:2px 0 0;color:var(--purple);font-weight:700">' + esc(recTxt) + '</p>' +
+    if ((S.profStep || 1) === 1) {
+      return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
+        '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' +
+          '<div style="flex:none;line-height:0">' + pAv + '</div>' +
+          '<div><h3 style="margin:0;font-size:18px">' + esc(pr.nickname || '친구') + '</h3>' +
+            '<p class="hint" style="margin:3px 0 0">이번 주 <b>' + (S.profRank || '-') + '위</b> · <b class="num">' + (pr.points || 0) + '점</b></p>' +
+            '<p class="hint" style="margin:2px 0 0;color:var(--purple);font-weight:700">' + esc(recTxt) + '</p>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="chnew" style="margin-top:4px"><span class="chlab">문제</span>' +
-        '<button class="chip' + ((S.chType || 'v') === 'v' ? ' on' : '') + '" onclick="chType(\'v\')">어휘 5문제</button>' +
-        '<button class="chip' + (S.chType === 'g' ? ' on' : '') + '" onclick="chType(\'g\')">문법 5문제</button></div>' +
-      '<div class="chnew" style="margin-top:4px"><span class="chlab">난이도</span>' +
-        '<button class="chip' + ((S.chDiff || 'easy') === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
-        '<button class="chip' + (S.chDiff === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">중급</button>' +
-        '<button class="chip' + (S.chDiff === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">고급</button></div>' +
-      (pr.code
-        ? '<button class="btn-main" style="margin-top:12px" onclick="startChallengeFromProfile()">⚔️ ' + esc(pr.nickname || '친구') + '님과 5문제 대결하기</button>'
-        : '<p class="hint" style="margin:10px 0 6px">아직 친구 등록 전이라, 5문제 풀고 카톡 링크로 바로 보낼 수 있어요.</p>' +
-          '<button class="btn-main" style="margin-top:4px" onclick="closeSheet();startChallengeSet()">⚔️ 5문제 풀고 도전장 링크 만들기</button>') +
-      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+        '<button class="btn-main" onclick="S.profStep=2;render()">⚔️ 대결하기</button>' +
+        '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+      '</div></div>';
+    }
+    var curT = S.chType || 'v';
+    var curD = S.chDiff || 'easy';
+    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
+      '<h3 style="margin:0 0 4px">⚔️ ' + esc(pr.nickname || '친구') + '님과 1:1 대결</h3>' +
+      '<p class="hint" style="margin:0 0 12px">문제 유형과 난이도를 고르면 5문제가 바로 시작돼요.</p>' +
+      '<div class="chnew" style="margin-top:0"><span class="chlab">문제 유형</span>' +
+        '<button class="chip' + (curT === 'v' ? ' on' : '') + '" onclick="chType(\'v\')">어휘 5문제</button>' +
+        '<button class="chip' + (curT === 'g' ? ' on' : '') + '" onclick="chType(\'g\')">문법 5문제</button></div>' +
+      '<div class="chnew" style="margin-top:6px"><span class="chlab">난이도</span>' +
+        '<button class="chip' + (curD === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">🟢 기초</button>' +
+        '<button class="chip' + (curD === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">🟡 중급</button>' +
+        '<button class="chip' + (curD === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">🔴 고급</button></div>' +
+      '<button class="btn-main" style="margin-top:14px" onclick="startChallengeFromProfile()">⚡ 5문제 시작</button>' +
+      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="S.profStep=1;render()">← 프로필로 돌아가기</button>' +
     '</div></div>';
   }
   if (S.sheet === 'ch_invite' && S.pendingCh) {
@@ -7465,6 +7472,7 @@ function openUserProfile(idx){
   if (!L || !L.rows || !L.rows[idx]) return;
   S.profRow = L.rows[idx];
   S.profRank = idx + 1;
+  S.profStep = 1;
   S.sheet = 'user_prof';
   render();
 }
@@ -7484,11 +7492,18 @@ function profRecord(name){
   return { w:w, l:l, d:d, total: w + l + d };
 }
 function startChallengeFromProfile(){
-  var pr = S.profRow;
-  if (!pr || !pr.code) return;
-  S.chTarget = { code: pr.code, name: pr.nickname || '친구' };
+  var pr = S.profRow || {};
+  var code = pr.code || '';
+  if (!code && S.lg && S.lg.friends) {
+    for (var i = 0; i < S.lg.friends.length; i++) {
+      var fr = S.lg.friends[i];
+      if ((pr.id && fr.id === pr.id) || (pr.nickname && fr.name === pr.nickname)) { code = fr.code || ''; break; }
+    }
+  }
+  S.chTarget = code ? { code: code, name: pr.nickname || '친구' } : null;
   S.sheet = '';
-  startChallengeSet(true);
+  S.profStep = 1;
+  startChallengeSet(!!S.chTarget);
 }
 function startChallengeWith(idx){
   var L = S.lg;
