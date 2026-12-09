@@ -5359,12 +5359,12 @@ function claimQuest(el){
 
 /* ---------------- 공통 머리말 ---------------- */
 function topHome(){
-  var nm = LS.get('vl.nick') || (typeof L !== 'undefined' && L.me && L.me.nickname) || '학습자';
+  var nm = LS.get('vl.nick') || (S.lg && S.lg.me && S.lg.me.nickname) || '학습자';
   var ini = String(nm).charAt(0) || '학';
   var label = /님$/.test(nm) ? nm : (nm + '님');
   return '<header class="htop">' +
-    '<div class="ava jua" aria-hidden="true">' + esc(ini) + '</div>' +
-    '<div class="hi"><b>' + esc(label) + '</b><small>' + homeSub() + '</small></div>' +
+    '<div class="ava jua" role="button" tabindex="0" onclick="openNickSheet()" style="cursor:pointer" aria-label="닉네임 변경">' + esc(ini) + '</div>' +
+    '<div class="hi" role="button" tabindex="0" onclick="openNickSheet()" style="cursor:pointer" title="눌러서 닉네임 변경"><b>' + esc(label) + '</b><small>' + homeSub() + '</small></div>' +
     '<button class="hico" onclick="obStart(true)" aria-label="학습 목표 · 사용법 다시 보기" title="학습 목표 · 사용법">' + ic('sparkle', 18) + '</button>' +
     '<div class="gempill"><span class="gem" role="img" aria-label="골드 코인">' + coinSVG(16) + '</span><b class="num">' + getGems() + '</b></div>' +
   '</header>';
@@ -6232,6 +6232,15 @@ function sheetHTML(){
       '<button class="btn-main" style="margin-top:12px" onclick="closeSheet()">확인했어요</button>' +
     '</div></div>';
   }
+  if (S.sheet === 'nick') {
+    var cur = LS.get('vl.nick') || (S.lg && S.lg.me && S.lg.me.nickname) || '';
+    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
+      '<h3>닉네임 설정</h3><p class="hint">홈 화면과 주간 리그에 표시되는 이름이에요.</p>' +
+      '<input id="homeNickInp" type="text" maxlength="16" placeholder="예: 민수, 지은" value="' + esc(S.homeNickVal != null ? S.homeNickVal : cur) + '" oninput="S.homeNickVal=this.value" onkeydown="if(event.key===\'Enter\')saveHomeNick()" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-weight:700;background:var(--card);color:var(--ink);margin:6px 0 12px">' +
+      '<button class="btn-main" onclick="saveHomeNick()">저장하기</button>' +
+      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+    '</div></div>';
+  }
   if (S.sheet === 'settings') {
     return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
       '<h3>학습 설정</h3><p class="hint">발음과 화면 설정을 바꿀 수 있어요.</p>' +
@@ -6407,6 +6416,10 @@ function obSkipTopics(){ if (!S.ob) return; S.ob.topics = []; S.ob.step = 4; ren
 function obFinish(){
   var o = S.ob;
   if (!o) return;
+  if (o.nick) {
+    LS.set('vl.nick', o.nick);
+    try { apiPost('api/profile', { nickname: o.nick }).catch(function(){}); } catch(e){}
+  }
   LS.set('vl.pref.dailyGoal', String(o.goal));
   LS.set('vl.pref.purpose', o.purpose || '');
   LS.set('vl.pref.level', o.level || '');
@@ -6415,6 +6428,24 @@ function obFinish(){
   S.ob = null;
   goHome();
   toast('학습 플랜을 저장했어요');
+}
+function openNickSheet(){
+  S.homeNickVal = LS.get('vl.nick') || (S.lg && S.lg.me && S.lg.me.nickname) || '';
+  S.sheet = 'nick';
+  render();
+  setTimeout(function(){ try { var el = document.getElementById('homeNickInp'); if (el) el.focus(); } catch(e){} }, 60);
+}
+function saveHomeNick(){
+  var v = String(S.homeNickVal || '').trim();
+  if (!v) { toast('닉네임을 입력해 주세요'); return; }
+  LS.set('vl.nick', v);
+  closeSheet();
+  toast(v + '님으로 바꿨어요');
+  try {
+    apiPost('api/profile', { nickname: v }).then(function(d){
+      if (d && d.ok) lgLoad();
+    }).catch(function(){});
+  } catch(e){}
 }
 function obHead(){
   var o = S.ob, st = OB_STEPS[o.step - 1];
@@ -6427,6 +6458,7 @@ function obHead(){
 }
 function obStep1(){
   var o = S.ob, g = '', p = '', i, it;
+  var curNick = o.nick != null ? o.nick : (LS.get('vl.nick') || '');
   for (i = 0; i < OB_GOALS.length; i++) {
     it = OB_GOALS[i];
     g += '<button class="goalc' + (o.goal === it.v ? ' on' : '') + '" onclick="obPickGoal(' + it.v + ')">' +
@@ -6438,7 +6470,9 @@ function obStep1(){
     p += '<button class="pickc' + (o.purpose === it.v ? ' on' : '') + '" onclick="obPickPurpose(\'' + it.v + '\')">' +
       '<em>' + it.em + '</em><span>' + it.label + '</span></button>';
   }
-  return '<div class="obsub">하루 목표</div><div class="goals">' + g + '</div>' +
+  return '<div class="obsub">내 닉네임<small>홈·리그에 표시돼요</small></div>' +
+    '<input type="text" maxlength="16" placeholder="예: 민수, 지은 (비워도 돼요)" value="' + esc(curNick) + '" oninput="if(S.ob)S.ob.nick=this.value.trim()" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);font-size:15px;font-weight:700;background:var(--card);color:var(--ink);margin-bottom:14px">' +
+    '<div class="obsub">하루 목표</div><div class="goals">' + g + '</div>' +
     '<div class="obsub">주로 어떤 상황에서 쓰고 싶나요?<small>1개</small></div>' +
     '<div class="pickgrid">' + p + '</div>';
 }
@@ -6472,8 +6506,9 @@ function obStep4(){
   var level = o.level ? obLabel(OB_LEVELS, o.level) : '아직 고르지 않음';
   var topicText = tp.length ? tp.join(' · ') : '아직 고르지 않음';
   var monthly = o.goal * 7 * 4;
+  var nickLabel = (o.nick || LS.get('vl.nick')) ? (esc(o.nick || LS.get('vl.nick')) + '님을 위한 학습 플랜') : '나만을 위한 학습 플랜';
   var plan = '<div class="plan">' +
-    '<div class="who">' + ic('sparkle', 13) + ' 나만을 위한 학습 플랜</div>' +
+    '<div class="who">' + ic('sparkle', 13) + ' ' + nickLabel + '</div>' +
     progv('하루 목표', '어휘 ' + o.goal + '개 · 약 ' + goalMinutes(o.goal) + '분') +
     progv('주된 목적', purpose) +
     progv('현재 수준', level) +
@@ -7090,6 +7125,7 @@ function lgLoad(){
     d.ok = true;
     S.lg = d;
     S.lgErr = '';
+    if (d.me && d.me.nickname && !LS.get('vl.nick')) LS.set('vl.nick', d.me.nickname);
     if (S.screen === 'league' || S.screen === 'home') render();
   }).catch(function(){
     S.lgBusy = false;
