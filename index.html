@@ -1212,10 +1212,13 @@ html[data-mode="dark"] .panel.notice{background:linear-gradient(160deg,#2A2214,v
 .pwa-go{border:0;background:var(--purple-soft);color:var(--purple);font-weight:700;font-size:12px;padding:8px 11px;border-radius:11px;cursor:pointer;white-space:nowrap}
 .pwa-x{border:0;background:transparent;color:var(--ink3);font-size:16px;padding:4px 6px;cursor:pointer;line-height:1}
 .pwa-steps{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
-.pwa-step{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.pwa-step{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;background:var(--card2);border:1px solid var(--line);border-radius:14px}
 .pwa-num{width:22px;height:22px;border-radius:999px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.pwa-step b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
-.pwa-step p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.pwa-step-t{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.pwa-step p{margin:0;font-size:13px;color:var(--ink2);line-height:1.55;word-break:keep-all}
+.pwa-step p b{color:var(--ink);font-weight:700}
+.pwa-share{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#EEF3FF;color:#007AFF;vertical-align:-5px;margin:0 2px}
+html[data-mode="dark"] .pwa-share{background:rgba(10,132,255,.18);color:#409CFF}
 </style>
 </head>
 <body>
@@ -5603,15 +5606,16 @@ function askBuy(kind, id){ S.buyKind = kind; S.buyId = id; S.sheet = 'buy'; rend
 function sheetHTML(){
   if (!S.sheet) return '';
   if (S.sheet === 'pwa') {
+    var shareSvg = '<span class="pwa-share" aria-label="Safari 공유 아이콘"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
     return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
       '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
         '<img class="pwa-ico" src="icon-192.png" alt="보카 랩 아이콘">' +
         '<div><h3 style="margin:0">홈 화면에 앱으로 추가하기</h3><p class="hint" style="margin:2px 0 0">30초면 바탕화면에 보카 랩 아이콘이 생겨요</p></div>' +
       '</div>' +
       '<div class="pwa-steps">' +
-        '<div class="pwa-step"><span class="pwa-num">1</span><div><b>카카오톡에서 열었다면 먼저!</b><p>오른쪽 아래 <b>⋮</b> (또는 <b>⋯</b>) → <b>다른 브라우저로 열기</b>를 눌러 Safari나 Chrome으로 옮겨 주세요.</p></div></div>' +
-        '<div class="pwa-step"><span class="pwa-num">2</span><div><b>아이폰 (Safari)</b><p>화면 아래 가운데 <b>공유 버튼 (□↑)</b> → <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></p></div></div>' +
-        '<div class="pwa-step"><span class="pwa-num">3</span><div><b>갤럭시 (Chrome · 삼성 인터넷)</b><p>오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>) → <b>추가</b></p></div></div>' +
+        '<div class="pwa-step"><span class="pwa-num">1</span><div><span class="pwa-step-t">카카오톡에서 열었다면 먼저!</span><p>오른쪽 아래 <b>⋮</b> (또는 <b>⋯</b>) → <b>다른 브라우저로 열기</b>를 눌러 Safari나 Chrome으로 옮겨 주세요.</p></div></div>' +
+        '<div class="pwa-step"><span class="pwa-num">2</span><div><span class="pwa-step-t">아이폰 (Safari)</span><p>화면 아래 가운데 <b>공유 버튼</b> ' + shareSvg + ' → <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></p></div></div>' +
+        '<div class="pwa-step"><span class="pwa-num">3</span><div><span class="pwa-step-t">갤럭시 (Chrome · 삼성 인터넷)</span><p>오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>) → <b>추가</b></p></div></div>' +
       '</div>' +
       '<button class="btn-main" style="margin-top:12px" onclick="closeSheet()">확인했어요</button>' +
     '</div></div>';
