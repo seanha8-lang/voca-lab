@@ -2619,6 +2619,9 @@ function setEquip(slot, id){
     if (defaultEquip(slot)) LS.set('vl.equip.' + slot, defaultEquip(slot));
     else LS.del('vl.equip.' + slot);
   }
+  if (slot === 'animal' && typeof sbRpc === 'function') {
+    try { sbRpc('profile', { avatar: equipOf('animal') || 'animal_duck' }).catch(function(){}); } catch(e){}
+  }
 }
 function equipSet(){
   var o = {};
@@ -6411,6 +6414,7 @@ function lgTab(t){
 function lgLoad(){
   var scope = S.lgTab || 'friends';
   S.lgBusy = true;
+  try { sbRpc('profile', { avatar: equipOf('animal') || 'animal_duck' }).catch(function(){}); } catch(e){}
   apiGet('api/league?scope=' + scope).then(function(d){
     S.lgBusy = false;
     if (!d || !d.ok) throw new Error('bad');
@@ -6495,7 +6499,7 @@ function lgHero(L){
     '<div class="lh-top"><span class="lh-badge">' + (S.lgTab === 'all' ? '전체 리그' : '친구 리그') + '</span>' +
       '<span class="lh-week">' + esc(L.week_from || '') + ' ~ ' + esc(L.week_to || '') + '</span></div>' +
     '<div class="lh-main">' +
-      '<div><b class="num">' + (me.rank || '-') + '</b><span>내 순위</span></div>' +
+      '<div><b class="num">' + (me.rank || '-') + lgDeltaHTML(me.delta) + '</b><span>내 순위</span></div>' +
       '<div><b class="num">' + (me.points || 0) + '</b><span>내 점수</span></div>' +
       '<div><b class="num">' + next + '</b><span>다음 순위까지</span></div>' +
     '</div>' +
@@ -6558,6 +6562,12 @@ function addFriendBtn(){
     }
   }).catch(function(){ toast('지금은 친구를 추가할 수 없어요'); });
 }
+function lgDeltaHTML(d){
+  if (d === null || d === undefined) return '<span style="font-size:9.5px;font-weight:800;color:var(--purple);margin-left:4px;vertical-align:middle">NEW</span>';
+  if (d > 0) return '<span style="font-size:10.5px;font-weight:800;color:#0FA968;margin-left:4px;vertical-align:middle">▲' + d + '</span>';
+  if (d < 0) return '<span style="font-size:10.5px;font-weight:800;color:#E04F5F;margin-left:4px;vertical-align:middle">▼' + Math.abs(d) + '</span>';
+  return '<span style="font-size:10.5px;font-weight:700;color:var(--ink3);margin-left:4px;vertical-align:middle">-</span>';
+}
 function lgRows(L){
   if (!L.rows || !L.rows.length) {
     return '<div class="empty" style="padding:16px"><p>아직 순위가 없어요</p><small>첫 문제를 풀면 점수가 쌓여요</small></div>';
@@ -6566,10 +6576,12 @@ function lgRows(L){
   for (i = 0; i < L.rows.length; i++) {
     var r = L.rows[i];
     var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+    var av = mascotSVG(34, { animal: r.avatar || 'animal_duck', body: 'body_natural', eyes: 'eyes_default', mouth: 'mouth_default' }, true);
     s += '<div class="league-row' + (r.me ? ' me' : '') + '">' +
       '<span class="rk' + (medal ? ' top' : '') + '">' + (medal || (i + 1)) + '</span>' +
-      '<span class="nav2" data-lginitial="' + i + '"></span>' +
+      '<span class="nav2" style="background:transparent;padding:0;overflow:visible">' + av + '</span>' +
       '<span class="nm" data-lgname="' + i + '"></span>' +
+      lgDeltaHTML(r.delta) +
       '<span class="pt num">' + r.points + '점</span></div>';
   }
   return s;
