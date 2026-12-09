@@ -4079,8 +4079,19 @@ function vocabFeedback(q){
   return html;
 }
 
+function maskAlt(alt, ans, word){
+  var s = String(alt || '');
+  var targets = [ans, word], i;
+  for (i = 0; i < targets.length; i++) {
+    var t = String(targets[i] || '').trim();
+    if (!t || t.length < 2) continue;
+    var escRe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('\\b' + escRe + '(?:s|es|ed|d|ing)?\\b', 'gi');
+    s = s.replace(re, '____');
+  }
+  return s;
+}
 function viewVocab(){
-  var q = curQ();
   if (!q) return viewResult();
   var total = S.q.length;
   var pct = Math.round((S.qi + (S.fb ? 1 : 0)) / total * 100);
@@ -4121,8 +4132,9 @@ function viewVocab(){
   html += vocabTools(q.type === 'choice');
 
   if (S.alt) {
+    var altHTML = (!S.fb && q.type !== 'choice') ? esc(maskAlt(q.alt, q.answer, q.word)) : tapWords(q.alt);
     html += '<div class="fbcard" style="margin-bottom:12px"><h4>다른 예문</h4>' +
-      '<div class="exline" style="border-top:0;padding-top:0"><b>' + tapWords(q.alt) + '</b>' + esc(q.altKo) + '</div></div>';
+      '<div class="exline" style="border-top:0;padding-top:0"><b>' + altHTML + '</b>' + esc(q.altKo) + '</div></div>';
   }
   if (S.showInfo && !S.fb) {
     html += '<div class="fbcard" style="margin-bottom:12px"><h4>단어 힌트</h4>' +
@@ -7358,7 +7370,12 @@ function lgChallenges(L){
   s += '<div class="chnew"><span class="chlab">도전장 만들기</span>' +
     '<button class="chip' + ((S.chType || 'v') === 'v' ? ' on' : '') + '" onclick="chType(\'v\')">어휘 5문제</button>' +
     '<button class="chip' + (S.chType === 'g' ? ' on' : '') + '" onclick="chType(\'g\')">문법 5문제</button>' +
-    '<button class="lgbtn" onclick="startChallengeSet()">' + ic('bolt', 15) + ' 시작</button></div>';
+    '<button class="lgbtn" onclick="startChallengeSet()">' + ic('bolt', 15) + ' 시작</button></div>' +
+    '<div class="chnew" style="margin-top:-2px"><span class="chlab">난이도</span>' +
+    '<button class="chip' + ((S.chDiff || 'all') === 'all' ? ' on' : '') + '" onclick="chDiff(\'all\')">전체</button>' +
+    '<button class="chip' + (S.chDiff === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
+    '<button class="chip' + (S.chDiff === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">중급</button>' +
+    '<button class="chip' + (S.chDiff === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">고급</button></div>';
   if (!inc.length && !out.length) {
     s += '<div class="empty" style="padding:14px"><p>아직 주고받은 도전장이 없어요</p><small>먼저 친구에게 도전장을 보내 보세요</small></div>';
   }
@@ -7389,6 +7406,16 @@ function lgChallenges(L){
 }
 function myScoreSafe(c){ return (c.correct || 0) + '/5 · ' + (c.secs || 0) + '초'; }
 function chType(t){ S.chType = t; render(); }
+function chDiff(d){ S.chDiff = d; render(); }
+function chMatchDiff(q, d){
+  if (!d || d === 'all') return true;
+  var n = parseInt(String(q && q.level || '5'), 10);
+  if (isNaN(n)) n = 5;
+  if (d === 'easy') return n <= 5;
+  if (d === 'mid') return n >= 6 && n <= 7;
+  if (d === 'hard') return n >= 8;
+  return true;
+}
 function viewLeague(){
   var L = S.lg;
   var h = '<div class="wrap">' + lgTop() + lgTabs();
@@ -7417,10 +7444,10 @@ function startChallengeWith(idx){
 }
 function startChallengeSet(keepTarget){
   var type = S.chType || 'v';
+  var diff = S.chDiff || 'all';
   var list = (type === 'v' ? VOCAB : GRAMMAR).slice();
-  var pk = packOf(type);
   var pool = [];
-  for (var i = 0; i < list.length; i++) if (pk === 'all' || qPack(type, list[i]) === pk) pool.push(list[i]);
+  for (var i = 0; i < list.length; i++) if (chMatchDiff(list[i], diff)) pool.push(list[i]);
   if (pool.length < 5) pool = list;
   // 섞어서 5문제
   for (i = pool.length - 1; i > 0; i--) {
