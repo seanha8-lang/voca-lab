@@ -6251,6 +6251,33 @@ function sheetHTML(){
       '<button class="btn-main" style="margin-top:12px" onclick="closeSheet()">확인했어요</button>' +
     '</div></div>';
   }
+  if (S.sheet === 'user_prof' && S.profRow) {
+    var pr = S.profRow;
+    var pAv = mascotSVG(78, { animal: pr.avatar || 'animal_duck', body: 'body_natural', eyes: 'eyes_default', mouth: 'mouth_default' });
+    var rec = profRecord(pr.nickname);
+    var recTxt = rec.total ? ('나와의 전적: ' + rec.w + '승 ' + rec.l + '패' + (rec.d ? ' ' + rec.d + '무' : '')) : '아직 주고받은 대결이 없어요';
+    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
+      '<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">' +
+        '<div style="flex:none;line-height:0">' + pAv + '</div>' +
+        '<div><h3 style="margin:0;font-size:18px">' + esc(pr.nickname || '친구') + '</h3>' +
+          '<p class="hint" style="margin:3px 0 0">이번 주 <b>' + (S.profRank || '-') + '위</b> · <b class="num">' + (pr.points || 0) + '점</b></p>' +
+          '<p class="hint" style="margin:2px 0 0;color:var(--purple);font-weight:700">' + esc(recTxt) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chnew" style="margin-top:4px"><span class="chlab">문제</span>' +
+        '<button class="chip' + ((S.chType || 'v') === 'v' ? ' on' : '') + '" onclick="chType(\'v\')">어휘 5문제</button>' +
+        '<button class="chip' + (S.chType === 'g' ? ' on' : '') + '" onclick="chType(\'g\')">문법 5문제</button></div>' +
+      '<div class="chnew" style="margin-top:4px"><span class="chlab">난이도</span>' +
+        '<button class="chip' + ((S.chDiff || 'easy') === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
+        '<button class="chip' + (S.chDiff === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">중급</button>' +
+        '<button class="chip' + (S.chDiff === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">고급</button></div>' +
+      (pr.code
+        ? '<button class="btn-main" style="margin-top:12px" onclick="startChallengeFromProfile()">⚔️ ' + esc(pr.nickname || '친구') + '님과 5문제 대결하기</button>'
+        : '<p class="hint" style="margin:10px 0 6px">아직 친구 등록 전이라, 5문제 풀고 카톡 링크로 바로 보낼 수 있어요.</p>' +
+          '<button class="btn-main" style="margin-top:4px" onclick="closeSheet();startChallengeSet()">⚔️ 5문제 풀고 도전장 링크 만들기</button>') +
+      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+    '</div></div>';
+  }
   if (S.sheet === 'ch_invite' && S.pendingCh) {
     var pc = S.pendingCh;
     return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
@@ -7351,13 +7378,13 @@ function lgRows(L){
     var r = L.rows[i];
     var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
     var av = mascotSVG(34, { animal: r.avatar || 'animal_duck', body: 'body_natural', eyes: 'eyes_default', mouth: 'mouth_default' }, true);
-    s += '<div class="league-row' + (r.me ? ' me' : '') + '">' +
+    s += '<div class="league-row' + (r.me ? ' me' : '') + '"' + (!r.me ? ' onclick="openUserProfile(' + i + ')" style="cursor:pointer"' : '') + '>' +
       '<span class="rk' + (medal ? ' top' : '') + '">' + (medal || (i + 1)) + '</span>' +
       '<span class="nav2" style="background:transparent;padding:0;overflow:visible">' + av + '</span>' +
       '<span class="nm" data-lgname="' + i + '"></span>' +
       lgDeltaHTML(r.delta) +
       '<span class="pt num">' + r.points + '점</span>' +
-      (!r.me && r.code ? '<button class="lg-ch-btn" onclick="startChallengeWith(' + i + ')">⚔️ 도전</button>' : '') +
+      (!r.me ? '<span style="color:var(--ink3);font-size:14px;font-weight:800;margin-left:2px">›</span>' : '') +
       '</div>';
   }
   return s;
@@ -7433,6 +7460,36 @@ function viewLeague(){
 }
 
 /* ---------------- 1:1 도전장 ---------------- */
+function openUserProfile(idx){
+  var L = S.lg;
+  if (!L || !L.rows || !L.rows[idx]) return;
+  S.profRow = L.rows[idx];
+  S.profRank = idx + 1;
+  S.sheet = 'user_prof';
+  render();
+}
+function profRecord(name){
+  var L = S.lg, w = 0, l = 0, d = 0;
+  if (!L || !L.challenges || !name) return { w:0, l:0, d:0, total:0 };
+  var all = (L.challenges.outgoing || []).concat(L.challenges.incoming || []);
+  for (var i = 0; i < all.length; i++) {
+    var c = all[i];
+    if (c.status !== 'done') continue;
+    var opp = c.mine ? c.opponent : c.creator;
+    if (opp !== name) continue;
+    if ((c.mine && c.winner === 'creator') || (!c.mine && c.winner === 'opponent')) w++;
+    else if ((c.mine && c.winner === 'opponent') || (!c.mine && c.winner === 'creator')) l++;
+    else d++;
+  }
+  return { w:w, l:l, d:d, total: w + l + d };
+}
+function startChallengeFromProfile(){
+  var pr = S.profRow;
+  if (!pr || !pr.code) return;
+  S.chTarget = { code: pr.code, name: pr.nickname || '친구' };
+  S.sheet = '';
+  startChallengeSet(true);
+}
 function startChallengeWith(idx){
   var L = S.lg;
   if (!L || !L.rows || !L.rows[idx]) return;
