@@ -1204,6 +1204,18 @@ html[data-mode="dark"] .panel.notice{background:linear-gradient(160deg,#2A2214,v
 .qen .gap{color:var(--purple-2);font-weight:800;letter-spacing:-.04em}
 .qen .gapdone{color:var(--green);background:rgba(15,169,104,.13);border-radius:7px;padding:0 6px;font-weight:800}
 
+.pwa-ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm)}
+.pwa-ico{width:42px;height:42px;border-radius:11px;flex-shrink:0;object-fit:cover;box-shadow:0 2px 8px rgba(108,77,246,.18)}
+.pwa-txt{flex:1;min-width:0}
+.pwa-txt b{display:block;font-size:14px;color:var(--ink);line-height:1.3}
+.pwa-txt span{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.pwa-go{border:0;background:var(--purple-soft);color:var(--purple);font-weight:700;font-size:12px;padding:8px 11px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.pwa-x{border:0;background:transparent;color:var(--ink3);font-size:16px;padding:4px 6px;cursor:pointer;line-height:1}
+.pwa-steps{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
+.pwa-step{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.pwa-num{width:22px;height:22px;border-radius:999px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.pwa-step b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+.pwa-step p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.45}
 </style>
 </head>
 <body>
@@ -4818,6 +4830,23 @@ function heroBlock(){
   '</section>';
 }
 
+function isStandaloneApp(){
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  } catch(e){ return false; }
+}
+function pwaBanner(){
+  if (isStandaloneApp() || LS.get('vl.pwa.hide') === '1') return '';
+  return '<div class="pwa-ban">' +
+    '<img class="pwa-ico" src="icon-192.png" alt="보카 랩 아이콘">' +
+    '<div class="pwa-txt"><b>홈 화면에 앱으로 추가하기</b><span>주소창 없이 전체 화면으로 바로 열려요</span></div>' +
+    '<button class="pwa-go" onclick="openPwaGuide()">방법 보기</button>' +
+    '<button class="pwa-x" onclick="dismissPwaBanner()" aria-label="안내 닫기">×</button>' +
+  '</div>';
+}
+function openPwaGuide(){ S.sheet = 'pwa'; render(); }
+function dismissPwaBanner(){ LS.set('vl.pwa.hide', '1'); render(); }
+
 function bannerBlock(){
   var pct = Math.min(99, Math.round(solvedWordCount() / VOCAB.length * 100));
   return '<button class="banner" onclick="goTab(\'level\')">' +
@@ -5573,6 +5602,20 @@ function askBuy(kind, id){ S.buyKind = kind; S.buyId = id; S.sheet = 'buy'; rend
 
 function sheetHTML(){
   if (!S.sheet) return '';
+  if (S.sheet === 'pwa') {
+    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
+        '<img class="pwa-ico" src="icon-192.png" alt="보카 랩 아이콘">' +
+        '<div><h3 style="margin:0">홈 화면에 앱으로 추가하기</h3><p class="hint" style="margin:2px 0 0">30초면 바탕화면에 보카 랩 아이콘이 생겨요</p></div>' +
+      '</div>' +
+      '<div class="pwa-steps">' +
+        '<div class="pwa-step"><span class="pwa-num">1</span><div><b>카카오톡에서 열었다면 먼저!</b><p>오른쪽 아래 <b>⋮</b> (또는 <b>⋯</b>) → <b>다른 브라우저로 열기</b>를 눌러 Safari나 Chrome으로 옮겨 주세요.</p></div></div>' +
+        '<div class="pwa-step"><span class="pwa-num">2</span><div><b>아이폰 (Safari)</b><p>화면 아래 가운데 <b>공유 버튼 (□↑)</b> → <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></p></div></div>' +
+        '<div class="pwa-step"><span class="pwa-num">3</span><div><b>갤럭시 (Chrome · 삼성 인터넷)</b><p>오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>) → <b>추가</b></p></div></div>' +
+      '</div>' +
+      '<button class="btn-main" style="margin-top:12px" onclick="closeSheet()">확인했어요</button>' +
+    '</div></div>';
+  }
   if (S.sheet === 'settings') {
     return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
       '<h3>학습 설정</h3><p class="hint">발음과 화면 설정을 바꿀 수 있어요.</p>' +
@@ -6820,7 +6863,7 @@ function gramCard(){
 }
 function viewHome(){
   return '<div class="wrap">' + topHome() + planStrip() + streakBlock() + heroBlock() +
-    exprCard() + vocabCard() + speakEntry() + gramCard() + checkinCard() + bannerBlock() + studyPanel() + quickGrid() + '</div>' + tabBar('home');
+    exprCard() + vocabCard() + speakEntry() + gramCard() + checkinCard() + bannerBlock() + studyPanel() + quickGrid() + pwaBanner() + '</div>' + tabBar('home');
 }
 
 /* ---------------- 탭바 (도전장 알림 포함) ---------------- */
