@@ -4130,7 +4130,7 @@ function viewVocab(){
       '</div>';
   }
 
-  html += vocabTools(q.type === 'choice');
+  if (!S.chMode) html += vocabTools(q.type === 'choice');
 
   if (S.alt) {
     var altHTML = (!S.fb && q.type !== 'choice') ? esc(maskAlt(q.alt, q.answer, q.word)) : tapWords(q.alt);
@@ -4185,6 +4185,7 @@ function pickOption(i){
     S.run.pts += 2; S.run.no++;
     saveVocabNote(q, val);
   }
+  chMark(ok);
   var firstToday = solve('v', q.id);
   if (firstToday && ok) bumpOk();
   attAdd('v', q.id, ok);
@@ -4218,6 +4219,7 @@ function checkVocab(){
     addPoints(2); S.run.pts += 2; S.run.no++;
     saveVocabNote(q, val);
   }
+  chMark(ok);
 
   var firstToday = solve('v', q.id);
   if (firstToday && ok) bumpOk();
@@ -4237,6 +4239,7 @@ function giveUpVocab(){
   if (!q || S.fb) return;
   addPoints(1);
   S.run.pts += 1; S.run.no++;
+  chMark(false);
   saveVocabNote(q, '모르겠어요');
   solve('v', q.id);
   attAdd('v', q.id, false);
@@ -4458,6 +4461,7 @@ function checkGram(){
     S.run.no++;
     saveGramNote(q, mineText.join(' '));
   }
+  chMark(ok);
 
   var firstToday = solve('g', q.id);
   if (firstToday && ok) bumpOk();
@@ -4477,6 +4481,7 @@ function revealGram(){
   if (!q || S.gramFb) return;
   S.gramFb = { ok: false, mine: '', revealed: true };
   S.run.no++;
+  chMark(false);
   attAdd('g', q.id, false);
   srsUpdate('g', q.id, false);
   sfxWrong();
@@ -6286,13 +6291,33 @@ function sheetHTML(){
       '<button class="btn-main ghost" style="margin-top:8px" onclick="S.profStep=1;render()">← 프로필로 돌아가기</button>' +
     '</div></div>';
   }
+  if (S.sheet === 'ch_review' && S.revCh) {
+    var rc = S.revCh;
+    var rWin = chWinnerTitle(rc, '결과');
+    var myMarks = rc.mine ? (rc.c_marks || []) : (rc.o_marks || []);
+    var oppMarks = rc.mine ? (rc.o_marks || []) : (rc.c_marks || []);
+    var myN = rc.mine ? (rc.creator || '나') : (rc.opponent || '나');
+    var oppN = rc.mine ? (rc.opponent || '상대') : (rc.creator || '상대');
+    var oppCode = rc.mine ? (rc.opponent_code || '') : (rc.creator_code || '');
+    return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" style="max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">' +
+      '<h3 style="margin:0 0 4px">' + esc(rWin) + '</h3>' +
+      '<p class="hint" style="margin:0 0 10px">' + (rc.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · ' + esc(myN) + ' ' + (rc.mine ? rc.correct : (rc.o_correct == null ? '-' : rc.o_correct)) + ' : ' + (rc.mine ? (rc.o_correct == null ? '-' : rc.o_correct) : rc.correct) + ' ' + esc(oppN) + '</p>' +
+      chCompareHTML(rc.qtype, rc.ids || [], myMarks, oppMarks, myN, oppN) +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+        '<button class="btn-main ghost" onclick="reviewChallengeIds(\'' + esc(rc.qtype) + '\', true)">틀린 문제 복습</button>' +
+        '<button class="btn-main" onclick="reviewChallengeIds(\'' + esc(rc.qtype) + '\', false)">5문제 전체 복습</button>' +
+      '</div>' +
+      (oppCode ? '<button class="btn-main" style="margin-top:8px" onclick="startRevengeChallenge(\'' + esc(rc.qtype) + '\', \'' + esc(oppCode) + '\', \'' + esc(oppN) + '\')">🔥 ' + esc(oppN) + '님에게 설욕전 걸기</button>' : '') +
+      '<button class="btn-main ghost" style="margin-top:8px" onclick="closeSheet()">닫기</button>' +
+    '</div></div>';
+  }
   if (S.sheet === 'ch_invite' && S.pendingCh) {
     var pc = S.pendingCh;
     return '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
       '<h3>⚔️ 1:1 도전장이 도착했어요!</h3>' +
       '<p class="hint"><b>' + esc(pc.n || '친구') + '</b>님이 푼 똑같은 5문제로 대결해 보세요.</p>' +
       '<div class="setrow"><b>문제 유형</b><span>' + (pc.t === 'g' ? '문법' : '어휘') + ' 5문제</span></div>' +
-      '<div class="setrow"><b>상대 기록</b><span>' + pc.ok + '/5 정답 · ' + pc.s + '초</span></div>' +
+      '<div class="setrow"><b>상대 기록</b><span>비공개 (풀면 공개돼요!)</span></div>' +
       '<button class="btn-main" style="margin-top:14px" onclick="startLinkChallenge()">지금 바로 대결 시작</button>' +
       '<button class="btn-main ghost" style="margin-top:8px" onclick="S.pendingCh=null;closeSheet()">나중에 풀기</button>' +
     '</div></div>';
@@ -7399,8 +7424,8 @@ function lgRows(L){
 }
 function lgChallenges(L){
   if (!L || !L.challenges) return '';
-  var inc = L.challenges.incoming || [], out = L.challenges.outgoing || [];
-  var s = '<section class="panel"><div class="panel-head"><h3>1:1 같은 문제 도전장</h3><span class="link">5문제 · 승리 +30점</span></div>' +
+  var inc = L.challenges.incoming || [], out = L.challenges.outgoing || [], doneList = L.challenges.done || [];
+  var s = '<section class="panel"><div class="panel-head"><h3>1:1 같은 문제 도전장</h3><span class="link">승리 +30 · 패배 -10</span></div>' +
     '<p class="lgdesc">내가 5문제를 푼 기록을 친구에게 보내면, 친구가 똑같은 5문제를 풀어 승패를 가려요. 정답 수가 같으면 더 빨리 푼 사람이 이겨요.</p>';
   s += '<div class="chnew"><span class="chlab">도전장 만들기</span>' +
     '<button class="chip' + ((S.chType || 'v') === 'v' ? ' on' : '') + '" onclick="chType(\'v\')">어휘 5문제</button>' +
@@ -7410,7 +7435,7 @@ function lgChallenges(L){
     '<button class="chip' + ((S.chDiff || 'easy') === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
     '<button class="chip' + (S.chDiff === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">중급</button>' +
     '<button class="chip' + (S.chDiff === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">고급</button></div>';
-  if (!inc.length && !out.length) {
+  if (!inc.length && !out.length && !doneList.length) {
     s += '<div class="empty" style="padding:14px"><p>아직 주고받은 도전장이 없어요</p><small>먼저 친구에게 도전장을 보내 보세요</small></div>';
   }
   if (inc.length) {
@@ -7418,22 +7443,41 @@ function lgChallenges(L){
     for (var i = 0; i < inc.length; i++) {
       var c = inc[i];
       s += '<div class="chitem"><div class="chmeta"><b data-chname="' + esc(c.id) + '">친구</b>' +
-        '<span>' + (c.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · ' + c.correct + '/5 · ' + c.secs + '초</span></div>' +
+        '<span>' + (c.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · 기록 비공개 (풀면 공개!)</span></div>' +
         '<button class="lgbtn" onclick="openChallenge(\'' + esc(c.id) + '\')">수락하고 풀기</button></div>';
     }
   }
-  if (out.length) {
-    s += '<div class="chsub">보낸 도전장</div>';
-    for (var j = 0; j < out.length; j++) {
-      var o = out[j];
-      var state = o.status === 'open' ? '기다리는 중' : (o.winner === 'creator' ? '내 승리' : o.winner === 'opponent' ? '내 패배' : '무승부');
-      if (o.status === 'done' && o.mine) {
-        var myScore = o.correct, other = o.o_correct;
-        state += ' · ' + myScore + ':' + (other === null ? '-' : other);
-      }
-      s += '<div class="chitem done"><div class="chmeta"><b data-chname="' + esc(o.id) + '">친구</b>' +
-        '<span>' + (o.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · ' + myScoreSafe(o) + '</span></div>' +
-        '<span class="chstate' + (o.status === 'open' ? '' : ' done') + '">' + state + '</span></div>';
+  var mergedDone = [];
+  var seenIds = {};
+  var openOut = [];
+  for (var j = 0; j < out.length; j++) {
+    var o = out[j];
+    if (o.status === 'open') openOut.push(o);
+    else { seenIds[o.id] = 1; mergedDone.push(o); }
+  }
+  if (openOut.length) {
+    s += '<div class="chsub">보낸 도전장 · 대기 중</div>';
+    for (var m = 0; m < openOut.length; m++) {
+      var oo = openOut[m];
+      s += '<div class="chitem done"><div class="chmeta"><b data-chname="' + esc(oo.id) + '">친구</b>' +
+        '<span>' + (oo.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · ' + myScoreSafe(oo) + '</span></div>' +
+        '<span class="chstate">기다리는 중</span></div>';
+    }
+  }
+  for (var k = 0; k < doneList.length; k++) {
+    if (!seenIds[doneList[k].id]) mergedDone.push(doneList[k]);
+  }
+  if (mergedDone.length) {
+    s += '<div class="chsub">완료된 대결 · 오답 복습</div>';
+    for (var d = 0; d < mergedDone.length; d++) {
+      var dc = mergedDone[d];
+      var otherNm = dc.mine ? (dc.opponent || '친구') : (dc.creator || '친구');
+      var wTitle = chWinnerTitle(dc, '무승부');
+      var sc1 = dc.mine ? dc.correct : (dc.o_correct == null ? '-' : dc.o_correct);
+      var sc2 = dc.mine ? (dc.o_correct == null ? '-' : dc.o_correct) : dc.correct;
+      s += '<div class="chitem done"><div class="chmeta"><b>' + esc(otherNm) + '님과 대결</b>' +
+        '<span>' + esc(wTitle) + ' · ' + sc1 + ':' + sc2 + '</span></div>' +
+        '<button class="lgbtn" onclick="openChallengeReview(\'' + esc(dc.id) + '\')">복습</button></div>';
     }
   }
   return s + '</section>';
@@ -7534,27 +7578,92 @@ function startChallengeSet(keepTarget){
   startQueue(type, ids.map ? ids.map(function(x){ return { id: x, rep: false }; }) : [], {});
   toast(S.chTarget ? (S.chTarget.name + '님에게 보낼 5문제를 시작해요') : '같은 5문제를 친구에게 보낼 준비를 해요');
 }
+function chMark(ok){
+  if (!S.chMode) return;
+  if (!S.chMode.marks) S.chMode.marks = [];
+  if (S.chMode.marks.length <= S.qi) S.chMode.marks[S.qi] = ok ? 1 : 0;
+}
+function chWinnerTitle(c, drawTxt){
+  if (!c || c.winner === 'draw') return drawTxt || '무승부예요';
+  var nm = c.winner === 'creator' ? (c.creator || '상대') : (c.opponent || '나');
+  return '🏆 ' + nm + ' 승리!';
+}
+function chCompareHTML(qtype, ids, myMarks, oppMarks, myName, oppName){
+  if (!ids || !ids.length) return '';
+  var s = '<div class="fbcard" style="text-align:left;margin-top:8px"><h4>5문제 정오답 비교</h4>';
+  for (var i = 0; i < ids.length; i++) {
+    var q = findQ(qtype, ids[i]);
+    var label = q ? (qtype === 'v' ? qWord(q) : (q.ko || q.model || ('문제 ' + (i + 1)))) : ('문제 ' + (i + 1));
+    var m1 = myMarks && myMarks.length > i ? (myMarks[i] ? '✅' : '❌') : '·';
+    var m2 = oppMarks && oppMarks.length > i ? (oppMarks[i] ? '✅' : '❌') : '·';
+    s += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px">' +
+      '<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (i + 1) + '. ' + esc(label) + '</b>' +
+      '<span style="flex:none;color:var(--ink2);font-weight:700">' + esc(myName || '나') + ' ' + m1 + ' · ' + esc(oppName || '상대') + ' ' + m2 + '</span>' +
+    '</div>';
+  }
+  return s + '</div>';
+}
+function reviewChallengeIds(qtype, onlyWrong){
+  var rc = S.revCh || (S.chRes && { qtype: S.chRes.type, ids: S.chRes.ids, mine: !(S.chRes.server && S.chRes.server.challenge && !S.chRes.server.challenge.mine), c_marks: (S.chRes.server && S.chRes.server.challenge && S.chRes.server.challenge.c_marks) || S.chRes.marks, o_marks: (S.chRes.server && S.chRes.server.challenge && S.chRes.server.challenge.o_marks) || S.chRes.marks });
+  if (!rc || !rc.ids || !rc.ids.length) return;
+  var myMarks = rc.mine ? (rc.c_marks || []) : (rc.o_marks || []);
+  var list = [];
+  for (var i = 0; i < rc.ids.length; i++) {
+    if (onlyWrong && myMarks.length > i && myMarks[i]) continue;
+    if (findQ(qtype, rc.ids[i])) list.push({ id: rc.ids[i], rep: true });
+  }
+  if (!list.length) { toast('틀린 문제가 없어요!'); return; }
+  S.chMode = null; S.chRes = null; S.sheet = ''; S.revCh = null;
+  startQueue(qtype, list, {});
+  toast(onlyWrong ? '틀린 문제만 다시 풀어요' : '5문제 전체를 복습해요');
+}
+function openChallengeReview(id){
+  var L = S.lg;
+  if (!L || !L.challenges) return;
+  var all = (L.challenges.outgoing || []).concat(L.challenges.done || []);
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].id === id) { S.revCh = all[i]; S.sheet = 'ch_review'; render(); return; }
+  }
+}
+function startRevengeChallenge(qtype, oppCode, oppName){
+  S.sheet = ''; S.revCh = null;
+  S.chType = qtype || S.chType || 'v';
+  S.chTarget = oppCode ? { code: oppCode, name: oppName || '친구' } : null;
+  startChallengeSet(!!S.chTarget);
+}
 function chFinish(){
   var secs = Math.max(1, Math.round((Date.now() - (S.chStart || Date.now())) / 1000));
   var m = S.chMode || {};
-  var res = { type: m.type, ids: m.ids, correct: S.run.ok, total: S.q.length, secs: secs, accept: m.accept || '', linkOpp: m.linkOpp || null, server: null };
+  var marks = m.marks || [];
+  var myNick = LS.get('vl.nick') || (S.lg && S.lg.me && S.lg.me.nickname) || '나';
+  var res = { type: m.type, ids: m.ids, marks: marks, correct: S.run.ok, total: S.q.length, secs: secs, accept: m.accept || '', linkOpp: m.linkOpp || null, server: null };
   if (res.linkOpp) {
     var opp = res.linkOpp;
     var rlt = 'draw';
     if (res.correct > opp.ok || (res.correct === opp.ok && res.secs < opp.s)) rlt = 'win';
     else if (res.correct < opp.ok || (res.correct === opp.ok && res.secs > opp.s)) rlt = 'lose';
-    var bonus = rlt === 'win' ? 30 : 0;
-    if (bonus) addGems(bonus);
-    res.server = { ok: true, result: rlt, bonus: bonus, challenge: { correct: opp.ok, o_correct: res.correct, secs: opp.s, o_secs: res.secs, oppName: opp.n || '친구' } };
+    var bonus = rlt === 'win' ? 30 : (rlt === 'lose' ? -10 : 0);
+    res.server = {
+      ok: true, result: rlt, bonus: bonus,
+      challenge: {
+        qtype: res.type, ids: res.ids,
+        creator: opp.n || '친구', creator_code: opp.c || '',
+        opponent: myNick,
+        correct: opp.ok, o_correct: res.correct, secs: opp.s, o_secs: res.secs,
+        c_marks: opp.m || [], o_marks: marks,
+        winner: rlt === 'win' ? 'opponent' : (rlt === 'lose' ? 'creator' : 'draw'),
+        mine: false
+      }
+    };
   }
   S.chRes = res;
   S.screen = 'chfin';
   render(); scrollTop();
   if (res.accept) {
-    apiPost('api/challenge/' + encodeURIComponent(res.accept) + '/result', { correct: res.correct, secs: res.secs }).then(function(d){
+    apiPost('api/challenge/' + encodeURIComponent(res.accept) + '/result', { correct: res.correct, secs: res.secs, marks: marks }).then(function(d){
       if (d && d.ok) {
         S.chRes.server = d;
-        if (d.bonus) addGems(d.bonus);
+        S.lg = null;
         render();
       }
     }).catch(function(){});
@@ -7580,7 +7689,7 @@ function copyChallengeLink(){
   if (!r) return;
   var myNick = LS.get('vl.nick') || (S.lg && S.lg.me && S.lg.me.nickname) || '친구';
   var myCode = (S.lg && S.lg.me && S.lg.me.code) || '';
-  var token = chEncode({ t: r.type, ids: r.ids, ok: r.correct, s: r.secs, n: myNick, c: myCode });
+  var token = chEncode({ t: r.type, ids: r.ids, m: r.marks || [], ok: r.correct, s: r.secs, n: myNick, c: myCode });
   var base = window.location.origin + window.location.pathname;
   var url = base + '?ch=' + token;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -7621,7 +7730,7 @@ function chFriends(){
 function sendChallenge(code){
   var r = S.chRes;
   if (!r) return;
-  apiPost('api/challenge', { qtype: r.type, ids: r.ids, correct: r.correct, secs: r.secs, to: code }).then(function(d){
+  apiPost('api/challenge', { qtype: r.type, ids: r.ids, marks: r.marks || [], correct: r.correct, secs: r.secs, to: code }).then(function(d){
     if (d && d.ok) {
       toast('도전장을 보냈어요');
       S.chMode = null; S.chRes = null;
@@ -7640,18 +7749,31 @@ function viewChFin(){
   h += '<div style="display:flex;justify-content:center">' + mascotSVG(124, equipSet()) + '</div>';
   var srv = r.server;
   var title = '5문제 완주!';
-  if (srv && srv.result === 'win') title = '도전장 승리!';
-  else if (srv && srv.result === 'lose') title = '아쉬운 패배';
+  if (srv && srv.challenge) title = chWinnerTitle(srv.challenge, '무승부예요');
   else if (srv && srv.result === 'draw') title = '무승부예요';
-  h += '<div class="big jua">' + title + '</div>';
+  h += '<div class="big jua">' + esc(title) + '</div>';
   h += '<div class="sub">' + (r.type === 'v' ? '어휘' : '문법') + ' 5문제 · ' + r.correct + '개 정답 · ' + r.secs + '초</div>';
   if (srv) {
+    var ch = srv.challenge || {};
+    var bonNum = Number(srv.bonus || 0);
+    var bonTxt = bonNum > 0 ? ('+' + bonNum) : String(bonNum);
+    var oppName = ch.creator || '상대';
+    var myName = ch.opponent || '나';
     h += '<div class="rgrid">' +
-      '<div class="rcell g"><b class="num">' + (srv.challenge ? '친구 ' + srv.challenge.correct + ' : 나 ' + (srv.challenge.o_correct === null ? '-' : srv.challenge.o_correct) : '-') + '</b><span>정답 수</span></div>' +
-      '<div class="rcell p"><b class="num">+' + (srv.bonus || 0) + '</b><span>리그 점수</span></div>' +
+      '<div class="rcell g"><b class="num">' + esc(oppName) + ' ' + ch.correct + ' : ' + (ch.o_correct === null ? '-' : ch.o_correct) + ' ' + esc(myName) + '</b><span>정답 수</span></div>' +
+      '<div class="rcell p"><b class="num">' + bonTxt + '점</b><span>리그 점수</span></div>' +
       '</div>';
-    h += '<div class="exnote">' + (srv.result === 'win' ? '같은 문제에서 이겨서 보너스 점수를 받았어요.' : srv.result === 'lose' ? '다음 도전장에서 다시 겨뤄 봐요.' : '정답 수와 시간이 모두 같았어요.') + '</div>';
-    h += '<button class="btn-main" onclick="goTab(\'league\')" style="margin-bottom:9px">' + ic('league', 18) + ' 리그로 돌아가기</button>';
+    h += '<div class="exnote">' + (srv.result === 'win' ? '승리해서 리그 점수 +30점을 얻었어요.' : srv.result === 'lose' ? '패배해서 리그 점수가 10점 내려갔어요. 바로 설욕전 걸어 보세요!' : '정답 수와 시간이 모두 같았어요.') + '</div>';
+    S.revCh = { qtype: r.type, ids: r.ids, mine: false, c_marks: ch.c_marks || [], o_marks: ch.o_marks || r.marks || [] };
+    h += chCompareHTML(r.type, r.ids, ch.o_marks || r.marks || [], ch.c_marks || [], myName, oppName);
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 9px">' +
+      '<button class="btn-main ghost" onclick="reviewChallengeIds(\'' + esc(r.type) + '\', true)">틀린 문제 복습</button>' +
+      '<button class="btn-main" onclick="reviewChallengeIds(\'' + esc(r.type) + '\', false)">5문제 전체 복습</button>' +
+    '</div>';
+    if (ch.creator_code) {
+      h += '<button class="btn-main" style="margin-bottom:9px" onclick="startRevengeChallenge(\'' + esc(r.type) + '\', \'' + esc(ch.creator_code) + '\', \'' + esc(oppName) + '\')">🔥 ' + esc(oppName) + '님에게 설욕전 걸기</button>';
+    }
+    h += '<button class="btn-main ghost" onclick="goTab(\'league\')" style="margin-bottom:9px">' + ic('league', 18) + ' 리그로 돌아가기</button>';
   } else {
     if (S.chTarget && S.chTarget.code) {
       h += '<button class="btn-main" style="margin-bottom:9px" onclick="sendChallenge(\'' + esc(S.chTarget.code) + '\')">⚔️ ' + esc(S.chTarget.name) + '님에게 바로 도전장 보내기</button>';
@@ -7745,7 +7867,7 @@ function homeChallengeBanner(){
   var extra = inc.length > 1 ? ' 외 ' + (inc.length - 1) + '건' : '';
   return '<div class="ch-home-ban" onclick="openChallenge(\'' + esc(c.id) + '\')">' +
     '<div><b>⚔️ ' + esc(c.creator || '친구') + '님이 도전장을 보냈어요!' + extra + '</b>' +
-    '<small>' + (c.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · 상대 ' + c.correct + '/5 · ' + c.secs + '초</small></div>' +
+    '<small>' + (c.qtype === 'v' ? '어휘' : '문법') + ' 5문제 · 기록 비공개 (풀면 공개!)</small></div>' +
     '<button class="chgo" type="button">바로 풀기</button></div>';
 }
 function viewHome(){
