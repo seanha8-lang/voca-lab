@@ -7372,8 +7372,7 @@ function lgChallenges(L){
     '<button class="chip' + (S.chType === 'g' ? ' on' : '') + '" onclick="chType(\'g\')">문법 5문제</button>' +
     '<button class="lgbtn" onclick="startChallengeSet()">' + ic('bolt', 15) + ' 시작</button></div>' +
     '<div class="chnew" style="margin-top:-2px"><span class="chlab">난이도</span>' +
-    '<button class="chip' + ((S.chDiff || 'all') === 'all' ? ' on' : '') + '" onclick="chDiff(\'all\')">전체</button>' +
-    '<button class="chip' + (S.chDiff === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
+    '<button class="chip' + ((S.chDiff || 'easy') === 'easy' ? ' on' : '') + '" onclick="chDiff(\'easy\')">기초</button>' +
     '<button class="chip' + (S.chDiff === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">중급</button>' +
     '<button class="chip' + (S.chDiff === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">고급</button></div>';
   if (!inc.length && !out.length) {
@@ -7444,7 +7443,7 @@ function startChallengeWith(idx){
 }
 function startChallengeSet(keepTarget){
   var type = S.chType || 'v';
-  var diff = S.chDiff || 'all';
+  var diff = S.chDiff || 'easy';
   var list = (type === 'v' ? VOCAB : GRAMMAR).slice();
   var pool = [];
   for (var i = 0; i < list.length; i++) if (chMatchDiff(list[i], diff)) pool.push(list[i]);
