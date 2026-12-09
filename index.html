@@ -4092,6 +4092,7 @@ function maskAlt(alt, ans, word){
   return s;
 }
 function viewVocab(){
+  var q = curQ();
   if (!q) return viewResult();
   var total = S.q.length;
   var pct = Math.round((S.qi + (S.fb ? 1 : 0)) / total * 100);
@@ -6266,7 +6267,7 @@ function sheetHTML(){
           '</div>' +
         '</div>' +
         '<button class="btn-main" onclick="S.profStep=2;render()">⚔️ 대결하기</button>' +
-        '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+        '<button class="btn-main ghost" style="margin-top:8px" onclick="closeSheet()">닫기</button>' +
       '</div></div>';
     }
     var curT = S.chType || 'v';
@@ -6282,7 +6283,7 @@ function sheetHTML(){
         '<button class="chip' + (curD === 'mid' ? ' on' : '') + '" onclick="chDiff(\'mid\')">🟡 중급</button>' +
         '<button class="chip' + (curD === 'hard' ? ' on' : '') + '" onclick="chDiff(\'hard\')">🔴 고급</button></div>' +
       '<button class="btn-main" style="margin-top:14px" onclick="startChallengeFromProfile()">⚡ 5문제 시작</button>' +
-      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="S.profStep=1;render()">← 프로필로 돌아가기</button>' +
+      '<button class="btn-main ghost" style="margin-top:8px" onclick="S.profStep=1;render()">← 프로필로 돌아가기</button>' +
     '</div></div>';
   }
   if (S.sheet === 'ch_invite' && S.pendingCh) {
@@ -6293,7 +6294,7 @@ function sheetHTML(){
       '<div class="setrow"><b>문제 유형</b><span>' + (pc.t === 'g' ? '문법' : '어휘') + ' 5문제</span></div>' +
       '<div class="setrow"><b>상대 기록</b><span>' + pc.ok + '/5 정답 · ' + pc.s + '초</span></div>' +
       '<button class="btn-main" style="margin-top:14px" onclick="startLinkChallenge()">지금 바로 대결 시작</button>' +
-      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="S.pendingCh=null;closeSheet()">나중에 풀기</button>' +
+      '<button class="btn-main ghost" style="margin-top:8px" onclick="S.pendingCh=null;closeSheet()">나중에 풀기</button>' +
     '</div></div>';
   }
   if (S.sheet === 'nick') {
@@ -6302,7 +6303,7 @@ function sheetHTML(){
       '<h3>닉네임 설정</h3><p class="hint">홈 화면과 주간 리그에 표시되는 이름이에요.</p>' +
       '<input id="homeNickInp" type="text" maxlength="16" placeholder="예: 민수, 지은" value="' + esc(S.homeNickVal != null ? S.homeNickVal : cur) + '" oninput="S.homeNickVal=this.value" onkeydown="if(event.key===\'Enter\')saveHomeNick()" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-weight:700;background:var(--card);color:var(--ink);margin:6px 0 12px">' +
       '<button class="btn-main" onclick="saveHomeNick()">저장하기</button>' +
-      '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">닫기</button>' +
+      '<button class="btn-main ghost" style="margin-top:8px" onclick="closeSheet()">닫기</button>' +
     '</div></div>';
   }
   if (S.sheet === 'settings') {
