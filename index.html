@@ -421,7 +421,7 @@ html[data-mode="dark"] .rvc .chip{background:rgba(255,255,255,.08);color:#F5C876
 .spkentry b{font-size:12.5px;font-weight:800;display:block}
 .spkentry small{font-size:10.5px;color:var(--ink3);font-weight:600;display:block;margin-top:1px}
 .spkentry .chev{margin-left:auto;color:var(--ink3);flex:none}
-.spkstage{background:var(--card);border-radius:22px;padding:22px 18px 20px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:12px;display:flex;flex-direction:column;justify-content:center;min-height:40vh}
+.spkstage{background:var(--card);border-radius:22px;padding:22px 18px 20px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:12px;display:flex;flex-direction:column;justify-content:center;min-height:34vh}
 .spkstage .kicker{font-size:11px;font-weight:800;color:var(--purple);letter-spacing:.02em}
 .spkstage .ko{font-size:19px;font-weight:800;line-height:1.45;letter-spacing:-.01em;margin-top:7px}
 .spkstage .situ{font-size:12px;color:var(--ink3);font-weight:600;margin-top:6px;line-height:1.55}
@@ -430,6 +430,9 @@ html[data-mode="dark"] .rvc .chip{background:rgba(255,255,255,.08);color:#F5C876
 .spkbar{height:7px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:8px 0 4px}
 .spkbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B3A0FF,var(--purple))}
 .spkbar.run i{animation:barRun 7s linear forwards}
+.spkbar.idle{margin:12px 0 2px}
+.spkbar.idle i{width:100%;opacity:.38}
+.krflag{display:inline-block;font-size:10px;font-weight:800;color:var(--purple);background:var(--purple-soft);border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:3px}
 @keyframes barRun{from{width:100%}to{width:0}}
 .spkstage .hintline{display:block;border:0;background:none;padding:0;margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink3);font-weight:700;animation:none}
 .spkmodel{background:var(--green-soft);color:#0B7A4B;border-radius:16px;padding:13px 14px;font-size:16px;font-weight:800;line-height:1.5;text-align:left;margin-top:4px}
@@ -2947,7 +2950,7 @@ function toggleSfx(){
   var on = !sfxOn();
   LS.set('vl.sfx', on ? '1' : '0');
   render();
-  if (on) { setTimeout(function(){ sfxCorrect(); }, 60); toast('효과음을 켰어요'); }
+  if (on) { sfxCorrect(); toast('효과음을 켰어요'); }
   else toast('효과음을 껐어요');
 }
 function sfxCtxOf(){
@@ -5036,11 +5039,12 @@ function spkRevealHTML(it, st){
     h += '<div class="sptrans"><em>내가 말한 문장</em><br>' + esc(st.trans) + '</div>';
     h += '</div>';
   } else {
-    var noTxt = st.micErr ? '마이크를 쓸 수 없어요'
-      : (!spkSR() ? '이 브라우저는 음성 인식을 지원하지 않아요'
-        : (st.heard ? '말소리를 인식하지 못했어요' : '말하기 없이 정답을 봤어요'));
-    h += '<div class="sptrans"><em>' + noTxt +
-      '</em><br>' + (st.heard ? '다음엔 조금 크게, 또박또박 말해 보세요.' : '다음엔 🎙️ 버튼을 눌러 직접 말해 보세요.') + '</div>';
+    var noTxt, noSub;
+    if (st.micErr) { noTxt = '마이크를 쓸 수 없어요'; noSub = '마이크 권한을 허용하거나, 위 원어민 문장을 소리 내어 따라 해 보세요.'; }
+    else if (!spkSR()) { noTxt = '이 브라우저는 음성 인식을 지원하지 않아요'; noSub = '카카오톡 대신 Safari나 Chrome에서 열면 마이크 채점이 돼요.'; }
+    else if (st.heard) { noTxt = '말소리를 인식하지 못했어요'; noSub = '다음엔 조금 크게, 또박또박 말해 보세요.'; }
+    else { noTxt = '말하기 없이 정답을 봤어요'; noSub = '다음엔 🎙️ 버튼을 눌러 직접 말해 보세요.'; }
+    h += '<div class="sptrans"><em>' + noTxt + '</em><br>' + noSub + '</div>';
   }
   h += '<div class="spknuance"><b>🗣 Tutor_Jun의 뉘앙스 한 줄</b>' + esc(it.nuance) + '</div>';
   h += '<div class="spklit"><b>❌ 흔한 직역</b> ' + esc(it.lit) + '</div>';
@@ -5066,7 +5070,7 @@ function viewSpeak(){
     h += spkRevealHTML(it, st);
   } else if (st.phase === 'listen') {
     h += '<div class="kicker">7초 동안 영어로 말해 보세요</div>' +
-      '<div class="ko">' + esc(it.ko) + '</div>' +
+      '<div class="ko"><span class="krflag">한국어</span>' + esc(it.ko) + '</div>' +
       '<div class="spklit"><b>❌ 흔한 직역</b> ' + esc(it.lit) + '</div>' +
       '<div class="spkcount" id="spkCount">7</div>' +
       '<div class="spkbar run"><i></i></div>' +
@@ -5075,8 +5079,9 @@ function viewSpeak(){
   } else {
     h += '<div class="kicker">이 상황, 영어로 말해 보세요</div>' +
       '<div class="situ">' + esc(it.sit) + '</div>' +
-      '<div class="ko">' + esc(it.ko) + '</div>' +
+      '<div class="ko"><span class="krflag">한국어</span>' + esc(it.ko) + '</div>' +
       '<div class="spklit"><b>❌ 흔한 직역</b> ' + esc(it.lit) + '</div>' +
+      '<div class="spkbar idle"><i></i></div>' +
       '<div class="hintline">7초 안에 원어민처럼 바꿔 말해 보세요</div>' +
       '<div class="spknote">🎙️ 말하고 나면 원어민 표현과 내가 한 말을 나란히 비교해 채점해 드려요</div>';
   }
