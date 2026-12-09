@@ -6479,10 +6479,17 @@ function lgTabs(){
   return '<div class="tabs"><button class="' + (t === 'friends' ? 'on' : '') + '" onclick="lgTab(\'friends\')">친구 리그</button>' +
     '<button class="' + (t === 'all' ? 'on' : '') + '" onclick="lgTab(\'all\')">전체 리그</button></div>';
 }
+function lgEmptyTable(){
+  var s = '<div class="league-row" style="opacity:.65"><span class="rk" style="font-size:11px;color:var(--ink3)">순위</span><span class="nm" style="font-size:11px;color:var(--ink3)">이름</span><span class="pt" style="font-size:11px;color:var(--ink3)">점수</span></div>';
+  for (var i = 1; i <= 3; i++) {
+    var m = i === 1 ? '🥇' : i === 2 ? '🥈' : '🥉';
+    s += '<div class="league-row" style="opacity:.55"><span class="rk top">' + m + '</span><span class="nm" style="color:var(--ink3)">-</span><span class="pt num" style="color:var(--ink3)">-</span></div>';
+  }
+  return s;
+}
 function lgOffline(){
-  var s = '<div class="panel notice"><div class="panel-head"><h3>순위를 불러오지 못했어요</h3></div>' +
-    '<p>지금은 친구 순위를 불러올 수 없어요. 문제 풀기·오늘의 표현·상점은 그대로 쓸 수 있고, 기록도 이 기기에 남아 있어요.</p>' +
-    '<button class="btn-main ghost" onclick="lgLoad()">' + ic('refresh', 17) + ' 다시 불러오기</button></div>';
+  var s = '<div class="panel"><div class="panel-head"><h3>주간 순위</h3><button class="linkbtn" onclick="lgLoad()">새로고침</button></div>' +
+    lgEmptyTable() + '</div>';
   s += '<div class="panel"><div class="panel-head"><h3>내 학습 기록</h3></div>' +
     '<div class="statgrid">' +
     '<div class="stat"><span>골드 코인</span><b class="num">' + getGems() + '</b></div>' +
@@ -6570,7 +6577,7 @@ function lgDeltaHTML(d){
 }
 function lgRows(L){
   if (!L.rows || !L.rows.length) {
-    return '<div class="empty" style="padding:16px"><p>아직 순위가 없어요</p><small>첫 문제를 풀면 점수가 쌓여요</small></div>';
+    return lgEmptyTable();
   }
   var s = '', i;
   for (i = 0; i < L.rows.length; i++) {
