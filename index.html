@@ -4898,7 +4898,7 @@ function spkStop(){
     else sfxWrong();
   }
   var it = st.items[st.i];
-  setTimeout(function(){ if (S.spk === st) speak(it.native); }, 380);
+  setTimeout(function(){ if (S.spk === st && autoSpeak()) speak(it.native); }, 380);
 }
 function spkRevealNow(){
   var st = S.spk;
@@ -4913,7 +4913,7 @@ function spkRevealNow(){
   st.grade = null;
   render(); scrollTop();
   var it = st.items[st.i];
-  setTimeout(function(){ if (S.spk === st) speak(it.native); }, 300);
+  setTimeout(function(){ if (S.spk === st && autoSpeak()) speak(it.native); }, 300);
 }
 function spkAgain(){
   var st = S.spk;
