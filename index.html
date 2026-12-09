@@ -6572,8 +6572,8 @@ function lgProfile(L){
   var s = '<section class="panel"><div class="panel-head"><h3>내 프로필</h3>' +
     '<button class="link" onclick="nickEdit()">닉네임 바꾸기</button></div>' +
     '<div class="lgnick"><span class="lgava" data-lginitial="me"></span><b id="myNickDisplay">' + esc(me.nickname || '') + '</b>' +
-    '<span class="lgcode">' + esc(me.code || '') + '</span></div>' +
-    '<div class="lgnote">친구 코드를 알려 주면 친구가 나를 추가할 수 있어요.</div>';
+    '<button type="button" class="lgcode" onclick="copyMyCode()" style="cursor:pointer;border:0;display:inline-flex;align-items:center;gap:5px" aria-label="내 코드 복사">' + esc(me.code || '') + ' <span style="font-size:11px;opacity:.75">복사</span></button></div>' +
+    '<div class="lgnote">내 코드를 누르면 바로 복사돼요. 친구에게 알려 주면 친구가 나를 추가할 수 있어요.</div>';
   if (S.nickEdit) {
     s += '<div class="lgform"><input id="nickIn" class="lgin" maxlength="14" placeholder="닉네임 (최대 14자)" value="' + esc(S.nickInput || '') + '" ' +
       'oninput="S.nickInput=this.value" onkeydown="if(event.key===\'Enter\'){saveNick()}" autocomplete="off">' +
@@ -6586,6 +6586,34 @@ function lgProfile(L){
     '<button class="lgbtn" onclick="addFriendBtn()">추가</button></div>' +
     '<div class="lgnote">서로의 코드를 넣으면 두 사람 모두 친구 리그에 보여요.</div></section>';
   return s;
+}
+function copyMyCode(){
+  var code = (S.lg && S.lg.me && S.lg.me.code) ? String(S.lg.me.code).trim() : '';
+  if (!code) { toast('코드를 아직 불러오는 중이에요'); return; }
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = code;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? ('내 코드 ' + code + ' 복사했어요!') : ('코드: ' + code));
+    } catch(e){ toast('코드: ' + code); }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function(){
+        toast('내 코드 ' + code + ' 복사했어요!');
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  } catch(e){ fallback(); }
 }
 function nickEdit(){
   S.nickEdit = !S.nickEdit;
