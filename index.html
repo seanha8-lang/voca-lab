@@ -4918,9 +4918,7 @@ function spkRevealNow(){
 function spkAgain(){
   var st = S.spk;
   if (!st) return;
-  st.phase = 'ask';
   st.trans = ''; st.finals = ''; st.grade = null; st.micErr = '';
-  render();
   spkBegin();
 }
 function spkNextItem(){
