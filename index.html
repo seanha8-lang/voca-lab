@@ -5359,9 +5359,12 @@ function claimQuest(el){
 
 /* ---------------- 공통 머리말 ---------------- */
 function topHome(){
+  var nm = LS.get('vl.nick') || (typeof L !== 'undefined' && L.me && L.me.nickname) || '학습자';
+  var ini = String(nm).charAt(0) || '학';
+  var label = /님$/.test(nm) ? nm : (nm + '님');
   return '<header class="htop">' +
-    '<div class="ava jua" aria-hidden="true">준</div>' +
-    '<div class="hi"><b>준세님</b><small>' + homeSub() + '</small></div>' +
+    '<div class="ava jua" aria-hidden="true">' + esc(ini) + '</div>' +
+    '<div class="hi"><b>' + esc(label) + '</b><small>' + homeSub() + '</small></div>' +
     '<button class="hico" onclick="obStart(true)" aria-label="학습 목표 · 사용법 다시 보기" title="학습 목표 · 사용법">' + ic('sparkle', 18) + '</button>' +
     '<div class="gempill"><span class="gem" role="img" aria-label="골드 코인">' + coinSVG(16) + '</span><b class="num">' + getGems() + '</b></div>' +
   '</header>';
@@ -6470,7 +6473,7 @@ function obStep4(){
   var topicText = tp.length ? tp.join(' · ') : '아직 고르지 않음';
   var monthly = o.goal * 7 * 4;
   var plan = '<div class="plan">' +
-    '<div class="who">' + ic('sparkle', 13) + ' 준세님을 위한 학습 플랜</div>' +
+    '<div class="who">' + ic('sparkle', 13) + ' 나만을 위한 학습 플랜</div>' +
     progv('하루 목표', '어휘 ' + o.goal + '개 · 약 ' + goalMinutes(o.goal) + '분') +
     progv('주된 목적', purpose) +
     progv('현재 수준', level) +
@@ -7238,6 +7241,7 @@ function saveNick(){
   if (!v) { toast('닉네임을 입력해 주세요'); return; }
   apiPost('api/profile', { nickname: v }).then(function(d){
     if (d && d.ok) {
+      LS.set('vl.nick', v);
       toast('닉네임을 저장했어요');
       S.nickEdit = false; S.nickInput = '';
       lgLoad();
