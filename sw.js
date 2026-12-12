@@ -26,6 +26,7 @@ const assets = [
   'data/grammar.js',
   'data/expressions.js',
   'data/speaking.js',
+  'data/speech-accepted.js',
   'data/catalog.js',
   'js/storage.js',
   'js/state.js',

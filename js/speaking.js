@@ -454,6 +454,17 @@ const SPEECH_CONTRACTIONS = new Map(
     "couldn't": 'could not',
     "shouldn't": 'should not',
     "hadn't": 'had not',
+    // Unambiguous short forms only. "he's" or "it's" can hide has/had, so they
+    // keep needing a reviewed variant instead of a blanket expansion.
+    "there's": 'there is',
+    "that's": 'that is',
+    "what's": 'what is',
+    "let's": 'let us',
+    "here's": 'here is',
+    "who's": 'who is',
+    "where's": 'where is',
+    "how's": 'how is',
+    "when's": 'when is',
   })
 );
 function speechLine(input) {
@@ -470,47 +481,164 @@ function speechLine(input) {
 function hasSpeech(text) {
   return /\b[a-z]+\b/.test(speechLine(text).replace(/\b(?:uh+|um+|hmm+|er+|ah+)\b/g, ''));
 }
+// Meaning-preserving differences a learner actually produces: polite modals,
+// get/have in requests, shortened forms and the word order that changes who is
+// speaking. These compare whole sentences, never a similarity score.
+const SPEECH_MODALS = new Set(['can', 'could', 'may', 'would', 'will']);
+const SPEECH_GETS = new Set(['get', 'have', 'grab']);
+const SPEECH_SOFT = new Set(['please']);
+const SPEECH_SKIPPABLE = new Set(['please', 'just', 'really', 'very', 'now', 'still', 'quite']);
+const SPEECH_PARTICLES = new Set(['out', 'of', 'up', 'on', 'off', 'in', 'to', 'with', 'at', 'for', 'about', 'over', 'down', 'through', 'into', 'from', 'by']);
+const SPEECH_NEGATIVES = new Set(['not', 'never', 'no', "don't", "doesn't", "didn't", "won't", "can't", 'cannot', "isn't", "aren't", "haven't", "hasn't", 'nothing', 'nobody']);
+const SPEECH_PRONOUN_SWAP = {
+  i: 'you',
+  you: 'i',
+  my: 'your',
+  your: 'my',
+  me: 'you',
+  myself: 'yourself',
+  yourself: 'myself',
+  we: 'you',
+  our: 'your',
+  us: 'you',
+  mine: 'yours',
+  yours: 'mine',
+};
+
+function speechWords(line) {
+  return String(line || '')
+    .split(' ')
+    .filter(Boolean);
+}
+function withoutSoft(words) {
+  const out = words.slice();
+  while (out.length && SPEECH_SOFT.has(out[out.length - 1])) out.pop();
+  return out;
+}
+// A request frame keeps its meaning when only the opening modal (can/could/may)
+// or get/have changes: "Could I have this to go?" still asks for the same thing.
+// Everything else, including every later word, must match exactly.
+function sameRequestFrame(targetWords, learnerWords) {
+  const a = withoutSoft(targetWords);
+  const b = withoutSoft(learnerWords);
+  if (a.length !== b.length || !a.length) return false;
+  let changed = false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i]) continue;
+    const pair = [a[i], b[i]];
+    const modal = i === 0 && pair.every((word) => SPEECH_MODALS.has(word));
+    const verb = i <= 2 && pair.every((word) => SPEECH_GETS.has(word));
+    if (!modal && !verb) return false;
+    changed = true;
+  }
+  return changed;
+}
+function swapPronouns(words) {
+  return words.map((word) => SPEECH_PRONOUN_SWAP[word] || word).join(' ');
+}
+function withoutNegatives(words) {
+  return words.filter((word) => !SPEECH_NEGATIVES.has(word));
+}
+function hasNegative(words) {
+  return words.some((word) => SPEECH_NEGATIVES.has(word));
+}
+function missingParticles(targetWords, learnerWords) {
+  // Removing one or more neighbouring particles from the target must reproduce
+  // the learner's line: "we ran time" is missing out/of, not a new sentence.
+  const n = targetWords.length;
+  const m = learnerWords.length;
+  if (m >= n) return '';
+  for (let start = 0; start < n; start++) {
+    for (let end = start + 1; end <= n; end++) {
+      const cut = targetWords.slice(start, end);
+      if (cut.length !== n - m) continue;
+      if (!cut.every((word) => SPEECH_PARTICLES.has(word))) continue;
+      const rest = targetWords.slice(0, start).concat(targetWords.slice(end));
+      if (rest.join(' ') === learnerWords.join(' ')) return cut.join(' ');
+    }
+  }
+  return '';
+}
+function missingSkippable(targetWords, learnerWords) {
+  if (learnerWords.length >= targetWords.length) return '';
+  let i = 0;
+  const skipped = [];
+  for (const word of targetWords) {
+    if (i < learnerWords.length && learnerWords[i] === word) {
+      i++;
+      continue;
+    }
+    if (SPEECH_SKIPPABLE.has(word)) {
+      skipped.push(word);
+      continue;
+    }
+    return '';
+  }
+  if (i !== learnerWords.length) return '';
+  return skipped.join(' ');
+}
 function spkGrade(trans, it) {
   const line = speechLine(trans);
+  const words = speechWords(line);
   const result = (kind, title, reason) => ({
     kind,
     title,
     reason,
-    success: kind === 'target',
-    lvl: kind === 'target' ? 3 : kind === 'alternative' ? 2 : 0,
+    success: kind === 'target' || kind === 'natural',
+    lvl: kind === 'target' ? 3 : kind === 'natural' || kind === 'alternative' ? 2 : 0,
   });
   if (!hasSpeech(line))
     return result('ungraded', '미판정', '인식한 문장이 없어요. 직접 말한 뒤 스스로 평가할 수 있어요.');
   const targets = [it.native, ...(it.accepted || []), ...(it.recognitionForms || [])].map(speechLine);
   if (targets.includes(line))
     return result('target', '목표 표현 성공', '인식된 문장이 이번 목표 표현과 일치해요.');
-  if ((it.alts || []).some((alt) => speechLine(alt) === line)) {
+  const natural = (it.naturals || []).find((row) => (typeof row === 'string' ? speechLine(row) : speechLine(row.en)) === line);
+  if (natural) {
+    const note = typeof natural === 'string' ? '' : natural.note;
+    return result('natural', '자연스러운 답이에요', note || '같은 뜻으로 통하는 답이에요. 이번 목표 표현도 함께 익혀 두세요.');
+  }
+  const alt = (it.alts || []).find((form) => speechLine(form) === line);
+  if (alt) {
     return result(
       'alternative',
       '자연스러운 다른 표현이에요',
-      it.alternativeNote || '같은 상황에 쓸 수 있어요. 이번에는 모범 답안의 표현도 연습해 보세요.'
+      (it.altNotes && it.altNotes[alt]) || it.alternativeNote || '같은 상황에 쓸 수 있어요. 이번에는 모범 답안의 표현도 연습해 보세요.'
+    );
+  }
+  // please를 붙이거나 빼는 것은 공손함의 차이일 뿐 같은 문장입니다.
+  const noPlease = (ws) => ws.filter((word) => word !== 'please');
+  if (targets.some((model) => noPlease(speechWords(model)).join(' ') === noPlease(words).join(' '))) {
+    return result(
+      'natural',
+      '같은 문장이에요',
+      'please는 붙여도 빼도 뜻이 같아요. 상황에 맞게 공손함만 조절하면 됩니다.'
+    );
+  }
+  // Polite modal and get/have changes inside a request keep the same meaning.
+  if (targets.some((model) => sameRequestFrame(speechWords(model), words))) {
+    return result(
+      'natural',
+      '같은 뜻의 정중한 표현이에요',
+      'Can·Could, get·have는 부탁하는 상황에서 같은 뜻으로 통하는데, Could는 조금 더 공손하게 들려요.'
     );
   }
   if (it.caution && speechLine(it.caution) === line) {
     return result('caution', '이 표현은 문맥에 주의하세요', it.nuance);
   }
-  if (it.reversed?.some((form) => speechLine(form) === line)) {
-    return result('reversed', '누가 누구에게 하는 말인지 확인해 보세요', it.roleNote);
+  const swapped = swapPronouns(words);
+  if (it.reversed?.some((form) => speechLine(form) === line) || targets.some((model) => swapped === model && swapped !== line)) {
+    return result(
+      'reversed',
+      '누가 누구에게 하는 말인지 확인해 보세요',
+      it.roleNote || '주어와 목적어가 모범 답안과 반대예요. 빌리는 사람과 빌려주는 사람을 바꿔 말해 보세요.'
+    );
   }
-  const nonnegative = (s) =>
-    s
-      .replace(/\b(?:never|not)\b/g, '')
-      .replace(/\bcannot\b/g, 'can')
-      .replace(/\s+/g, ' ')
-      .trim();
-  if (
-    it.opposites?.some((form) => speechLine(form) === line) ||
-    targets.some(
-      (model) =>
-        nonnegative(line) === nonnegative(model) &&
-        (nonnegative(line) !== line) !== (nonnegative(model) !== model)
-    )
-  ) {
+  const flat = withoutNegatives(words).join(' ');
+  const opposite = targets.some((model) => {
+    const modelWords = speechWords(model);
+    return withoutNegatives(modelWords).join(' ') === flat && hasNegative(modelWords) !== hasNegative(words);
+  });
+  if (it.opposites?.some((form) => speechLine(form) === line) || opposite) {
     return result(
       'opposite',
       '긍정과 부정을 확인해 보세요',
@@ -524,6 +652,22 @@ function spkGrade(trans, it) {
         '필수 표현이 빠졌어요',
         '목표 표현에서 ' + part + ' 부분이 빠졌어요. 단어를 연결해 다시 말해 보세요.'
       );
+    }
+  }
+  for (const model of targets) {
+    const gap = missingParticles(speechWords(model), words);
+    if (gap) {
+      return result(
+        'missing',
+        '필수 표현이 빠졌어요',
+        "목표 표현에서 '" + gap + "'가 빠졌어요. 구동사는 한 덩어리로 말해 보세요."
+      );
+    }
+  }
+  for (const model of targets) {
+    const skipped = missingSkippable(speechWords(model), words);
+    if (skipped) {
+      return result('natural', '짧게 말해도 같은 뜻이에요', "'" + skipped + "'는 없어도 같은 뜻이에요. 편하게 말해도 괜찮아요.");
     }
   }
   const bag = (s) => s.split(' ').sort().join(' ');
@@ -555,7 +699,8 @@ function spkRevealHTML(it, st) {
         `<button aria-pressed="${st.rating === i}" onclick="assessSpeech(${i})">${label}</button>`
     )
     .join('');
-  const alternatives = [...(it.accepted || []), ...(it.alts || [])];
+  const naturalRows = (it.naturals || []).map((row) => (typeof row === 'string' ? { en: row, note: '' } : row));
+  const alternatives = [...(it.accepted || []), ...naturalRows.map((row) => row.en), ...(it.alts || [])];
   const feedback = st.recognized
     ? `<div class="speech-match ${g.kind}" role="status">
         <strong>${esc(g.title)}</strong><p>${esc(g.reason)}</p>
@@ -589,7 +734,10 @@ function spkRevealHTML(it, st) {
     ${
       alternatives.length
         ? `<div class="speech-examples"><b>이렇게도 말해요</b>${alternatives
-            .map((a) => `<p lang="en">${esc(a)}</p>`)
+            .map((a) => {
+              const note = (it.altNotes && it.altNotes[a]) || (naturalRows.find((row) => row.en === a) || {}).note;
+              return `<p lang="en">${esc(a)}</p>${note ? `<p class="altnote">${esc(note)}</p>` : ''}`;
+            })
             .join('')}</div>`
         : ''
     }
