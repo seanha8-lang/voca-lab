@@ -147,12 +147,10 @@ function shopChar() {
   const chosen = choice() || catById(S.lastFit) || setById(S.lastFit);
   const preview = !sameLook(look, equipSet());
   const caption = chosen ? chosen.name : animalNameOf(look);
-  const tabs = [
-    SLOTS[0],
-    { id: 'set', name: '세트', icon: 'gift' },
-    ...SLOTS.slice(4),
-    ...SLOTS.slice(1, 4),
-  ];
+  // Left-to-right order follows the wardrobe layers: 동물 → 피부 → 눈 → 표정 → 모자
+  // → 의상 → 등 장식 → 소품 → 배경, and 세트 stays at the far right. DOM order is
+  // the display order, so keyboard and screen-reader order match it.
+  const tabs = [...SLOTS, { id: 'set', name: '세트', icon: 'gift' }];
   const cats = tabs
     .map(
       ({ id, name, icon }) =>
