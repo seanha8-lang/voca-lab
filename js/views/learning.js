@@ -193,6 +193,8 @@ function feedbackPanel(q) {
     </div>
     <div class="solution">
       ${!fb.ok && fb.val ? `<p>내 답 <del>${esc(fb.val)}</del></p>` : ''}
+      ${q.tiles && fb.ok && answerKey(fb.val) !== answerKey(sentence)
+        ? '<p>고른 문장도 정답이에요. 아래 모범 답안과 비교해 보세요.</p>' : ''}
       <strong>${fb.ok ? '핵심 표현' : '정답'} · ${esc(detail)}</strong>
       <div class="pair"><b>${tapWords(sentence)}</b><button class="iconbtn" data-text="${esc(sentence)}" onclick="speakText(this)" aria-label="정답 발음 듣기">${ic('speaker', 21)}</button></div>
       ${q.type === 'choice' ? `<p>${esc(qWord(q))} · ${esc(q.mean)}</p>` : ''}

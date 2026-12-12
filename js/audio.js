@@ -80,14 +80,17 @@ function clipOf(t) {
   if (typeof AUDIO_MAP === 'undefined') return null;
   var k = vlKey(t);
   var c = AUDIO_MAP[k];
+  // Several recordings were indexed with a space before punctuation.
+  if (!c) c = AUDIO_MAP[k.replace(/(\S)([.!?])$/, '$1 $2')];
+  if (!c) c = AUDIO_MAP[k.replace(/(\S), /g, '$1 , ')];
   if (!c) c = AUDIO_MAP[k.replace(/[\.!?,;:\u2026]+$/, '')];
-  if (!c) c = AUDIO_MAP[k.replace(/'/g, '')];
-  return c || null;
+  return typeof c === 'string' ? c : null;
 }
 function audioSrcOf(t) {
   return clipOf(t) || '';
 }
 function stopSpeakClip() {
+  ++_vlPlayId;
   try {
     if (_vlAudio) {
       _vlAudio.onended = null;
@@ -103,10 +106,16 @@ function stopSpeakClip() {
     } catch (e) {}
   }
 }
-function playClip(src, el) {
+function playClip(src, el, text) {
   if (!src) return false;
-  var pid = ++_vlPlayId;
   stopSpeakClip();
+  const pid = _vlPlayId;
+  const fallback = () => {
+    // Audio.onerror and play().catch can both fire on a single missing clip.
+    if (pid !== _vlPlayId) return;
+    stopSpeakClip();
+    speakSynth(text, el);
+  };
   try {
     if (!_vlAudio) {
       _vlAudio = new Audio();
@@ -120,12 +129,10 @@ function playClip(src, el) {
     _vlAudio.onended = function () {
       if (pid === _vlPlayId) stopSpeakClip();
     };
-    _vlAudio.onerror = function () {
-      if (pid === _vlPlayId) stopSpeakClip();
-    };
+    _vlAudio.onerror = fallback;
     _vlAudio.src = src;
     var pr = _vlAudio.play();
-    if (pr && pr.catch) pr.catch(function () {});
+    if (pr && pr.catch) pr.catch(fallback);
     return true;
   } catch (e) {
     stopSpeakClip();
@@ -149,7 +156,14 @@ function speakSynth(t, el) {
       u.voice = _enVoice;
       if (_enVoice.lang) u.lang = String(_enVoice.lang).replace('_', '-');
     }
-    if (el) markSpeaking(el, u);
+    const pid = _vlPlayId;
+    const done = el && markSpeaking(el, u);
+    u.onerror = (event) => {
+      if (pid !== _vlPlayId) return;
+      if (done) done();
+      if (!['canceled', 'interrupted'].includes(event.error))
+        toast('영어 음성을 재생하지 못했어요. 기기의 영어 음성과 연결 상태를 확인해 주세요.');
+    };
     syn.speak(u);
     return true;
   } catch (e) {
@@ -163,7 +177,11 @@ function speak(text, el) {
     .trim();
   if (!t) return false;
   var c = clipOf(t);
-  if (c && navigator.onLine !== false && playClip(c, el)) return true;
+  if (c && navigator.onLine !== false) {
+    window.speechSynthesis?.cancel();
+    if (playClip(c, el, t)) return true;
+  }
+  stopSpeakClip();
   return speakSynth(t, el);
 }
 function autoSpeak() {

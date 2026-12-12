@@ -134,6 +134,14 @@ test('tile order stays stable and does not disclose a solution', () => {
   }
 });
 
+test('accepted word order is acknowledged when another model is shown', () => {
+  const app = loadApp();
+  app.startQueue('g', [{ id: 'g2' }]);
+  app.submitAnswer('Tomorrow he will arrive in Seoul.');
+  assert.equal(app.S.gramFb.ok, true);
+  assert.match(app.feedbackPanel(app.curQ()), /고른 문장도 정답이에요/);
+});
+
 test('all published grading rules are disjoint and each choice has exactly one answer', () => {
   const app = loadApp();
   const variants = app.VOCAB.filter((q) => q.review).map((q) => ({ ...q, ...q.review }));
