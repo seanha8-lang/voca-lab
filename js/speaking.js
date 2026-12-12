@@ -1,78 +1,20 @@
-var SPK_STOP = {
-  a: 1,
-  an: 1,
-  the: 1,
-  to: 1,
-  is: 1,
-  it: 1,
-  its: 1,
-  my: 1,
-  me: 1,
-  you: 1,
-  your: 1,
-  and: 1,
-  of: 1,
-  in: 1,
-  on: 1,
-  for: 1,
-  that: 1,
-  this: 1,
-  be: 1,
-  am: 1,
-  are: 1,
-  was: 1,
-  were: 1,
-  have: 1,
-  has: 1,
-  had: 1,
-  do: 1,
-  does: 1,
-  did: 1,
-  so: 1,
-  just: 1,
-  really: 1,
-  very: 1,
-  at: 1,
-  with: 1,
-  as: 1,
-  but: 1,
-  up: 1,
-  out: 1,
-  there: 1,
-  im: 1,
-  ive: 1,
-  id: 1,
-  ill: 1,
-  dont: 1,
-  could: 1,
-  can: 1,
-  would: 1,
-  will: 1,
-  get: 0,
-};
-
 var _spkRec = null;
-
 function spkSR() {
   try {
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
+
 function spkSeen() {
-  try {
-    var a = JSON.parse(LS.get('vl.spk.ids') || '[]');
-    return a && a.length ? a : [];
-  } catch (e) {
-    return [];
-  }
+  const ids = readJSON('vl.spk.ids', []);
+  return Array.isArray(ids) ? ids : [];
 }
 function spkMarkSeen(id) {
-  var a = spkSeen();
-  if (a.indexOf(id) < 0) a.push(id);
-  if (a.length > 400) a = a.slice(a.length - 400);
-  LS.set('vl.spk.ids', JSON.stringify(a));
+  const ids = spkSeen().filter((other) => other !== id);
+  ids.push(id);
+  LS.set('vl.spk.ids', JSON.stringify(ids));
 }
 function linkedSpeaking() {
   const ids = readJSON('vl.lastWords', []);
@@ -80,28 +22,73 @@ function linkedSpeaking() {
   const links = ids.flatMap((id) => BY_ID[id]?.speakingIds || []);
   return [...new Set(links)].map((id) => SPEECH_BY_ID[id]).filter(Boolean);
 }
+
+// V2 stored 0 = retry, 1 = hesitated, 2 = spoke well. Keep the same order.
+function dueSpeech() {
+  const prefix = 'vl.spk.self.';
+  const day = todayStr();
+  return LS.keys(prefix)
+    .map((key) => ({
+      item: SPEECH_BY_ID[key.slice(prefix.length)],
+      review: readJSON(key),
+    }))
+    .filter(
+      ({ item, review }) =>
+        item &&
+        typeof review?.day === 'string' &&
+        review.day < day &&
+        !review.resolved &&
+        [0, 1].includes(review.score)
+    )
+    .sort(
+      (a, b) =>
+        a.review.day.localeCompare(b.review.day) ||
+        a.review.score - b.review.score ||
+        a.item.id.localeCompare(b.item.id)
+    )
+    .map((row) => row.item);
+}
 function spkItems(topic) {
-  const seen = spkSeen();
-  if (topic === 'linked' && linkedSpeaking().length) {
-    return linkedSpeaking()
-      .sort((a, b) => Number(seen.includes(a.id)) - Number(seen.includes(b.id)))
-      .slice(0, 3);
-  }
+  const selected = Object.hasOwn(SPEECH_BY_ID, topic) && SPEECH_BY_ID[topic];
+  if (selected) return [selected];
+  const seen = new Map(spkSeen().map((id, index) => [id, index]));
+  const due = dueSpeech();
+  const linked = topic === 'linked' ? linkedSpeaking() : [];
   const group = SPEECH_TOPICS[topic];
-  const all = group ? group.ids.map((n) => SPEECH_BY_ID['s' + String(n).padStart(2, '0')]) : SPEAK;
-  const offset = Number(todayStr().replaceAll('-', '')) % all.length;
-  const rotated = all.slice(offset).concat(all.slice(0, offset));
-  return rotated.sort((a, b) => Number(seen.includes(a.id)) - Number(seen.includes(b.id))).slice(0, 3);
+  const usePool = linked.length || group;
+  let pool = linked.length
+    ? linked
+    : group
+      ? group.ids.map((n) => SPEECH_BY_ID['s' + String(n).padStart(2, '0')])
+      : SPEAK;
+  if (!linked.length) {
+    const offset = Number(todayStr().replaceAll('-', '')) % pool.length;
+    pool = pool.slice(offset).concat(pool.slice(0, offset));
+  }
+  // Serve unseen items first, then the least recently practiced. Once all
+  // prompts are seen, completing a set still rotates it out of the next set.
+  const remaining = pool.sort((a, b) => (seen.get(a.id) ?? -1) - (seen.get(b.id) ?? -1));
+  // General practice also accepts due vocabulary and expression variants.
+  // Explicit topics keep their label and draw only from that topic.
+  const priority = usePool ? due.filter((item) => pool.includes(item)) : due;
+  return [...new Set([...priority, ...remaining])].slice(0, 3);
 }
 function spkFeatured() {
   return spkItems()[0];
 }
 function startSpeak(topic) {
   const items = spkItems(topic);
+  if (!items.length) return;
+  if (S.spk) {
+    clearInterval(S.spk.timer);
+    spkRecAbort();
+  }
   const label =
     topic === 'linked' && linkedSpeaking().length
       ? '배운 표현 말하기'
-      : SPEECH_TOPICS[topic]?.name || '일반 말하기 연습';
+      : Object.hasOwn(SPEECH_BY_ID, topic)
+        ? '선택한 표현 말하기'
+        : SPEECH_TOPICS[topic]?.name || '일반 말하기 연습';
   S.spk = {
     items,
     label,
@@ -115,6 +102,9 @@ function startSpeak(topic) {
     micErr: '',
     restarts: 0,
     timer: null,
+    rating: null,
+    manual: false,
+    results: [],
   };
   Analytics.track('speaking_started', { total: items.length });
   S.screen = 'speak';
@@ -122,14 +112,27 @@ function startSpeak(topic) {
   render();
   scrollTop();
 }
-function assessSpeech(score) {
+function spkConfirmSelf() {
   const st = S.spk;
-  if (!st || st.phase !== 'reveal') return;
-  const item = st.items[st.i];
-  LS.set('vl.spk.self.' + item.id, JSON.stringify({ day: todayStr(), score }));
-  st.rating = score;
+  if (!st || st.phase !== 'reveal' || st.recognized) return;
+  st.manual = !st.manual;
+  if (!st.manual) st.rating = null;
   render();
 }
+function assessSpeech(score) {
+  const st = S.spk;
+  if (!st || st.phase !== 'reveal' || ![0, 1, 2].includes(score)) return;
+  if (score > 0 && !st.recognized && !st.manual) {
+    toast('소리 내어 연습했다면 ‘직접 말했어요’를 선택해 주세요.');
+    return;
+  }
+  st.rating = score;
+  if (score === 0) st.manual = false;
+  const item = st.items[st.i];
+  LS.set('vl.spk.self.' + item.id, JSON.stringify({ day: todayStr(), score }));
+  render();
+}
+
 function spkExit() {
   clearInterval(S.spk?.timer);
   spkRecAbort();
@@ -150,8 +153,13 @@ function spkRecAbort() {
 }
 function spkBegin() {
   var st = S.spk;
-  if (!st) return;
+  if (!st || st.phase === 'listen') return;
   spkRecAbort();
+  // Do not let model playback from the previous prompt feed the microphone.
+  stopSpeakClip();
+  if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+  st.manual = false;
+  st.recognized = false;
   st.rating = null;
   st.phase = 'listen';
   st.left = 7;
@@ -176,7 +184,7 @@ function spkBegin() {
   }
   st.timer = setInterval(function () {
     var cur = S.spk;
-    if (!cur || cur.token !== token || cur.phase !== 'listen') {
+    if (cur !== st || cur.token !== token || cur.phase !== 'listen') {
       try {
         clearInterval(st.timer);
       } catch (e) {}
@@ -207,10 +215,15 @@ function spkBegin() {
 function spkStartRec(token) {
   var SR = spkSR();
   if (!SR) return;
+  const session = S.spk;
+  if (!session || session.token !== token) return;
+  const prior = session.finals || '';
   var rec;
   try {
     rec = new SR();
   } catch (e) {
+    session.micErr = 'not-supported';
+    render();
     return;
   }
   rec.lang = 'en-US';
@@ -219,7 +232,7 @@ function spkStartRec(token) {
   rec.maxAlternatives = 1;
   rec.onresult = function (ev) {
     var st = S.spk;
-    if (!st || st.token !== token) return;
+    if (st !== session || st.token !== token || st.phase !== 'listen') return;
     var txt = '',
       fin = '',
       i;
@@ -228,7 +241,8 @@ function spkStartRec(token) {
       if (r.isFinal) fin += r[0].transcript + ' ';
       else txt += r[0].transcript + ' ';
     }
-    if (fin) st.finals = ((st.finals || '') + ' ' + fin).replace(/\s+/g, ' ').trim();
+    // Each result event contains the full cumulative result for this recognizer.
+    st.finals = (prior + ' ' + fin).replace(/\s+/g, ' ').trim();
     st.trans = ((st.finals || '') + ' ' + txt).replace(/\s+/g, ' ').trim();
     var el = document.getElementById('spkLive');
     if (el) {
@@ -243,9 +257,15 @@ function spkStartRec(token) {
   };
   rec.onerror = function (ev) {
     var st = S.spk;
-    if (!st || st.token !== token) return;
+    if (st !== session || st.token !== token || st.phase !== 'listen') return;
     var code = ev && ev.error ? ev.error : 'error';
-    if (code === 'no-speech' || code === 'aborted') return;
+    if (code === 'no-speech' || code === 'aborted') {
+      // A failed recognition invalidates any provisional text from it.
+      st.trans = st.finals || '';
+      const el = document.getElementById('spkLive');
+      if (el) el.textContent = st.trans || '듣고 있어요…';
+      return;
+    }
     st.micErr = code;
     if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture')
       st.micDenied = true;
@@ -257,384 +277,367 @@ function spkStartRec(token) {
   };
   rec.onend = function () {
     var st = S.spk;
-    if (!st || st.token !== token || st.phase !== 'listen') return;
+    if (st !== session || st.token !== token || st.phase !== 'listen') return;
     if (st.micDenied) return;
     if (st.left > 0 && (st.restarts || 0) < 4) {
       st.restarts = (st.restarts || 0) + 1;
       setTimeout(function () {
         var s2 = S.spk;
-        if (s2 && s2.token === token && s2.phase === 'listen' && !s2.micDenied) spkStartRec(token);
+        if (s2 === session && s2.token === token && s2.phase === 'listen' && !s2.micDenied)
+          spkStartRec(token);
       }, 120);
     }
   };
   _spkRec = rec;
   try {
     rec.start();
-  } catch (e) {}
+  } catch (e) {
+    session.micErr = 'unavailable';
+    spkRecAbort();
+    render();
+  }
 }
+
 function spkStop() {
-  var st = S.spk;
-  if (!st || st.phase !== 'listen') return;
-  if (st.timer) {
-    try {
-      clearInterval(st.timer);
-    } catch (e) {}
-  }
-  st.timer = null;
-  st.token = (st.token || 0) + 1;
-  spkRecAbort();
-  st.phase = 'reveal';
-  st.grade = st.trans ? spkGrade(st.trans, st.items[st.i]) : null;
-  render();
-  scrollTop();
-  if (st.grade) {
-    if (st.grade.lvl >= 2) sfxCorrect();
-    else if (st.grade.lvl === 1) sfxTick(true);
-    else sfxWrong();
-  }
-  var it = st.items[st.i];
-  setTimeout(function () {
-    if (S.spk === st && st.phase === 'reveal' && st.items[st.i] === it && autoSpeak()) speak(it.native);
-  }, 380);
+  if (S.spk?.phase === 'listen') revealSpeech(true);
 }
 function spkRevealNow() {
-  var st = S.spk;
-  if (!st) return;
-  if (st.phase === 'listen') {
-    if (st.timer) {
-      try {
-        clearInterval(st.timer);
-      } catch (e) {}
-    }
-    st.timer = null;
-    st.token = (st.token || 0) + 1;
-    spkRecAbort();
-  }
+  if (S.spk?.phase === 'ask') revealSpeech(false);
+}
+function revealSpeech(fromMic) {
+  const st = S.spk;
+  clearInterval(st.timer);
+  st.timer = null;
+  st.token++;
+  spkRecAbort();
   st.phase = 'reveal';
-  st.grade = null;
+  const it = st.items[st.i];
+  const text = fromMic && !st.micErr ? st.trans : '';
+  st.recognized = hasSpeech(text);
+  st.grade = spkGrade(text, it);
   render();
   scrollTop();
-  var it = st.items[st.i];
-  setTimeout(function () {
-    if (S.spk === st && st.phase === 'reveal' && st.items[st.i] === it && autoSpeak()) speak(it.native);
-  }, 300);
+  if (st.grade.success) sfxCorrect();
+  const token = st.token;
+  setTimeout(() => {
+    if (S.spk === st && st.token === token && st.phase === 'reveal' && st.items[st.i] === it && autoSpeak())
+      speak(it.native);
+  }, 350);
 }
 function spkAgain() {
-  var st = S.spk;
-  if (!st) return;
-  st.trans = '';
-  st.finals = '';
-  st.grade = null;
-  st.micErr = '';
-  spkBegin();
+  if (S.spk?.phase === 'reveal') spkBegin();
 }
-function spkNextItem() {
-  var st = S.spk;
-  if (!st || st.phase !== 'reveal') return;
-  var it = st.items[st.i];
-  if (it) spkMarkSeen(it.id);
-  if (st.i + 1 < st.items.length) {
-    st.i++;
-    st.rating = null;
-    st.heard = false;
-    st.phase = 'ask';
-    st.left = 7;
-    st.trans = '';
-    st.finals = '';
-    st.grade = null;
-    st.micErr = '';
-    render();
-    scrollTop();
-  } else {
-    spkFinish();
-  }
-}
-function spkFinish() {
-  if (!S.spk || S.spk.phase !== 'reveal' || S.spk.i + 1 !== S.spk.items.length) return;
-  const before = activeOn(todayStr());
-  bump('s', todayStr());
-  Analytics.active(before);
-  Analytics.track('speaking_completed', { total: S.spk.items.length });
-  var first = LS.get('vl.spk.reward') !== todayStr();
-  if (first) {
-    addGems(5);
-    LS.set('vl.spk.reward', todayStr());
-  }
-  S.spk = null;
-  S.screen = 'home';
-  S.tab = 'home';
-  S.sheet = '';
-  sfxComplete();
-  render();
-  scrollTop();
-  toast(first ? '7초 말하기 완료! 골드 코인 +5 받았어요' : '7초 말하기 완료! 오늘은 보너스를 다 받았어요');
-}
-function spkTokens(s) {
-  var a = norm(s).split(' '),
-    out = [],
-    i;
-  for (i = 0; i < a.length; i++) if (a[i]) out.push(a[i]);
-  return out;
-}
-function spkStem(w) {
-  w = String(w == null ? '' : w)
-    .toLowerCase()
-    .replace(/[^a-z']/g, '');
-  if (!w) return '';
-  if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + 'y';
-  if (w.length > 4 && /(ing|ed)$/.test(w)) return w.slice(0, -2);
-  if (w.length > 4 && /es$/.test(w)) return w.slice(0, -2);
-  if (w.length > 3 && /s$/.test(w)) return w.slice(0, -1);
-  return w;
-}
-function spkPctOf(trans, sentence) {
-  var tset = {},
-    tw = spkTokens(trans),
-    aw = spkTokens(sentence),
-    i,
-    hit = 0,
-    content = 0;
-  for (i = 0; i < tw.length; i++) tset[spkStem(tw[i])] = 1;
-  for (i = 0; i < aw.length; i++) {
-    var raw = String(aw[i])
-      .toLowerCase()
-      .replace(/[^a-z']/g, '');
-    var st = spkStem(aw[i]);
-    if (st.length <= 1 || SPK_STOP[st] || SPK_STOP[raw]) continue;
-    content++;
-    if (tset[st]) hit++;
-  }
-  return content ? Math.round((hit / content) * 100) : 0;
-}
-function spkGrade(trans, it) {
-  var tw = spkTokens(trans),
-    tset = {},
-    i,
-    j;
-  for (i = 0; i < tw.length; i++) tset[spkStem(tw[i])] = 1;
-  var answers = [it.native].concat(it.alts || []);
-  var best = null,
-    natHits = [],
-    natMiss = [],
-    natPct = 0;
-  for (i = 0; i < answers.length; i++) {
-    var aw = spkTokens(answers[i]);
-    var hit = 0,
-      content = 0,
-      hits = [],
-      miss = [];
-    for (j = 0; j < aw.length; j++) {
-      var raw = String(aw[j])
-        .toLowerCase()
-        .replace(/[^a-z']/g, '');
-      var st = spkStem(aw[j]);
-      if (st.length <= 1 || SPK_STOP[st] || SPK_STOP[raw]) continue;
-      content++;
-      if (tset[st]) {
-        hit++;
-        if (hits.indexOf(aw[j]) < 0) hits.push(aw[j]);
-      } else if (miss.indexOf(aw[j]) < 0) {
-        miss.push(aw[j]);
-      }
-    }
-    var pct = content ? hit / content : 0;
-    if (i === 0) {
-      natHits = hits.slice();
-      natMiss = miss.slice();
-      natPct = pct;
-    }
-    if (!best || pct > best.pct) best = { pct: pct, hits: hits, miss: miss, ans: answers[i] };
-  }
-  if (!best) best = { pct: 0, hits: [], miss: [], ans: it.native };
-  var kHit = [],
-    kMiss = [],
-    keys = it.keys || [];
-  for (i = 0; i < keys.length; i++) {
-    var kw = spkTokens(keys[i][0]);
-    var okk = true;
-    for (j = 0; j < kw.length; j++) if (!tset[spkStem(kw[j])]) okk = false;
-    if (okk) kHit.push(keys[i][0]);
-    else kMiss.push(keys[i][0]);
-  }
-  var kAll = keys.length ? kHit.length === keys.length : false;
-  var lvl;
-  if (best.pct >= 0.85 || (kAll && best.pct >= 0.7)) lvl = 3;
-  else if (kAll || best.pct >= 0.6) lvl = 2;
-  else if (best.pct >= 0.35 || kHit.length) lvl = 1;
-  else lvl = 0;
-  var useBest = lvl === 3;
+function speechResult(st) {
+  const attempted = st.rating !== 0 && (st.recognized || (st.manual && st.rating > 0));
   return {
-    pct: Math.round((useBest ? best.pct : natPct) * 100),
-    hits: (useBest ? best.hits : natHits).slice(0, 6),
-    miss: (useBest ? [] : natMiss).slice(0, 6),
-    kHit: kHit,
-    kMiss: kMiss,
-    lvl: lvl,
-    ans: best.ans,
-    litPct: it.lit ? spkPctOf(trans, it.lit) : 0,
+    day: todayStr(),
+    mode: st.recognized
+      ? 'recognition'
+      : st.manual && st.rating > 0
+        ? 'self'
+        : st.rating === 0
+          ? 'retry'
+          : 'view',
+    rating: st.rating,
+    attempted: !!attempted,
+    success: !!(attempted && st.recognized && st.grade?.success),
+    judgement: st.grade?.kind || 'ungraded',
   };
 }
-function spkRevealHTML(it, st) {
-  var g = st.grade,
-    h = '';
-  h += '<div class="kicker">원어민은 이렇게 말해요</div>';
-  h += '<div class="spkmodel">' + tapWords(it.native) + '<small>' + esc(it.ko) + '</small></div>';
-  h +=
-    '<div class="spkrow2"><button class="spk lg" data-text="' +
-    esc(it.native) +
-    '" onclick="speakText(this)" aria-label="원어민 발음 듣기">' +
-    ic('speaker', 20) +
-    '</button></div>';
-  if (g) {
-    var lvTxt = [
-      '원어민 표현으로 바꿔 볼까요',
-      '핵심 단어는 말했어요',
-      '핵심은 다 말했어요',
-      '모범 답안과 단어가 잘 맞아요',
-    ][g.lvl];
-    var kTot = g.kHit.length + g.kMiss.length;
-    h +=
-      '<div class="spkgrade">' +
-      '<div class="spkgres l' +
-      g.lvl +
-      '">' +
-      (g.lvl >= 2 ? '✓ ' : '') +
-      lvTxt +
-      '<small>' +
-      (kTot ? '핵심 ' + g.kHit.length + '/' + kTot + ' · ' : '') +
-      '단어 일치 ' +
-      g.pct +
-      '%</small></div>';
-    var chips = '',
-      i;
-    for (i = 0; i < g.hits.length; i++) chips += '<span class="ok">✓ ' + esc(g.hits[i]) + '</span>';
-    for (i = 0; i < g.miss.length; i++) chips += '<span class="no">' + esc(g.miss[i]) + '</span>';
-    if (chips) h += '<div class="spkchips">' + chips + '</div>';
-    if (g.lvl < 3 && g.litPct >= 60)
-      h += '<div class="spklitnote">직역에 가까워요. 위 원어민 문장으로 바꿔 말해 보세요.</div>';
-    h += '<div class="sptrans"><em>내가 말한 문장</em><br>' + esc(st.trans) + '</div>';
-    h += '</div>';
-  } else {
-    var noTxt, noSub;
-    if (st.micErr) {
-      noTxt = '마이크를 쓸 수 없어요';
-      noSub = '마이크 권한을 허용하거나, 위 원어민 문장을 소리 내어 따라 해 보세요.';
-    } else if (!spkSR()) {
-      noTxt = '이 브라우저는 음성 인식을 지원하지 않아요';
-      noSub = '모범 답안과 비교해 직접 평가해 보세요.';
-    } else if (st.heard) {
-      noTxt = '말소리를 인식하지 못했어요';
-      noSub = '다음엔 조금 크게, 또박또박 말해 보세요.';
-    } else {
-      noTxt = '모범 답안을 확인했어요';
-      noSub = '말한 문장과 비교해 보세요.';
+
+function spkNextItem() {
+  const st = S.spk;
+  if (!st || st.phase !== 'reveal') return;
+  const it = st.items[st.i];
+  const result = speechResult(st);
+  st.results[st.i] = result;
+  // Retain only the outcome, never the transcript or the audio.
+  LS.set('vl.spk.last.' + it.id, JSON.stringify(result));
+  if (result.attempted) {
+    spkMarkSeen(it.id);
+    const key = 'vl.spk.self.' + it.id;
+    const previous = readJSON(key);
+    if (st.rating == null && result.success && previous && previous.score < 2) {
+      // A later target match clears a pending drill without altering the old self-rating.
+      LS.set(key, JSON.stringify({ ...previous, resolved: result.day }));
     }
-    h += '<div class="sptrans"><em>' + noTxt + '</em><br>' + noSub + '</div>';
   }
-  h += '<div class="spknuance"><b>표현 팁</b>' + esc(it.nuance) + '</div>';
-  h += '<div class="self-grade"><b>어떻게 말했나요?</b>';
-  ['다시 연습', '조금 막혔어요', '잘 말했어요'].forEach((label, i) => {
-    h +=
-      '<button aria-pressed="' +
-      (st.rating === i) +
-      '" onclick="assessSpeech(' +
-      i +
-      ')">' +
-      label +
-      '</button>';
+  if (st.i + 1 === st.items.length) return spkFinish();
+  st.i++;
+  Object.assign(st, {
+    phase: 'ask',
+    left: 7,
+    trans: '',
+    finals: '',
+    grade: null,
+    micErr: '',
+    rating: null,
+    heard: false,
+    manual: false,
+    recognized: false,
   });
-  h += '</div>';
-  return h;
+  render();
+  scrollTop();
+}
+function spkFinish() {
+  const st = S.spk;
+  if (!st || st.phase !== 'reveal' || st.i + 1 !== st.items.length || st.results.length !== st.items.length)
+    return;
+  const total = st.items.length;
+  const answered = st.results.filter((r) => r.attempted).length;
+  const targets = st.results.filter((r) => r.success).length;
+  const self = st.results.filter((r) => r.mode === 'self').length;
+  const complete = answered === total;
+  const today = todayStr();
+  const first = complete && LS.get('vl.spk.reward') !== today;
+  if (complete) {
+    const before = activeOn(today);
+    bump('s', today);
+    Analytics.active(before);
+    Analytics.track('speaking_completed', {
+      total,
+      answered,
+      kind: self === total ? 'self' : self ? 'mixed' : 'recognition',
+    });
+    if (first) {
+      addGems(5);
+      LS.set('vl.spk.reward', today);
+    }
+  }
+  S.spk = null;
+  goHome();
+  if (complete) {
+    sfxComplete();
+    const recap =
+      self === total
+        ? '직접 연습 ' + self + '개 · 자기 평가 완료'
+        : '시도 ' +
+          answered +
+          '개 · 목표 표현 성공 ' +
+          targets +
+          '개' +
+          (self ? ' · 직접 연습 ' + self + '개' : '');
+    toast(recap + (first ? ' · +5골드' : ''));
+  } else {
+    toast('시도 ' + answered + '/' + total + '개 · 모든 문장을 연습해야 세트가 완료돼요.');
+  }
+}
+
+// Compare whole, ordered utterances. Contractions that depend on their context
+// (e.g. "he's" can mean "he has" or "he is") require a reviewed item variant.
+const SPEECH_CONTRACTIONS = new Map(
+  Object.entries({
+    "i'm": 'i am',
+    "i've": 'i have',
+    "we've": 'we have',
+    "they've": 'they have',
+    "you've": 'you have',
+    "we're": 'we are',
+    "they're": 'they are',
+    "you're": 'you are',
+    "i'll": 'i will',
+    "we'll": 'we will',
+    "you'll": 'you will',
+    "they'll": 'they will',
+    "isn't": 'is not',
+    "aren't": 'are not',
+    "can't": 'cannot',
+    "don't": 'do not',
+    "doesn't": 'does not',
+    "didn't": 'did not',
+    "wasn't": 'was not',
+    "weren't": 'were not',
+    "won't": 'will not',
+    "haven't": 'have not',
+    "hasn't": 'has not',
+    "wouldn't": 'would not',
+    "couldn't": 'could not',
+    "shouldn't": 'should not',
+    "hadn't": 'had not',
+  })
+);
+function speechLine(input) {
+  return String(input ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[.,!?:;“”"…()]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .map((word) => SPEECH_CONTRACTIONS.get(word) || word)
+    .join(' ');
+}
+function hasSpeech(text) {
+  return /\b[a-z]+\b/.test(speechLine(text).replace(/\b(?:uh+|um+|hmm+|er+|ah+)\b/g, ''));
+}
+function spkGrade(trans, it) {
+  const line = speechLine(trans);
+  const result = (kind, title, reason) => ({
+    kind,
+    title,
+    reason,
+    success: kind === 'target',
+    lvl: kind === 'target' ? 3 : kind === 'alternative' ? 2 : 0,
+  });
+  if (!hasSpeech(line))
+    return result('ungraded', '미판정', '인식한 문장이 없어요. 직접 말한 뒤 스스로 평가할 수 있어요.');
+  const targets = [it.native, ...(it.accepted || []), ...(it.recognitionForms || [])].map(speechLine);
+  if (targets.includes(line))
+    return result('target', '목표 표현 성공', '인식된 문장이 이번 목표 표현과 일치해요.');
+  if ((it.alts || []).some((alt) => speechLine(alt) === line)) {
+    return result(
+      'alternative',
+      '자연스러운 다른 표현이에요',
+      it.alternativeNote || '같은 상황에 쓸 수 있어요. 이번에는 모범 답안의 표현도 연습해 보세요.'
+    );
+  }
+  if (it.caution && speechLine(it.caution) === line) {
+    return result('caution', '이 표현은 문맥에 주의하세요', it.nuance);
+  }
+  if (it.reversed?.some((form) => speechLine(form) === line)) {
+    return result('reversed', '누가 누구에게 하는 말인지 확인해 보세요', it.roleNote);
+  }
+  const nonnegative = (s) =>
+    s
+      .replace(/\b(?:never|not)\b/g, '')
+      .replace(/\bcannot\b/g, 'can')
+      .replace(/\s+/g, ' ')
+      .trim();
+  if (
+    it.opposites?.some((form) => speechLine(form) === line) ||
+    targets.some(
+      (model) =>
+        nonnegative(line) === nonnegative(model) &&
+        (nonnegative(line) !== line) !== (nonnegative(model) !== model)
+    )
+  ) {
+    return result(
+      'opposite',
+      '긍정과 부정을 확인해 보세요',
+      '부정 표현 때문에 목표 문장과 반대 의미가 돼요.'
+    );
+  }
+  for (const [part, forms] of Object.entries(it.omissions || {})) {
+    if (forms.some((form) => speechLine(form) === line)) {
+      return result(
+        'missing',
+        '필수 표현이 빠졌어요',
+        '목표 표현에서 ' + part + ' 부분이 빠졌어요. 단어를 연결해 다시 말해 보세요.'
+      );
+    }
+  }
+  const bag = (s) => s.split(' ').sort().join(' ');
+  if (targets.some((model) => bag(model) === bag(line))) {
+    return result(
+      'ungraded',
+      '어순을 확인해 보세요',
+      '단어의 순서가 달라요. 누가 누구에게 어떤 행동을 했는지 모범 답안과 비교해 보세요.'
+    );
+  }
+  return result(
+    'ungraded',
+    '미판정',
+    '등록된 문장만 비교할 수 있어요. 다른 표현의 의미는 직접 비교하고 평가해 주세요.'
+  );
+}
+function spkRevealHTML(it, st) {
+  const g = st.grade;
+  const micMessage = st.micErr
+    ? '마이크에 연결할 수 없어요.'
+    : !spkSR()
+      ? '이 브라우저는 음성 인식을 지원하지 않아요.'
+      : st.heard
+        ? '문장을 인식하지 못했어요.'
+        : '모범 답안을 열었어요.';
+  const buttons = ['말하지 못했어요', '어려웠어요', '잘 말했어요']
+    .map(
+      (label, i) =>
+        `<button aria-pressed="${st.rating === i}" onclick="assessSpeech(${i})">${label}</button>`
+    )
+    .join('');
+  const alternatives = [...(it.accepted || []), ...(it.alts || [])];
+  const feedback = st.recognized
+    ? `<div class="speech-match ${g.kind}" role="status">
+        <strong>${esc(g.title)}</strong><p>${esc(g.reason)}</p>
+        <small>음성 인식 결과</small><div lang="en">${esc(st.trans)}</div>
+        <small>인식된 문장을 등록된 예문과 비교해요. 발음은 평가하지 않아요.</small>
+      </div>`
+    : `<div class="speech-match">
+      <strong>미판정 · ${micMessage}</strong>
+      <p>소리 내어 연습했다면 아래에서 직접 말한 사실을 표시한 뒤 스스로 평가해 주세요.</p>
+      <button class="speech-self" aria-pressed="${st.manual}" onclick="spkConfirmSelf()">${st.manual ? '✓ ' : ''}직접 말했어요</button>
+    </div>`;
+  const result = speechResult(st);
+  const state = st.rating === 0 || st.rating === 1 ? '내일 우선 연습해요. ' : '';
+  const status =
+    result.mode === 'self'
+      ? '직접 연습으로 기록해요. 음성 인식 결과는 없어요.'
+      : st.manual
+        ? '자기 평가를 마치면 직접 연습으로 기록해요.'
+        : result.attempted
+          ? '시도한 문장으로 기록해요.'
+          : '다음으로 넘어가면 연습 횟수에 포함되지 않아요.';
+  return `<div class="kicker">모범 답안</div>
+    <div class="spkmodel">
+      <div lang="en">${tapWords(it.native)}</div><small>${esc(it.ko)}</small>
+      <button class="spk lg" data-text="${esc(it.native)}" onclick="speakText(this)" aria-label="모범 답안 듣기">${ic('speaker', 20)}</button>
+    </div>
+    ${feedback}
+    <div class="self-grade"><b>어떻게 말했나요?</b>${buttons}</div>
+    <p class="speech-summary" role="status">${state}${status}</p>
+    <div class="spknuance"><b>표현 팁</b>${esc(it.nuance)}</div>
+    ${
+      alternatives.length
+        ? `<div class="speech-examples"><b>이렇게도 말해요</b>${alternatives
+            .map((a) => `<p lang="en">${esc(a)}</p>`)
+            .join('')}</div>`
+        : ''
+    }
+    ${it.caution ? `<div class="speech-examples warning"><b>이런 직역은 주의하세요</b><p lang="en">${esc(it.caution)}</p></div>` : ''}`;
 }
 function viewSpeak() {
-  var st = S.spk;
-  if (!st || !st.items || !st.items.length) return viewHome();
-  var it = st.items[st.i];
-  var total = st.items.length;
-  var pct = Math.round(((st.i + (st.phase === 'reveal' ? 1 : 0)) / total) * 100);
-  var tail = st.i + 1 >= total;
-  var h = '<div class="qbg"><div class="wrap nonav">';
-  h +=
-    '<div class="qtop">' +
-    '<button class="iconbtn" onclick="spkExit()" aria-label="나가기">' +
-    ic('back', 20) +
-    '</button>' +
-    '<div class="qprog">' +
-    ic('mic', 17) +
-    '<div class="qbar"><i style="width:' +
-    Math.max(5, pct) +
-    '%"></i></div>' +
-    '<span class="qcount num">' +
-    (st.i + 1) +
-    '/' +
-    total +
-    '</span></div>' +
-    '<span style="width:36px;flex:none"></span>' +
-    '</div>';
-  h += '<b class="speech-label">' + esc(st.label) + '</b>';
-  h += '<div class="spkstage">';
-  if (st.phase === 'reveal') {
-    h += spkRevealHTML(it, st);
+  const st = S.spk;
+  if (!st?.items?.length) return viewHome();
+  const it = st.items[st.i];
+  const total = st.items.length;
+  const last = st.i + 1 === total;
+  const graded = st.phase === 'reveal';
+  const pct = Math.max(5, Math.round((100 * (st.i + Number(graded))) / total));
+  const situation = `<div class="kicker">7초 안에 영어로 말해 보세요</div>
+    <div class="situ">${esc(it.sit)}</div><div class="ko">${esc(it.ko)}</div>`;
+  let body, actions;
+  if (graded) {
+    body = spkRevealHTML(it, st);
+    const complete = st.results.every((r) => r.attempted) && speechResult(st).attempted;
+    const label = last
+      ? complete
+        ? '완료하기' + (LS.get('vl.spk.reward') !== todayStr() ? ' +5' : '')
+        : '마치기'
+      : '다음 표현';
+    actions = `<div class="tilebar two">
+      <button class="tile soft" onclick="spkAgain()">${ic('refresh', 20)}한 번 더 말하기</button>
+      <button class="tile" onclick="spkNextItem()">${ic('play', 20)}${label}</button>
+    </div>`;
   } else if (st.phase === 'listen') {
-    h +=
-      '<div class="kicker">7초 동안 영어로 말해 보세요</div>' +
-      '<div class="ko"><span class="krflag">한국어</span>' +
-      esc(it.ko) +
-      '</div>' +
-      (it.lit ? '<div class="spklit"><b>다른 표현</b> ' + esc(it.lit) + '</div>' : '') +
-      '<div class="spkcount" id="spkCount">7</div>' +
-      '<div class="spkbar run"><i></i></div>' +
-      '<div class="sptrans live" id="spkLive" aria-live="polite">' +
-      (st.trans
-        ? esc(st.trans)
-        : st.micErr || !spkSR()
-          ? '마이크를 쓸 수 없어요. 소리 내어 말해 보세요.'
-          : '듣고 있어요…') +
-      '</div>' +
-      '<div class="hintline">' +
-      (spkSR()
-        ? '다 말했으면 아래 버튼 · 7초 후 답안 확인'
-        : '이 브라우저는 자동 인식이 안 돼요. 소리 내어 말해 보세요') +
-      '</div>';
+    body =
+      situation +
+      `<div class="spkcount" id="spkCount">${st.left}</div>
+      <div class="spkbar run"><i></i></div>
+      <div class="sptrans live" id="spkLive" aria-live="polite">${st.trans ? esc(st.trans) : st.micErr || !spkSR() ? '소리 내어 말하고 답안에서 직접 평가해 주세요.' : '듣고 있어요…'}</div>`;
+    actions = `<button class="tile soft speech-action" onclick="spkStop()">${ic('check', 20)}말 끝났어요 · 답안 확인</button>`;
   } else {
-    h +=
-      '<div class="kicker">이 상황, 영어로 말해 보세요</div>' +
-      '<div class="situ">' +
-      esc(it.sit) +
-      '</div>' +
-      '<div class="ko"><span class="krflag">한국어</span>' +
-      esc(it.ko) +
-      '</div>' +
-      (it.lit ? '<div class="spklit"><b>다른 표현</b> ' + esc(it.lit) + '</div>' : '') +
-      '<div class="spkbar idle"><i></i></div>' +
-      '<div class="hintline">7초 안에 원어민처럼 바꿔 말해 보세요</div>' +
-      '<div class="spknote">마이크로 인식한 단어를 비교하거나 스스로 평가할 수 있어요.</div>';
+    body =
+      situation +
+      `<div class="spkbar idle"><i></i></div>
+      <div class="spknote">${spkSR() ? '마이크로 연습하거나, 직접 말한 후 모범 답안과 비교해 보세요.' : '마이크 없이 소리 내어 말한 뒤 모범 답안과 비교해 보세요.'}
+      <br>모든 문장을 연습하면 세트가 완료돼요.</div>`;
+    actions = `<button class="micbtn" onclick="spkBegin()">${ic('mic', 20)} 7초 말하기</button>
+      <button class="tile soft speech-action" onclick="spkRevealNow()">${ic('book', 20)}모범 답안 확인</button>`;
   }
-  h += '</div>';
-
-  if (st.phase === 'ask') {
-    h +=
-      '<button class="micbtn" onclick="spkBegin()"><span style="font-size:20px;line-height:1">🎙️</span> 눌러서 말하기</button>' +
-      '<button class="tile soft" style="margin-top:9px;width:100%" onclick="spkRevealNow()">' +
-      ic('book', 20) +
-      '모범 답안 확인</button>';
-  } else if (st.phase === 'listen') {
-    h +=
-      '<button class="tile soft" style="width:100%" onclick="spkStop()">' +
-      ic('check', 20) +
-      '말 끝났어요 · 답안 확인</button>';
-  } else {
-    h +=
-      '<div class="tilebar two">' +
-      '<button class="tile soft" onclick="spkAgain()">' +
-      ic('refresh', 20) +
-      '한 번 더 말하기</button>' +
-      '<button class="tile" onclick="spkNextItem()">' +
-      ic('play', 20) +
-      (tail ? '완료하기' + (LS.get('vl.spk.reward') !== todayStr() ? ' +5' : '') : '다음 표현') +
-      '</button>' +
-      '</div>';
-  }
-  h += '</div></div>';
-  return h;
+  return `<div class="qbg"><div class="wrap nonav speech-wrap">
+    <div class="qtop"><button class="iconbtn" onclick="spkExit()" aria-label="나가기">${ic('back', 20)}</button>
+      <div class="qprog">${ic('mic', 17)}<div class="qbar"><i style="width:${pct}%"></i></div>
+      <span class="qcount num">${st.i + 1}/${total}</span></div></div>
+    <b class="speech-label">${esc(st.label)}</b>
+    <section class="spkstage speech-detail">${body}</section>${actions}</div></div>`;
 }
