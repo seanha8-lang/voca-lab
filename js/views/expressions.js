@@ -9,7 +9,9 @@ function exprDone(id) {
 function exprNext() {
   var i;
   for (i = 0; i < EXPR.length; i++) if (!exprDone(EXPR[i].id)) return EXPR[i];
-  return EXPR[0];
+  // 전 과정을 마친 뒤에는 현지 날짜를 기준으로 매일 다른 표현을 복습해요.
+  const day = Math.floor(Date.parse(todayStr()) / 86400000);
+  return EXPR[day % EXPR.length];
 }
 function exprDoneCount() {
   var n = 0,
@@ -27,12 +29,16 @@ function exprCard() {
     '<div>' +
     '<div class="learn-kicker">' +
     ic('speaker', 14) +
-    ' 오늘의 표현 · 14일</div>' +
+    ' 오늘의 표현 · ' +
+    total +
+    '/' +
+    EXPR.length +
+    '일 완료</div>' +
     '<div class="learn-title">' +
     esc(q.title) +
     '</div>' +
     '<div class="learn-sub">' +
-    (done ? '오늘은 마쳤어요 · 14일 중 ' + total + '일 완료' : esc(q.sit)) +
+    (done ? '모든 표현을 배웠어요. 오늘의 복습을 시작해 볼까요?' : esc(q.sit)) +
     '</div>' +
     '</div>' +
     '<div class="exday">DAY<br><b>' +
@@ -45,7 +51,7 @@ function exprCard() {
     '<button class="btn-main exprbtn" onclick="startExpr()">' +
     ic('play', 18) +
     ' ' +
-    (done ? '오늘 표현 다시 보기' : '오늘 표현 배우기') +
+    (done ? '오늘의 표현 복습하기' : '오늘 표현 배우기') +
     '</button>' +
     '</section>'
   );
@@ -64,10 +70,18 @@ function startExpr(id) {
   S.sheet = '';
   S.dict = '';
   render();
+  const selected = typeof document !== 'undefined' && document.querySelector?.('.daychips .on');
+  if (selected) {
+    const strip = selected.parentElement;
+    strip.scrollLeft +=
+      selected.getBoundingClientRect().left -
+      strip.getBoundingClientRect().left -
+      (strip.clientWidth - selected.offsetWidth) / 2;
+  }
   scrollTop();
 }
 function exprDayChips() {
-  var s = '<div class="daychips">',
+  var s = '<div class="daychips" style="text-align:center" role="group" aria-label="표현 학습일 선택">',
     i,
     q;
   for (i = 0; i < EXPR.length; i++) {
@@ -76,6 +90,13 @@ function exprDayChips() {
       '<button class="daychip' +
       (S.exprId === q.id ? ' on' : '') +
       (exprDone(q.id) ? ' done' : '') +
+      '" aria-label="' +
+      q.day +
+      '일차 ' +
+      esc(q.title) +
+      (exprDone(q.id) ? ' 완료' : '') +
+      '" aria-pressed="' +
+      (S.exprId === q.id) +
       '" onclick="startExpr(\'' +
       q.id +
       '\')">' +
@@ -109,7 +130,7 @@ function viewExpr() {
     '<div class="nav"><button class="iconbtn" onclick="goHome()" aria-label="뒤로 가기">' +
     ic('back', 20) +
     '</button>' +
-    '<h1>오늘의 표현</h1><span class="spacer"></span>' +
+    '<h1>오늘의 표현</h1>' +
     '<div class="gempill"><span class="gem" role="img" aria-label="골드 코인">' +
     coinSVG(16) +
     '</span><b class="num">' +
@@ -127,7 +148,7 @@ function viewExpr() {
     '</p></section>';
   h +=
     '<section class="exprcard">' +
-    '<div class="exlabel">원어민 핵심 표현</div>' +
+    '<div class="exlabel">핵심 표현</div>' +
     '<div class="exline">' +
     tapWords(q.expr) +
     '</div>' +
@@ -144,7 +165,7 @@ function viewExpr() {
     ' 발음 듣기</button>' +
     '</section>';
   h += exprKeysHTML(q);
-  h += '<div class="fbcard fbtip"><h4>🗣 Tutor_Jun의 뉘앙스 한 줄</h4><p>' + esc(q.nuance) + '</p></div>';
+  h += '<div class="fbcard fbtip"><h4>표현의 뉘앙스</h4><p>' + esc(q.nuance) + '</p></div>';
   h +=
     '<div class="fbcard"><h4>이렇게 써요</h4><div class="exline2">' +
     tapWords(q.ex) +
@@ -168,7 +189,7 @@ function viewExpr() {
     '<p class="exfoot">' +
     (exprDone(q.id)
       ? '응용 퀴즈 두 문제를 한 표현으로 집계해요.'
-      : '두 문제를 마치면 골드 코인 15개와 리그 점수 20점을 받아요.') +
+      : '두 문제에 모두 답하고 처음 완료하면 골드 코인 15개와 리그 점수 20점을 받아요.') +
     '</p>';
   return h + '</div>' + tabBar('learn');
 }

@@ -1,4 +1,4 @@
-/* ---------------- 문법 문제 26 ---------------- */
+/* 문법 문항과 주제 팩 */
 var GRAMMAR = [
   {
     id: 'g1',
@@ -16,13 +16,13 @@ var GRAMMAR = [
     dict: {
       title: 'will + 동사원형',
       points: [
-        'will 뒤에는 인칭과 수에 상관없이 동사원형이 와요. <span class="en">rains</span>는 쓸 수 없어요.',
-        '시간 표현은 문장 끝에 두는 게 자연스러워요. 강조할 때만 쉼표와 함께 앞으로 보내요.',
-        '부정문은 <span class="en">will not (won’t)</span>, 의문문은 <span class="en">Will + 주어 + 동사원형?</span>',
+        'will 뒤에는 동사원형 rain이 와요.',
+        '시간 표현을 먼저 두면 언제 일어날 일인지 먼저 알려 줄 수 있어요.',
+        '의문문은 Will it rain next Sunday?예요.',
       ],
     },
+    tip: '일기예보에서 It’ll rain처럼 줄이면 it과 will이 한 덩어리로 들려요.',
   },
-
   {
     id: 'g2',
     level: '11-1',
@@ -32,6 +32,7 @@ var GRAMMAR = [
     answers: [
       ['he', 'will', 'arrive', 'in', 'seoul', 'tomorrow'],
       ['he', 'will', 'arrive', 'tomorrow', 'in', 'seoul'],
+      ['tomorrow', 'he', 'will', 'arrive', 'in', 'seoul'],
     ],
     model: 'He will arrive in Seoul tomorrow.',
     explain:
@@ -44,48 +45,60 @@ var GRAMMAR = [
         '시간 표현은 문장 끝에 두면 자연스러워요.',
       ],
     },
+    tip: '공항을 말한다면 arrive at the airport를 써 보세요.',
   },
-
   {
     id: 'g3',
     level: '8-2',
     tag: '현재완료와 yet',
     ko: '나는 아직 그 책을 다 읽지 않았다.',
     tiles: ['I', 'haven’t', 'didn’t', 'finish', 'finished', 'the', 'book', 'yet'],
-    answers: [['i', 'haven’t', 'finished', 'the', 'book', 'yet']],
+    answers: [
+      ['i', 'haven’t', 'finished', 'the', 'book', 'yet'],
+      ['i', 'haven’t', 'yet', 'finished', 'the', 'book'],
+    ],
     model: 'I haven’t finished the book yet.',
     explain:
-      '“아직 ~하지 않았다”는 현재완료 have/has not + 과거분사 + yet으로 말해요. 과거의 한 시점을 가리키는 didn’t는 yet과 함께 쓰지 않습니다.',
+      '지금까지도 다 읽지 못했다는 뜻으로 현재완료를 연습해요. 미국식 구어에서는 단순과거와 yet을 함께 쓰기도 해요.',
     dict: {
       title: '현재완료 + yet',
       points: [
-        '<span class="en">have/has not + 과거분사 + yet</span>으로 “아직 ~하지 않았다”를 말해요.',
-        'yet은 보통 문장 끝에 붙여요.',
-        '<span class="en">didn’t</span>는 과거의 한 시점을 말할 때 쓰고, yet과는 어울리지 않아요.',
+        'have not + 과거분사로 현재와 이어지는 일을 말해요.',
+        'yet은 문장 끝이나 haven’t와 finished 사이에 올 수 있어요.',
+        'finish의 과거분사는 finished예요.',
       ],
     },
+    alternatives: {
+      'I didn’t finish the book yet':
+        '미국식 대화에서 들을 수 있는 표현이에요. 이번에는 지금까지 이어지는 상태를 현재완료로 말해 보세요.',
+    },
+    tip: '다 읽었냐는 질문에는 Not yet.이라고 짧게 답할 수 있어요.',
   },
-
   {
     id: 'g4',
     level: '7-1',
     tag: '조동사 can',
     ko: '그녀는 피아노를 칠 수 있다.',
     tiles: ['she', 'can', 'play', 'plays', 'the', 'piano', 'a'],
-    answers: [['she', 'can', 'play', 'the', 'piano']],
+    answers: [
+      ['she', 'can', 'play', 'the', 'piano'],
+      ['she', 'can', 'play', 'piano'],
+    ],
     model: 'She can play the piano.',
-    explain:
-      'can 뒤에는 항상 동사원형이 와요. 악기를 연주한다는 뜻일 때는 악기 앞에 정관사 the를 붙입니다.',
+    explain: 'can으로 연주할 수 있는 능력을 나타내요. can 뒤에는 동사원형 play를 씁니다.',
     dict: {
       title: 'can + 동사원형',
       points: [
-        '조동사 뒤에는 동사원형이 와요. <span class="en">plays</span>는 쓸 수 없어요.',
-        '악기 앞에는 <span class="en">the</span>를 붙여요. <span class="en">play the piano</span>',
-        '능력·가능을 말할 때 can을 써요.',
+        'play the piano와 play piano 모두 연주할 줄 안다는 의미로 쓰여요.',
+        'play a piano는 피아노 한 대를 가리킬 때 쓸 수 있어요.',
       ],
     },
+    tip: '악기와 달리 축구는 play soccer처럼 주로 관사 없이 말해요.',
+    alternatives: {
+      'She can play a piano':
+        '특정 피아노 한 대를 가리키는 문맥에서는 가능해요. 여기서는 악기를 다룰 줄 안다는 뜻으로 play the piano 또는 play piano를 써 보세요.',
+    },
   },
-
   {
     id: 'g5',
     level: '12-1',
@@ -97,37 +110,39 @@ var GRAMMAR = [
       ['we', 'will', 'stay', 'home', 'if', 'it', 'rains'],
     ],
     model: 'If it rains, we will stay home. / We will stay home if it rains.',
-    explain: '조건을 나타내는 if절에서는 미래의 일이라도 현재형을 쓴다. will은 주절에 한 번만 넣습니다.',
+    explain:
+      '날씨를 조건으로 앞으로의 계획을 말할 때 if절은 현재형 rains, 결과를 말하는 절은 will stay로 써요.',
     dict: {
       title: 'if + 현재형, 주어 + will',
       points: [
-        'if절에서는 미래라도 현재형을 써요. <span class="en">if it will rain</span>은 틀려요.',
-        'will은 주절에 한 번만 써요.',
-        'if절이 앞에 오면 쉼표로 끊어 줘요.',
+        'if절이 먼저 오면 쉼표를 넣어 구분할 수 있어요.',
+        '여기서는 조건이 성립할 때 무엇을 할지 말해요. if가 “~인지”를 뜻할 때는 I wonder if it will rain처럼 will도 가능해요.',
       ],
     },
+    tip: '집에 머문다는 뜻으로 stay in도 자주 써요.',
   },
-
   {
     id: 'g6',
     level: '9-1',
     tag: '과거시제 부정문',
     ko: '그들은 어제 파티에 가지 않았다.',
     tiles: ['they', 'didn’t', 'don’t', 'go', 'went', 'to', 'the', 'party', 'yesterday'],
-    answers: [['they', 'didn’t', 'go', 'to', 'the', 'party', 'yesterday']],
+    answers: [
+      ['they', 'didn’t', 'go', 'to', 'the', 'party', 'yesterday'],
+      ['yesterday', 'they', 'didn’t', 'go', 'to', 'the', 'party'],
+    ],
     model: 'They didn’t go to the party yesterday.',
     explain:
       'didn’t 뒤에는 동사원형 go가 와요. yesterday처럼 과거를 가리키는 말이 있으므로 현재형 부정 don’t는 쓸 수 없어요.',
     dict: {
       title: 'didn’t + 동사원형',
       points: [
-        '<span class="en">didn’t</span> 뒤에는 언제나 동사원형이 와요. <span class="en">didn’t went</span> ✗',
-        '과거를 가리키는 말(yesterday)이 있으면 과거형 부정을 써요.',
-        '<span class="en">went</span>는 긍정문에서만 쓰는 과거형이에요.',
+        'didn’t에서 과거가 표시되므로 go를 써요.',
+        '긍정문은 They went to the party yesterday.예요.',
       ],
     },
+    tip: 'didn’t go와 달리 skipped the party라고 하면 일부러 빠졌다는 느낌을 줄 수 있어요.',
   },
-
   {
     id: 'g7',
     level: '10-2',
@@ -149,8 +164,8 @@ var GRAMMAR = [
         'must는 화자의 강한 의지, have to는 규칙·상황 때문에 어쩔 수 없다는 느낌이에요.',
       ],
     },
+    tip: 'the news는 끝에 s가 있지만 하나의 소식도 가리킬 수 있어요.',
   },
-
   {
     id: 'g8',
     level: '10-1',
@@ -158,7 +173,11 @@ var GRAMMAR = [
     ko: '나는 5년째 서울에 살고 있다.',
     wrong: 'I live in Seoul for five years.',
     tiles: ['I', 'have', 'lived', 'live', 'in', 'Seoul', 'for', 'five', 'years'],
-    answers: [['i', 'have', 'lived', 'in', 'seoul', 'for', 'five', 'years']],
+    answers: [
+      ['i', 'have', 'lived', 'in', 'seoul', 'for', 'five', 'years'],
+      ['for', 'five', 'years', 'i', 'have', 'lived', 'in', 'seoul'],
+      ['i', 'have', 'lived', 'for', 'five', 'years', 'in', 'seoul'],
+    ],
     model: 'I have lived in Seoul for five years.',
     explain:
       '과거에 시작한 일이 지금까지 이어질 때는 현재완료(have + 과거분사)를 써요. for 뒤에는 기간이, since 뒤에는 시작한 시점이 옵니다.',
@@ -170,8 +189,12 @@ var GRAMMAR = [
         '과거에 끝난 일이면 <span class="en">I lived in Seoul for five years</span>처럼 과거형을 써요.',
       ],
     },
+    tip: '시작점을 기억한다면 since I moved here처럼 절을 이어 보세요.',
+    mistakes: {
+      'I live in Seoul for five years.':
+        '과거에 시작한 일이 지금까지 이어질 때는 현재완료(have + 과거분사)를 써요. for 뒤에는 기간이, since 뒤에는 시작한 시점이 옵니다.',
+    },
   },
-
   {
     id: 'g9',
     level: '11-2',
@@ -179,7 +202,10 @@ var GRAMMAR = [
     ko: '그 다리는 1990년에 지어졌다.',
     wrong: 'The bridge were built in 1990.',
     tiles: ['The', 'bridge', 'was', 'were', 'built', 'build', 'in', '1990'],
-    answers: [['the', 'bridge', 'was', 'built', 'in', '1990']],
+    answers: [
+      ['the', 'bridge', 'was', 'built', 'in', '1990'],
+      ['in', '1990', 'the', 'bridge', 'was', 'built'],
+    ],
     model: 'The bridge was built in 1990.',
     explain:
       '다리(bridge)는 짓는 대상이므로 수동태 was built를 써요. 주어가 단수라 was를 고르고, in + 연도로 시점을 나타냅니다.',
@@ -191,8 +217,12 @@ var GRAMMAR = [
         '행위자를 말할 때는 <span class="en">by + 사람</span>을 붙여요.',
       ],
     },
+    tip: 'build의 과거형과 과거분사는 모두 built예요.',
+    mistakes: {
+      'The bridge were built in 1990.':
+        '다리(bridge)는 짓는 대상이므로 수동태 was built를 써요. 주어가 단수라 was를 고르고, in + 연도로 시점을 나타냅니다.',
+    },
   },
-
   {
     id: 'g10',
     level: '12-2',
@@ -206,13 +236,13 @@ var GRAMMAR = [
     dict: {
       title: '관계대명사 who / which',
       points: [
-        '사람에는 <span class="en">who</span>, 사물·동물에는 <span class="en">which</span>를 써요.',
-        '관계대명사 뒤에는 꾸며 주는 문장이 이어져요. <span class="en">who called you</span>',
-        '관계대명사는 생략할 수 없어요. 주격일 때는 특히요.',
+        '이 문장에서 who가 called의 주어라서 생략할 수 없어요.',
+        'who called you는 앞의 the man을 꾸며요.',
+        '목적어로 쓰인 관계대명사는 생략 가능한 경우가 있어요.',
       ],
     },
+    tip: '전화를 받은 사람이 삼촌일 때는 the man you called로 역할이 바뀌어요.',
   },
-
   {
     id: 'g11',
     level: '12-2',
@@ -234,8 +264,8 @@ var GRAMMAR = [
         '뒤에 주어와 동사가 갖춰진 문장이 와요.',
       ],
     },
+    tip: 'the book that arrived처럼 that이 주어라면 생략할 수 없어요.',
   },
-
   {
     id: 'g12',
     level: '13-1',
@@ -243,10 +273,13 @@ var GRAMMAR = [
     ko: '내가 너라면 사과할 거야.',
     wrong: 'If I was you, I will apologize.',
     tiles: ['If', 'I', 'were', 'was', 'you', 'I', 'would', 'will', 'apologize'],
-    answers: [['if', 'i', 'were', 'you', 'i', 'would', 'apologize']],
+    answers: [
+      ['if', 'i', 'were', 'you', 'i', 'would', 'apologize'],
+      ['i', 'would', 'apologize', 'if', 'i', 'were', 'you'],
+    ],
     model: 'If I were you, I would apologize.',
     explain:
-      '사실이 아닌 것을 가정할 때는 If + 주어 + were(과거형), 주절에는 would + 동사원형을 써요. was가 아니라 were를 쓰는 것이 정석입니다.',
+      '사실과 다른 상황을 가정해 조언할 때 If I were you를 자주 써요. 조언하는 행동은 would 뒤에 동사원형으로 표현해요.',
     dict: {
       title: '가정법 과거',
       points: [
@@ -255,8 +288,18 @@ var GRAMMAR = [
         '주절에 will을 쓰지 않아요. <span class="en">would</span>를 써요.',
       ],
     },
+    alternatives: {
+      'If I was you I would apologize':
+        '일상 대화에서 was도 들을 수 있어요. 여기서는 격식을 갖춘 가정법 were를 연습해 보세요.',
+      'I would apologize if I was you':
+        '구어에서 들을 수 있는 말이에요. 조언할 때 자주 쓰는 if I were you로 연습해 볼까요?',
+    },
+    tip: '친구에게 조언을 시작할 때 If I were you, I’d …로 이어 보세요.',
+    mistakes: {
+      'If I was you, I will apologize.':
+        '사실과 다른 상황을 가정해 조언할 때 If I were you를 자주 써요. 조언하는 행동은 would 뒤에 동사원형으로 표현해요.',
+    },
   },
-
   {
     id: 'g13',
     level: '13-2',
@@ -275,8 +318,8 @@ var GRAMMAR = [
         '과거 일을 후회할 때는 <span class="en">I wish I had studied harder</span>처럼 과거완료를 써요.',
       ],
     },
+    tip: '시간이 있었으면 하는 바람과 달리 시간이 있기를 기대한다면 I hope I have time.이 어울려요.',
   },
-
   {
     id: 'g14',
     level: '13-1',
@@ -286,7 +329,7 @@ var GRAMMAR = [
     answers: [['walking', 'down', 'the', 'street', 'i', 'met', 'an', 'old', 'friend']],
     model: 'Walking down the street, I met an old friend.',
     explain:
-      '“길을 걷다가”처럼 동시에 일어난 일은 현재분사(Walking)로 시작하는 분사구문으로 표현해요. 주절의 주어와 분사의 주어가 같아야 합니다.',
+      '길을 걷는 사람과 친구를 만난 사람이 같아서 Walking down the street로 앞부분을 줄일 수 있어요.',
     dict: {
       title: '분사구문 만들기',
       points: [
@@ -295,15 +338,18 @@ var GRAMMAR = [
         '분사구문의 주어는 주절의 주어와 같아야 해요.',
       ],
     },
+    tip: '우연히 만났다는 뜻을 강조하려면 I ran into an old friend라고 해 보세요.',
   },
-
   {
     id: 'g15',
     level: '9-2',
     tag: 'to부정사의 목적',
     ko: '그녀는 우유를 사러 가게에 갔다.',
     tiles: ['She', 'went', 'to', 'the', 'store', 'to', 'buy', 'buying', 'milk'],
-    answers: [['she', 'went', 'to', 'the', 'store', 'to', 'buy', 'milk']],
+    answers: [
+      ['she', 'went', 'to', 'the', 'store', 'to', 'buy', 'milk'],
+      ['to', 'buy', 'milk', 'she', 'went', 'to', 'the', 'store'],
+    ],
     model: 'She went to the store to buy milk.',
     explain:
       '“~하러”라는 목적은 to + 동사원형으로 나타내요. 앞의 to the store는 장소를 말하는 전치사 to이고, 뒤의 to buy가 목적을 나타냅니다.',
@@ -315,8 +361,8 @@ var GRAMMAR = [
         '“~하기 위해”로 해석되면 목적의 to부정사예요.',
       ],
     },
+    tip: '목적을 묻는 Why did she go?에는 To buy milk.만으로도 답할 수 있어요.',
   },
-
   {
     id: 'g16',
     level: '10-2',
@@ -335,8 +381,8 @@ var GRAMMAR = [
         '동명사는 “~하는 것”이라는 뜻의 명사 역할을 해요.',
       ],
     },
+    tip: 'helps me to relax처럼 to를 넣어도 자연스러워요.',
   },
-
   {
     id: 'g17',
     level: '8-1',
@@ -345,23 +391,21 @@ var GRAMMAR = [
     tiles: ['This', 'one', 'is', 'cheaper', 'cheap', 'than', 'that', 'one', 'more'],
     answers: [['this', 'one', 'is', 'cheaper', 'than', 'that', 'one']],
     model: 'This one is cheaper than that one.',
-    explain:
-      '짧은 형용사의 비교급은 -er을 붙이고, 비교 대상 앞에는 than을 써요. more cheap처럼 두 가지를 함께 쓰지 않습니다.',
+    explain: 'cheap에 -er를 붙이면 cheaper가 돼요. 비교 대상 앞에는 than을 써요.',
     dict: {
       title: '비교급 + than',
       points: [
-        '짧은 단어는 <span class="en">-er</span>, 긴 단어는 <span class="en">more + 형용사</span>로 비교급을 만들어요.',
-        '비교 대상 앞에는 <span class="en">than</span>을 써요.',
-        '<span class="en">more cheaper</span>처럼 두 번 겹쳐 쓰지 않아요.',
+        '짧은 형용사 중에는 -er를 붙여 비교하는 말이 많아요.',
+        'cheaper 앞에는 more를 덧붙이지 않아요.',
       ],
     },
+    tip: '가격 차이가 크면 much cheaper로 강조해요.',
   },
-
   {
     id: 'g18',
     level: '8-1',
     tag: '최상급',
-    ko: '그는 우리 반에서 가장 키가 크다.',
+    ko: '그는 우리 반 남학생 중에서 가장 키가 크다.',
     tiles: ['He', 'is', 'the', 'tallest', 'taller', 'boy', 'in', 'our', 'class'],
     answers: [['he', 'is', 'the', 'tallest', 'boy', 'in', 'our', 'class']],
     model: 'He is the tallest boy in our class.',
@@ -374,28 +418,33 @@ var GRAMMAR = [
         '짧은 단어는 <span class="en">-est</span>, 긴 단어는 <span class="en">most</span>를 써요.',
       ],
     },
+    tip: '여기서 tallest는 키를, highest는 보통 위치나 수치를 비교해요.',
   },
-
   {
     id: 'g19',
     level: '9-1',
     tag: '시간 전치사 at / on / in',
     ko: '회의는 월요일 9시에 시작해.',
     tiles: ['The', 'meeting', 'starts', 'at', 'on', 'in', 'nine', 'Monday'],
-    answers: [['the', 'meeting', 'starts', 'at', 'nine', 'on', 'monday']],
+    answers: [
+      ['the', 'meeting', 'starts', 'at', 'nine', 'on', 'monday'],
+      ['the', 'meeting', 'starts', 'on', 'monday', 'at', 'nine'],
+      ['on', 'monday', 'the', 'meeting', 'starts', 'at', 'nine'],
+      ['on', 'monday', 'at', 'nine', 'the', 'meeting', 'starts'],
+      ['at', 'nine', 'on', 'monday', 'the', 'meeting', 'starts'],
+    ],
     model: 'The meeting starts at nine on Monday.',
     explain:
-      '시각 앞에는 at, 요일·날짜 앞에는 on, 월·연도·계절 앞에는 in을 써요. 작은 단위가 먼저 오는 순서가 자연스럽습니다.',
+      '시각 앞에는 at, 요일 앞에는 on을 써요. at nine on Monday와 on Monday at nine 모두 자연스러워요.',
     dict: {
       title: 'at / on / in + 시간',
       points: [
-        '시각: <span class="en">at nine</span>, 요일: <span class="en">on Monday</span>, 월·연도: <span class="en">in May</span>',
-        '작은 시간 단위부터 말해요. <span class="en">at nine on Monday</span>',
-        '<span class="en">at Monday</span>는 틀린 표현이에요.',
+        'at nine은 9시에, on Monday는 월요일에라는 뜻이에요.',
+        '요일을 먼저 강조할 때는 On Monday로 문장을 시작해도 돼요.',
       ],
     },
+    tip: '9시쯤이라면 around nine으로 범위를 열어 두세요.',
   },
-
   {
     id: 'g20',
     level: '10-2',
@@ -414,15 +463,23 @@ var GRAMMAR = [
         '부정은 <span class="en">should not (shouldn’t)</span>이에요.',
       ],
     },
+    tip: 'You might want to see a doctor.는 조금 더 조심스러운 권유예요.',
+    mistakes: {
+      'You should to see a doctor.':
+        '조동사 should 뒤에는 동사를 그대로 써요. to를 붙이지 않습니다. 충고나 권유를 나타냅니다.',
+    },
   },
-
   {
     id: 'g21',
     level: '8-2',
     tag: '현재진행형',
     ko: '그녀는 지금 시험 공부를 하고 있다.',
     tiles: ['She', 'is', 'studying', 'studies', 'for', 'the', 'exam', 'now'],
-    answers: [['she', 'is', 'studying', 'for', 'the', 'exam', 'now']],
+    answers: [
+      ['she', 'is', 'studying', 'for', 'the', 'exam', 'now'],
+      ['she', 'is', 'now', 'studying', 'for', 'the', 'exam'],
+      ['now', 'she', 'is', 'studying', 'for', 'the', 'exam'],
+    ],
     model: 'She is studying for the exam now.',
     explain: '지금 하고 있는 일은 be동사 + -ing(현재진행형)로 말해요. now는 현재진행형과 잘 어울립니다.',
     dict: {
@@ -433,15 +490,18 @@ var GRAMMAR = [
         'study는 <span class="en">studying</span>처럼 y를 그대로 두고 -ing를 붙여요.',
       ],
     },
+    tip: 'study for는 시험을 준비한다는 뜻이에요. study English처럼 공부하는 과목은 바로 이어 써요.',
   },
-
   {
     id: 'g22',
     level: '9-2',
     tag: 'be going to 미래',
     ko: '우리는 다음 달에 이사할 예정이다.',
     tiles: ['We', 'are', 'going', 'to', 'move', 'moving', 'next', 'month'],
-    answers: [['we', 'are', 'going', 'to', 'move', 'next', 'month']],
+    answers: [
+      ['we', 'are', 'going', 'to', 'move', 'next', 'month'],
+      ['next', 'month', 'we', 'are', 'going', 'to', 'move'],
+    ],
     model: 'We are going to move next month.',
     explain: '이미 정해 둔 계획은 be going to + 동사원형으로 말해요. be동사는 주어 We에 맞춰 are를 씁니다.',
     dict: {
@@ -452,8 +512,13 @@ var GRAMMAR = [
         'to 뒤에는 동사원형이 와요. <span class="en">to moving</span> ✗',
       ],
     },
+    alternatives: {
+      'We are moving next month':
+        '확정된 일정을 현재진행형으로도 표현할 수 있어요. 이번에는 be going to로 계획을 말해 볼까요?',
+      'Next month we are moving': '정해진 일정에 쓰는 현재진행형이에요. 이번에는 be going to를 써 보세요.',
+    },
+    tip: '실제 이사 날짜가 정해졌다면 We’re moving next month.도 자연스러워요.',
   },
-
   {
     id: 'g23',
     level: '13-2',
@@ -473,8 +538,12 @@ var GRAMMAR = [
         '주어가 3인칭 단수면 동사에 -s를 붙여요.',
       ],
     },
+    tip: '질문의 끝을 올리더라도 where he lives 순서는 그대로예요.',
+    mistakes: {
+      'Do you know where does he live?':
+        '의문문이 문장 안에 들어가면 “의문사 + 주어 + 동사” 순서로 바뀌어요. 그래서 does he live가 아니라 he lives가 됩니다.',
+    },
   },
-
   {
     id: 'g24',
     level: '11-2',
@@ -488,13 +557,12 @@ var GRAMMAR = [
     dict: {
       title: 'make + 목적어 + 동사원형',
       points: [
-        '<span class="en">make + 사람 + 동사원형</span>이에요. <span class="en">made me cry</span>',
-        'let, have도 같은 방식으로 써요.',
-        '수동태로 바뀌면 to가 살아나요. <span class="en">I was made to cry</span>',
+        '능동태에서는 made me cry처럼 동사원형을 써요.',
+        'make를 이 뜻으로 수동태로 바꾸면 I was made to cry처럼 to를 넣어요.',
       ],
     },
+    tip: '명사 movie는 단수지만 과거형 made에는 -s를 붙이지 않아요.',
   },
-
   {
     id: 'g25',
     level: '11-1',
@@ -513,13 +581,13 @@ var GRAMMAR = [
         '<span class="en">enough to</span>는 “~할 만큼 충분히”라는 반대 느낌이에요.',
       ],
     },
+    tip: '걸을 힘이 충분하다면 strong enough to walk라고 해요.',
   },
-
   {
     id: 'g26',
     level: '12-1',
     tag: '접속사 although',
-    ko: '비가 왔지만 우리는 나갔다.',
+    ko: '비가 내리고 있었지만 우리는 나갔다.',
     tiles: ['Although', 'But', 'it', 'was', 'raining', 'we', 'went', 'out'],
     answers: [
       ['although', 'it', 'was', 'raining', 'we', 'went', 'out'],
@@ -527,7 +595,7 @@ var GRAMMAR = [
     ],
     model: 'Although it was raining, we went out. / We went out although it was raining.',
     explain:
-      'although는 “비록 ~이지만”이라는 뜻의 접속사예요. 접속사이므로 뒤에 주어와 동사가 오고, But처럼 두 문장을 따로 잇지 않습니다.',
+      '비가 내리던 중에도 나갔다는 대조예요. although절을 앞에 놓을 때는 보통 쉼표로 두 절을 구분해요.',
     dict: {
       title: 'although + 주어 + 동사',
       points: [
@@ -536,9 +604,12 @@ var GRAMMAR = [
         '<span class="en">but</span>과 함께 쓰지 않아요. <span class="en">Although it rained, but we went</span> ✗',
       ],
     },
+    alternatives: {
+      'It was raining but we went out':
+        'but으로 두 사실을 연결해도 자연스러워요. 이번에는 although로 시작하는 절을 만들어 보세요.',
+    },
+    tip: '문장 끝에 though를 붙인 We went out, though.는 앞서 들은 상황과 대조할 때 써요.',
   },
-];
-GRAMMAR = GRAMMAR.concat([
   {
     id: 'g27',
     level: '4-2',
@@ -546,17 +617,28 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'be going to (이미 정한 계획)',
     ko: '나는 내일 친구를 만날 거야.',
     tiles: ['I', 'am going to', 'meet', 'my friend', 'tomorrow', 'will', 'meeting'],
-    answers: [['i', 'am going to', 'meet', 'my friend', 'tomorrow']],
+    answers: [
+      ['i', 'am going to', 'meet', 'my friend', 'tomorrow'],
+      ['tomorrow', 'i', 'am going to', 'meet', 'my friend'],
+    ],
     model: 'I am going to meet my friend tomorrow.',
-    explain: '이미 정해 둔 계획은 be going to를 써요. 말하는 순간에 정한 일에는 will을 써요.',
+    explain:
+      '미리 계획한 약속이라 be going to를 써 볼게요. will로도 미래를 말할 수 있지만 계획을 이미 세웠다는 느낌은 약해질 수 있어요.',
     dict: {
       title: 'be going to vs will',
       points: [
-        '이미 마음먹고 정한 계획은 <span class="en">be going to<\/span>로 말해요.',
-        '그 자리에서 즉석으로 결정한 일은 <span class="en">will<\/span>을 써요.',
-        '뒤에는 인칭과 상관없이 동사원형이 와요. <span class="en">am going to meeting<\/span>은 틀려요.',
+        '이미 마음먹고 정한 계획은 <span class="en">be going to</span>로 말해요.',
+        '그 자리에서 즉석으로 결정한 일은 <span class="en">will</span>을 써요.',
+        '뒤에는 인칭과 상관없이 동사원형이 와요. <span class="en">am going to meeting</span>은 틀려요.',
       ],
     },
+    alternatives: {
+      'I will meet my friend tomorrow':
+        'will로도 미래를 말할 수 있어요. 이번에는 이미 정해 둔 계획을 be going to로 표현해 보세요.',
+      'Tomorrow I will meet my friend':
+        '미래의 일로 이야기할 수 있어요. 이번에는 be going to를 연습해 보세요.',
+    },
+    tip: '계획을 말하는 I’m going to meet와 장소로 이동하는 I’m going to school을 구별해요.',
   },
   {
     id: 'g28',
@@ -565,18 +647,26 @@ GRAMMAR = GRAMMAR.concat([
     tag: '현재완료 (이미 한 일)',
     ko: '나는 그 영화를 이미 봤어.',
     tiles: ['I', 'have', 'already', 'seen', 'the movie', 'saw', 'yet'],
-    answers: [['i', 'have', 'already', 'seen', 'the movie']],
+    answers: [
+      ['i', 'have', 'already', 'seen', 'the movie'],
+      ['i', 'have', 'seen', 'the movie', 'already'],
+    ],
     model: 'I have already seen the movie.',
     explain:
-      '이미 끝난 일이 지금과 이어지는 느낌은 현재완료(have + 과거분사)로 말해요. “언제”를 밝히면 과거형 saw를 써요.',
+      '지금까지 그 영화를 봤다는 경험을 현재완료로 말해요. already는 have 뒤나 문장 끝에 올 수 있어요.',
     dict: {
       title: '현재완료 + already',
       points: [
-        '<span class="en">have/has + 과거분사<\/span>가 현재완료 형태예요.',
+        '<span class="en">have/has + 과거분사</span>가 현재완료 형태예요.',
         'already는 have와 과거분사 사이에 넣어요.',
-        'yesterday처럼 과거 시점을 밝히면 <span class="en">saw<\/span>를 써요.',
+        'yesterday처럼 과거 시점을 밝히면 <span class="en">saw</span>를 써요.',
       ],
     },
+    alternatives: {
+      'I already saw the movie': '구어에서 흔히 쓰는 과거형이에요. 이번에는 현재완료로 말해 볼까요?',
+      'I saw the movie already': '미국식 구어에서 쓰이는 표현이에요. 이번에는 현재완료로 연습해요.',
+    },
+    tip: '아직 못 봤다면 I haven’t seen it yet.이라고 답할 수 있어요.',
   },
   {
     id: 'g29',
@@ -585,17 +675,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: '현재완료 진행',
     ko: '그는 두 시간째 기다리고 있어.',
     tiles: ['he', 'has', 'been', 'waiting', 'for', 'two hours', 'is', 'waited'],
-    answers: [['he', 'has', 'been', 'waiting', 'for', 'two hours']],
+    answers: [
+      ['he', 'has', 'been', 'waiting', 'for', 'two hours'],
+      ['for', 'two hours', 'he', 'has', 'been', 'waiting'],
+    ],
     model: 'He has been waiting for two hours.',
     explain: '“지금까지 계속 ~해 왔다”는 have/has been + 동사-ing로 말해요. 기간 앞에는 for를 써요.',
     dict: {
       title: '현재완료 진행 have been -ing',
       points: [
-        '<span class="en">have/has been + 동사-ing<\/span>는 지금까지 이어지는 동작이에요.',
-        '기간 앞에는 <span class="en">for<\/span>를 써요. for two hours.',
-        '지금 하고 있는 중만 말할 땐 <span class="en">is waiting<\/span>이면 충분해요.',
+        '<span class="en">have/has been + 동사-ing</span>는 지금까지 이어지는 동작이에요.',
+        '기간 앞에는 <span class="en">for</span>를 써요. for two hours.',
+        '지금 하고 있는 중만 말할 땐 <span class="en">is waiting</span>이면 충분해요.',
       ],
     },
+    tip: '기다리기 시작한 시각을 안다면 since noon처럼 바꿔 보세요.',
   },
   {
     id: 'g30',
@@ -604,18 +698,24 @@ GRAMMAR = GRAMMAR.concat([
     tag: '과거완료',
     ko: '내가 도착했을 때 그는 이미 떠났었다.',
     tiles: ['he', 'had', 'already', 'left', 'when', 'I', 'arrived', 'has'],
-    answers: [['he', 'had', 'already', 'left', 'when', 'i', 'arrived']],
+    answers: [
+      ['he', 'had', 'already', 'left', 'when', 'i', 'arrived'],
+      ['when', 'i', 'arrived', 'he', 'had', 'already', 'left'],
+      ['when', 'i', 'arrived', 'he', 'had', 'left', 'already'],
+      ['he', 'had', 'left', 'already', 'when', 'i', 'arrived'],
+    ],
     model: 'He had already left when I arrived.',
     explain:
       '과거의 어떤 시점보다 더 이전에 일어난 일은 had + 과거분사로 말해요. 두 과거 사건의 순서를 보여 줘요.',
     dict: {
       title: '과거완료 had + p.p.',
       points: [
-        '과거보다 더 이전 일은 <span class="en">had + 과거분사<\/span>로 말해요.',
+        '과거보다 더 이전 일은 <span class="en">had + 과거분사</span>로 말해요.',
         'when절에는 과거형 arrived를 써서 기준 시점을 만들어요.',
-        '이미 끝난 일에는 <span class="en">already<\/span>를 붙이면 자연스러워요.',
+        '이미 끝난 일에는 <span class="en">already</span>를 붙이면 자연스러워요.',
       ],
     },
+    tip: '이미 가고 없었다는 뜻으로 He was already gone.이라고도 해요.',
   },
   {
     id: 'g31',
@@ -624,17 +724,28 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'would (정중한 부탁)',
     ko: '창문 좀 열어 주시겠어요?',
     tiles: ['would', 'you', 'open', 'the window', 'please', 'will', 'opening'],
-    answers: [['would', 'you', 'open', 'the window', 'please']],
+    answers: [
+      ['would', 'you', 'open', 'the window', 'please'],
+      ['would', 'you', 'please', 'open', 'the window'],
+      ['please', 'would', 'you', 'open', 'the window'],
+    ],
     model: 'Would you open the window, please?',
     explain: '정중하게 부탁할 때는 Would you + 동사원형?을 써요. will은 조금 더 직접적인 느낌이에요.',
     dict: {
       title: 'Would you ~?',
       points: [
-        '정중한 부탁은 <span class="en">Would you + 동사원형?<\/span>이에요.',
-        '조동사 뒤에는 동사원형만 와요. <span class="en">opening<\/span>은 틀려요.',
+        '정중한 부탁은 <span class="en">Would you + 동사원형?</span>이에요.',
+        '조동사 뒤에는 동사원형만 와요. <span class="en">opening</span>은 틀려요.',
         'please를 붙이면 한결 부드러워져요.',
       ],
     },
+    alternatives: {
+      'Will you open the window please':
+        'will로도 부탁할 수 있어요. 이번에는 would로 조금 더 조심스럽게 물어보세요.',
+      'Will you please open the window':
+        'will로도 부탁할 수 있어요. 이번에는 would로 조금 더 조심스럽게 물어보세요.',
+    },
+    tip: '상대방에게 허락을 구할 때는 May I open the window?가 어울려요.',
   },
   {
     id: 'g32',
@@ -643,17 +754,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'could (과거의 능력)',
     ko: '어렸을 때 나는 수영을 할 수 있었어.',
     tiles: ['I', 'could', 'swim', 'when', 'I', 'was', 'young', 'can'],
-    answers: [['i', 'could', 'swim', 'when', 'i', 'was', 'young']],
+    answers: [
+      ['i', 'could', 'swim', 'when', 'i', 'was', 'young'],
+      ['when', 'i', 'was', 'young', 'i', 'could', 'swim'],
+    ],
     model: 'I could swim when I was young.',
     explain: '과거에 할 수 있었던 일은 could + 동사원형으로 말해요. 지금 할 수 있으면 can이에요.',
     dict: {
       title: 'could (과거 능력)',
       points: [
-        '과거 능력은 <span class="en">could + 동사원형<\/span>이에요.',
+        '과거 능력은 <span class="en">could + 동사원형</span>이에요.',
         'when절의 시제도 과거(was)로 맞춰요.',
-        '지금의 능력을 말할 땐 <span class="en">can<\/span>을 써요.',
+        '지금의 능력을 말할 땐 <span class="en">can</span>을 써요.',
       ],
     },
+    tip: '어릴 때 딱 한 번 성공한 일이라면 I managed to …가 더 분명해요.',
   },
   {
     id: 'g33',
@@ -665,18 +780,21 @@ GRAMMAR = GRAMMAR.concat([
     answers: [
       ['i', 'have to', 'get up', 'early', 'tomorrow'],
       ['i', 'must', 'get up', 'early', 'tomorrow'],
+      ['tomorrow', 'i', 'have to', 'get up', 'early'],
+      ['tomorrow', 'i', 'must', 'get up', 'early'],
     ],
     model: 'I have to get up early tomorrow. / I must get up early tomorrow.',
     explain:
-      'must와 have to는 둘 다 “~해야 한다”예요. 회화에서는 주변 상황 때문에 하는 의무인 have to가 훨씬 자주 쓰여요.',
+      '둘 다 의무를 표현할 수 있어요. 출근 시간 같은 사정 때문에 일찍 일어나야 한다면 have to가 자연스러워요.',
     dict: {
       title: 'must vs have to',
       points: [
-        '둘 다 “~해야 한다”지만 회화에선 <span class="en">have to<\/span>가 더 흔해요.',
-        '뒤에는 동사원형이 와요. <span class="en">getting<\/span>은 틀려요.',
-        '부정은 뜻이 달라요. <span class="en">must not<\/span>은 금지, <span class="en">don’t have to<\/span>는 “필요 없다”예요.',
+        '둘 다 “~해야 한다”지만 회화에선 <span class="en">have to</span>가 더 흔해요.',
+        '뒤에는 동사원형이 와요. <span class="en">getting</span>은 틀려요.',
+        '부정은 뜻이 달라요. <span class="en">must not</span>은 금지, <span class="en">don’t have to</span>는 “필요 없다”예요.',
       ],
     },
+    tip: 'wake up은 잠이 깨는 일이고 get up은 실제로 일어나는 일이에요.',
   },
   {
     id: 'g34',
@@ -691,11 +809,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'should have + p.p.',
       points: [
-        '과거에 하지 않은 일의 아쉬움은 <span class="en">should have + 과거분사<\/span>예요.',
+        '과거에 하지 않은 일의 아쉬움은 <span class="en">should have + 과거분사</span>예요.',
         'have 뒤에는 과거분사 told가 와요.',
-        '반대로 “~하지 말았어야 했다”는 <span class="en">shouldn’t have + p.p.<\/span>예요.',
+        '반대로 “~하지 말았어야 했다”는 <span class="en">shouldn’t have + p.p.</span>예요.',
       ],
     },
+    tip: '회화에서는 should’ve told처럼 should와 have를 이어 말하기도 해요.',
   },
   {
     id: 'g35',
@@ -704,17 +823,22 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'may have p.p. (추측)',
     ko: '그는 이미 떠났을지도 몰라.',
     tiles: ['he', 'may', 'have', 'left', 'already', 'maybe', 'leaving'],
-    answers: [['he', 'may', 'have', 'left', 'already']],
+    answers: [
+      ['he', 'may', 'have', 'left', 'already'],
+      ['he', 'may', 'have', 'already', 'left'],
+      ['he', 'may', 'already', 'have', 'left'],
+    ],
     model: 'He may have left already.',
     explain: '과거 일에 대한 추측은 may/might have + 과거분사로 말해요. “~했을지도 모른다”는 뜻이에요.',
     dict: {
       title: 'may have + p.p.',
       points: [
-        '과거 추측은 <span class="en">may have + 과거분사<\/span>예요.',
-        'maybe는 부사라 이 자리에 올 수 없어요.',
-        '확신이 더 강하면 <span class="en">must have + p.p.<\/span>, 부정이면 <span class="en">can’t have + p.p.<\/span>예요.',
+        '과거 추측은 may have + 과거분사예요.',
+        'maybe는 부사예요. Maybe he already left.처럼 문장 앞에 둘 수 있어요.',
+        'may not have left는 아직 떠나지 않았을 가능성을 말해요.',
       ],
     },
+    tip: '떠났는지 확신이 없을 때 may 대신 might도 쓸 수 있어요.',
   },
   {
     id: 'g36',
@@ -723,17 +847,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'used to (과거의 습관)',
     ko: '나는 어렸을 때 이 동네에 살았어.',
     tiles: ['I', 'used to', 'live', 'in', 'this neighborhood', 'when', 'I', 'was', 'young', 'use'],
-    answers: [['i', 'used to', 'live', 'in', 'this neighborhood', 'when', 'i', 'was', 'young']],
+    answers: [
+      ['i', 'used to', 'live', 'in', 'this neighborhood', 'when', 'i', 'was', 'young'],
+      ['when', 'i', 'was', 'young', 'i', 'used to', 'live', 'in', 'this neighborhood'],
+    ],
     model: 'I used to live in this neighborhood when I was young.',
     explain: '지금은 하지 않지만 예전에 하던 일은 used to + 동사원형으로 말해요.',
     dict: {
       title: 'used to + 동사원형',
       points: [
-        '과거 습관은 <span class="en">used to + 동사원형<\/span>이에요.',
-        'd를 빼먹은 <span class="en">use to<\/span>는 틀린 형태예요.',
-        '“익숙하다”는 <span class="en">be used to + 명사·ing<\/span>라서 전혀 달라요.',
+        '예전에 하던 일을 말할 때 used to 뒤에는 동사원형을 써요.',
+        '과거 의문문은 Did you use to live here?처럼 말해요.',
+        '익숙하다는 뜻일 때는 be used to + 명사나 동명사를 써요.',
       ],
     },
+    tip: '과거 습관을 물어볼 때는 Did you use to …?로 시작해요.',
   },
   {
     id: 'g37',
@@ -742,18 +870,23 @@ GRAMMAR = GRAMMAR.concat([
     tag: '현재진행',
     ko: '그는 지금 회의 중이야.',
     tiles: ['he', 'is', 'having', 'a meeting', 'now', 'has', 'have'],
-    answers: [['he', 'is', 'having', 'a meeting', 'now']],
+    answers: [
+      ['he', 'is', 'having', 'a meeting', 'now'],
+      ['he', 'is', 'now', 'having', 'a meeting'],
+      ['now', 'he', 'is', 'having', 'a meeting'],
+    ],
     model: 'He is having a meeting now.',
     explain:
       '지금 하고 있는 일은 be + 동사-ing로 말해요. have a meeting은 “회의를 하다”라는 덩어리 표현이에요.',
     dict: {
       title: '현재진행 be -ing',
       points: [
-        '지금 하는 일은 <span class="en">be + 동사-ing<\/span>예요.',
+        '지금 하는 일은 <span class="en">be + 동사-ing</span>예요.',
         'have a meeting처럼 have가 동작을 뜻할 땐 진행형이 자연스러워요.',
-        '<span class="en">now<\/span>는 문장 끝에 두는 게 일반적이에요.',
+        '<span class="en">now</span>는 문장 끝에 두는 게 일반적이에요.',
       ],
     },
+    tip: '전화를 대신 받을 때는 He’s in a meeting.이라고도 해요.',
   },
   {
     id: 'g38',
@@ -762,17 +895,24 @@ GRAMMAR = GRAMMAR.concat([
     tag: '미래진행',
     ko: '내일 이 시간에 나는 일하고 있을 거야.',
     tiles: ['I', 'will', 'be', 'working', 'at this time', 'tomorrow', 'work', 'am'],
-    answers: [['i', 'will', 'be', 'working', 'at this time', 'tomorrow']],
+    answers: [
+      ['i', 'will', 'be', 'working', 'at this time', 'tomorrow'],
+      ['at this time', 'tomorrow', 'i', 'will', 'be', 'working'],
+      ['tomorrow', 'at this time', 'i', 'will', 'be', 'working'],
+      ['i', 'will', 'be', 'working', 'tomorrow', 'at this time'],
+      ['tomorrow', 'i', 'will', 'be', 'working', 'at this time'],
+    ],
     model: 'I will be working at this time tomorrow.',
     explain: '미래의 특정 시점에 하고 있을 일은 will be + 동사-ing로 말해요.',
     dict: {
       title: '미래진행 will be -ing',
       points: [
-        '미래의 한 시점에 진행 중인 일은 <span class="en">will be + 동사-ing<\/span>예요.',
+        '미래의 한 시점에 진행 중인 일은 <span class="en">will be + 동사-ing</span>예요.',
         '시간 표현은 보통 문장 끝에 둬요.',
-        '<span class="en">will working<\/span>처럼 be를 빼면 틀려요.',
+        '<span class="en">will working</span>처럼 be를 빼면 틀려요.',
       ],
     },
+    tip: '통화 가능 여부는 Will you be working then?으로 확인할 수 있어요.',
   },
   {
     id: 'g39',
@@ -781,25 +921,30 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'for + 기간 (현재완료)',
     ko: '나는 3년째 이 회사에서 일하고 있어.',
     tiles: ['I', 'have', 'worked', 'at', 'this company', 'for', 'three years', 'since', 'works'],
-    answers: [['i', 'have', 'worked', 'at', 'this company', 'for', 'three years']],
+    answers: [
+      ['i', 'have', 'worked', 'at', 'this company', 'for', 'three years'],
+      ['for', 'three years', 'i', 'have', 'worked', 'at', 'this company'],
+      ['i', 'have', 'worked', 'for', 'three years', 'at', 'this company'],
+    ],
     model: 'I have worked at this company for three years.',
     explain:
       '기간 전체를 말할 땐 for, 시작 시점을 말할 땐 since를 써요. 지금까지 이어지는 일이라 현재완료와 짝을 이뤄요.',
     dict: {
       title: 'for + 기간 / since + 시점',
       points: [
-        '기간에는 <span class="en">for three years<\/span>, 시작점에는 <span class="en">since 2020<\/span>을 써요.',
-        '지금까지 이어지는 일은 현재완료 <span class="en">have worked<\/span>로 말해요.',
-        '<span class="en">since three years<\/span>는 틀린 표현이에요.',
+        '기간에는 <span class="en">for three years</span>, 시작점에는 <span class="en">since 2020</span>을 써요.',
+        '지금까지 이어지는 일은 현재완료 <span class="en">have worked</span>로 말해요.',
+        '<span class="en">since three years</span>는 틀린 표현이에요.',
       ],
     },
+    tip: 'I’ve worked here since May.에서는 시작 시점을 밝혀요.',
   },
   {
     id: 'g40',
     level: '4-2',
     pack: 'tense',
     tag: '현재완료 의문문',
-    ko: '너는 그 책을 읽어 본 적이 있니?',
+    ko: '너는 이 책을 읽어 본 적이 있니?',
     tiles: ['have', 'you', 'ever', 'read', 'this book', 'did', 'reading'],
     answers: [['have', 'you', 'ever', 'read', 'this book']],
     model: 'Have you ever read this book?',
@@ -808,11 +953,16 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'Have you ever + p.p.?',
       points: [
-        '경험을 묻는 형태는 <span class="en">Have you ever + 과거분사?<\/span>예요.',
+        '경험을 묻는 형태는 <span class="en">Have you ever + 과거분사?</span>예요.',
         'read의 과거분사도 read(발음은 “레드”)예요.',
-        '과거 시점을 물으면 <span class="en">Did you read ~?<\/span>를 써요.',
+        '과거 시점을 물으면 <span class="en">Did you read ~?</span>를 써요.',
       ],
     },
+    alternatives: {
+      'Did you ever read this book':
+        '구어에서 과거의 경험이나 기회를 물을 때도 써요. 이번에는 지금까지의 경험을 Have you ever로 물어보세요.',
+    },
+    tip: '한 번도 안 읽었다면 No, I haven’t.처럼 짧게 답할 수 있어요.',
   },
   {
     id: 'g41',
@@ -821,17 +971,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: '과거 시점이 있을 때 과거형',
     ko: '나는 어제 그를 만났어.',
     tiles: ['I', 'met', 'him', 'yesterday', 'have', 'meet'],
-    answers: [['i', 'met', 'him', 'yesterday']],
+    answers: [
+      ['i', 'met', 'him', 'yesterday'],
+      ['yesterday', 'i', 'met', 'him'],
+    ],
     model: 'I met him yesterday.',
     explain: 'yesterday처럼 과거 시점을 콕 집으면 현재완료가 아니라 과거형을 써요.',
     dict: {
       title: '과거 시점 → 과거형',
       points: [
-        '<span class="en">yesterday<\/span>처럼 과거 시점이 있으면 과거형을 써요.',
-        'meet의 과거형은 <span class="en">met<\/span>이에요.',
-        '현재완료는 “언제”를 밝히지 않을 때 써요.',
+        'yesterday는 이미 끝난 어제의 일이므로 met을 써요.',
+        'meet의 과거형과 과거분사는 모두 met이에요.',
+        '현재완료는 I’ve met him before.처럼 지금까지의 경험을 말할 수 있어요.',
       ],
     },
+    tip: '처음 만난 것이 아니라 우연히 마주쳤다면 ran into him도 가능해요.',
   },
   {
     id: 'g42',
@@ -850,11 +1004,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'be able to',
       points: [
-        '<span class="en">be able to + 동사원형<\/span>은 “~할 수 있다”예요.',
-        '과거형은 <span class="en">was/were able to<\/span>예요.',
+        '<span class="en">be able to + 동사원형</span>은 “~할 수 있다”예요.',
+        '과거형은 <span class="en">was/were able to</span>예요.',
         '한 번의 성공을 강조할 땐 could보다 was able to가 분명해요.',
       ],
     },
+    tip: '실제로 해결했다고 강조하고 싶을 때는 He managed to solve it.도 자연스러워요.',
   },
   {
     id: 'g43',
@@ -870,11 +1025,11 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'cannot have + p.p.',
       points: [
-        '<span class="en">cannot(can’t) have + 과거분사<\/span>는 “~했을 리 없다”예요.',
-        '과거분사 said를 써요.',
-        '추측의 강도는 must have(틀림없다) → may have(그럴지도) → can’t have(그럴 리 없다) 순서예요.',
+        'cannot have + 과거분사는 과거에 일어난 일에 대해 강하게 부정할 때 써요.',
+        'may not have said는 말하지 않았을 가능성을 좀 더 조심스럽게 이야기해요.',
       ],
     },
+    tip: 'cannot을 줄이면 can’t have said가 돼요.',
   },
   {
     id: 'g44',
@@ -890,11 +1045,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: "don't have to vs must not",
       points: [
-        '“필요 없다”는 <span class="en">don’t have to<\/span>예요.',
-        '“~하면 안 된다”는 금지는 <span class="en">must not<\/span>이에요.',
+        '“필요 없다”는 <span class="en">don’t have to</span>예요.',
+        '“~하면 안 된다”는 금지는 <span class="en">must not</span>이에요.',
         'have to 뒤에는 동사원형 buy가 와요.',
       ],
     },
+    tip: '사도 되지만 꼭 살 필요는 없다는 뜻이라면 don’t have to를 택해요.',
   },
   {
     id: 'g45',
@@ -903,17 +1059,25 @@ GRAMMAR = GRAMMAR.concat([
     tag: '미래완료',
     ko: '다음 주까지 나는 그 일을 끝냈을 거야.',
     tiles: ['I', 'will', 'have', 'finished', 'the work', 'by', 'next week', 'finish'],
-    answers: [['i', 'will', 'have', 'finished', 'the work', 'by', 'next week']],
+    answers: [
+      ['i', 'will', 'have', 'finished', 'the work', 'by', 'next week'],
+      ['by', 'next week', 'i', 'will', 'have', 'finished', 'the work'],
+    ],
     model: 'I will have finished the work by next week.',
     explain: '미래의 어떤 시점까지 끝나 있을 일은 will have + 과거분사로 말해요. 기한은 by로 표시해요.',
     dict: {
       title: '미래완료 will have + p.p.',
       points: [
-        '미래의 한 시점까지 완료될 일은 <span class="en">will have + 과거분사<\/span>예요.',
-        '기한은 <span class="en">by next week<\/span>처럼 by로 써요.',
-        '<span class="en">until<\/span>은 “그때까지 계속”이라 완료에는 by가 맞아요.',
+        '미래의 한 시점까지 완료될 일은 <span class="en">will have + 과거분사</span>예요.',
+        '기한은 <span class="en">by next week</span>처럼 by로 써요.',
+        '<span class="en">until</span>은 “그때까지 계속”이라 완료에는 by가 맞아요.',
       ],
     },
+    alternatives: {
+      'I will finish the work by next week':
+        '기한을 지키겠다는 미래형도 자연스러워요. 이번에는 끝난 상태를 떠올리며 미래완료를 써 보세요.',
+    },
+    tip: '진행 중일 모습을 예상한다면 will be working을 써요.',
   },
   {
     id: 'g46',
@@ -928,11 +1092,16 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '현재완료 + just',
       points: [
-        '방금 끝난 일은 <span class="en">have/has just + 과거분사<\/span>예요.',
+        '방금 끝난 일은 <span class="en">have/has just + 과거분사</span>예요.',
         'just는 have와 과거분사 사이에 넣어요.',
         'already는 “이미”, just는 “방금”이에요.',
       ],
     },
+    alternatives: {
+      'He just left the office':
+        '구어에서는 단순과거로도 자연스럽게 말해요. 이번엔 has just + 과거분사를 써 보세요.',
+    },
+    tip: '방금 도착한 상황에도 He’s just arrived.처럼 쓸 수 있어요.',
   },
   {
     id: 'g47',
@@ -941,18 +1110,23 @@ GRAMMAR = GRAMMAR.concat([
     tag: '시각 at / 요일 on',
     ko: '회의는 월요일 아침 9시에 시작해.',
     tiles: ['the meeting', 'starts', 'at', 'nine', 'on', 'monday morning', 'in'],
-    answers: [['the meeting', 'starts', 'at', 'nine', 'on', 'monday morning']],
+    answers: [
+      ['the meeting', 'starts', 'at', 'nine', 'on', 'monday morning'],
+      ['the meeting', 'starts', 'on', 'monday morning', 'at', 'nine'],
+      ['on', 'monday morning', 'the meeting', 'starts', 'at', 'nine'],
+      ['on', 'monday morning', 'at', 'nine', 'the meeting', 'starts'],
+      ['at', 'nine', 'on', 'monday morning', 'the meeting', 'starts'],
+    ],
     model: 'The meeting starts at nine on Monday morning.',
-    explain:
-      '시각에는 at, 요일·날짜에는 on, 달·연도에는 in을 써요. 작은 단위부터 큰 단위로 늘어놓으면 자연스러워요.',
+    explain: '요일이 붙은 아침은 on Monday morning이에요. 시각과 요일 중 어느 쪽을 먼저 말해도 돼요.',
     dict: {
       title: '시간 전치사 at / on / in',
       points: [
-        '시각 <span class="en">at nine<\/span>, 요일 <span class="en">on Monday<\/span>예요.',
-        '순서는 작은 단위(시각)에서 큰 단위(요일)로 가요.',
-        '달·연도에는 <span class="en">in July<\/span>, <span class="en">in 2026<\/span>을 써요.',
+        '월요일 아침은 on Monday morning, 일반적인 아침은 in the morning이에요.',
+        '9시에 해당하는 at nine은 앞이나 뒤에 둘 수 있어요.',
       ],
     },
+    tip: '요일이 빠진 일반적인 아침은 in the morning이라고 해요.',
   },
   {
     id: 'g48',
@@ -967,11 +1141,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '장소 전치사 on / in / at',
       points: [
-        '표면 위는 <span class="en">on<\/span>이에요. on the desk.',
-        '상자 안은 <span class="en">in the box<\/span>예요.',
-        '한 지점은 <span class="en">at the door<\/span>처럼 at을 써요.',
+        '표면 위는 <span class="en">on</span>이에요. on the desk.',
+        '상자 안은 <span class="en">in the box</span>예요.',
+        '한 지점은 <span class="en">at the door</span>처럼 at을 써요.',
       ],
     },
+    tip: '책장 위 선반에는 on the shelf를 써요.',
   },
   {
     id: 'g49',
@@ -986,11 +1161,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '전치사 + 동명사',
       points: [
-        '전치사 뒤에는 <span class="en">동사-ing<\/span>가 와요. of drinking.',
+        '전치사 뒤에는 <span class="en">동사-ing</span>가 와요. of drinking.',
         'be fond of는 “~하는 걸 좋아하다”예요.',
-        '<span class="en">of drink<\/span>는 틀린 형태예요.',
+        '<span class="en">of drink</span>는 틀린 형태예요.',
       ],
     },
+    tip: '명사를 붙여 He’s fond of coffee.라고도 해요.',
   },
   {
     id: 'g50',
@@ -1002,6 +1178,8 @@ GRAMMAR = GRAMMAR.concat([
     answers: [
       ['we', 'went for a walk', 'despite', 'the rain'],
       ['although', 'it rained', 'we', 'went for a walk'],
+      ['despite', 'the rain', 'we', 'went for a walk'],
+      ['we', 'went for a walk', 'although', 'it rained'],
     ],
     model: 'We went for a walk despite the rain. / Although it rained, we went for a walk.',
     explain:
@@ -1009,30 +1187,35 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'despite vs although',
       points: [
-        '<span class="en">despite + 명사<\/span>, <span class="en">although + 주어·동사<\/span>예요.',
-        '<span class="en">despite of<\/span>는 쓰지 않아요. in spite of가 맞아요.',
+        '<span class="en">despite + 명사</span>, <span class="en">although + 주어·동사</span>예요.',
+        '<span class="en">despite of</span>는 쓰지 않아요. in spite of가 맞아요.',
         'although절은 앞이나 뒤 어디에나 올 수 있어요.',
       ],
     },
+    tip: 'despite 대신 in spite of를 쓰면 of까지 필요해요.',
   },
   {
     id: 'g51',
     level: '4-1',
     pack: 'prep',
     tag: 'because of + 명사',
-    ko: '교통 때문에 늦었어.',
+    ko: '차가 막혀서 늦었어.',
     tiles: ['I', 'was late', 'because of', 'the traffic', 'because', 'traffic was'],
-    answers: [['i', 'was late', 'because of', 'the traffic']],
+    answers: [
+      ['i', 'was late', 'because of', 'the traffic'],
+      ['because of', 'the traffic', 'i', 'was late'],
+    ],
     model: 'I was late because of the traffic.',
     explain: 'because of 뒤에는 명사, because 뒤에는 주어+동사가 와요.',
     dict: {
       title: 'because vs because of',
       points: [
-        '<span class="en">because of + 명사<\/span>예요. because of the traffic.',
-        '<span class="en">because<\/span> 뒤에는 절이 와요. because the traffic was heavy.',
-        '둘을 섞은 <span class="en">because of the traffic was heavy<\/span>는 틀려요.',
+        '<span class="en">because of + 명사</span>예요. because of the traffic.',
+        '<span class="en">because</span> 뒤에는 절이 와요. because the traffic was heavy.',
+        '둘을 섞은 <span class="en">because of the traffic was heavy</span>는 틀려요.',
       ],
     },
+    tip: '교통량이 많았다고 설명할 때는 because traffic was heavy를 써요.',
   },
   {
     id: 'g52',
@@ -1041,17 +1224,20 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'so that (목적)',
     ko: '그가 이해할 수 있도록 천천히 말했어.',
     tiles: ['I', 'spoke slowly', 'so that', 'he', 'could', 'understand', 'because', 'for'],
-    answers: [['i', 'spoke slowly', 'so that', 'he', 'could', 'understand']],
+    answers: [
+      ['i', 'spoke slowly', 'so that', 'he', 'could', 'understand'],
+      ['so that', 'he', 'could', 'understand', 'i', 'spoke slowly'],
+    ],
     model: 'I spoke slowly so that he could understand.',
-    explain: '“~하도록”이라는 목적은 so that + 주어 + can/could로 말해요. 과거 문장에서는 could를 써요.',
+    explain: '과거에 천천히 말한 목적을 밝히므로 so that he could understand를 써요.',
     dict: {
       title: 'so that + 주어 + can/could',
       points: [
-        '목적은 <span class="en">so that + 주어 + can/could<\/span>로 말해요.',
-        '주절이 과거면 so that절도 <span class="en">could<\/span>로 맞춰요.',
-        '<span class="en">for<\/span> 뒤에는 명사나 동사-ing만 와요.',
+        '목적을 나타내는 so that 뒤에는 주어와 동사가 와요.',
+        '여기서 과거 상황의 가능성을 나타낼 때는 could가 어울려요.',
       ],
     },
+    tip: '목적을 말할 때 so that의 that은 회화에서 생략하기도 해요.',
   },
   {
     id: 'g53',
@@ -1060,17 +1246,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'in order to (목적)',
     ko: '건강을 유지하려고 매일 운동해.',
     tiles: ['I', 'exercise every day', 'in order to', 'stay', 'healthy', 'for', 'staying'],
-    answers: [['i', 'exercise every day', 'in order to', 'stay', 'healthy']],
+    answers: [
+      ['i', 'exercise every day', 'in order to', 'stay', 'healthy'],
+      ['in order to', 'stay', 'healthy', 'i', 'exercise every day'],
+    ],
     model: 'I exercise every day in order to stay healthy.',
     explain: '목적을 나타내는 to부정사는 in order to로 강조할 수 있어요. 뒤에는 동사원형이 와요.',
     dict: {
       title: 'in order to + 동사원형',
       points: [
-        '목적은 <span class="en">in order to + 동사원형<\/span>이에요.',
+        '목적은 <span class="en">in order to + 동사원형</span>이에요.',
         '뒤에는 동사원형 stay가 와요.',
-        '<span class="en">for staying<\/span>도 뜻은 통하지만 훨씬 덜 자연스러워요.',
+        '<span class="en">for staying</span>도 뜻은 통하지만 훨씬 덜 자연스러워요.',
       ],
     },
+    tip: '짧게 말할 땐 to stay healthy만으로도 목적이 드러나요.',
   },
   {
     id: 'g54',
@@ -1079,18 +1269,20 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'unless',
     ko: '네가 도와주지 않으면 끝낼 수 없어.',
     tiles: ['I', 'cannot finish', 'unless', 'you', 'help', 'me', 'if', 'not'],
-    answers: [['i', 'cannot finish', 'unless', 'you', 'help', 'me']],
+    answers: [
+      ['i', 'cannot finish', 'unless', 'you', 'help', 'me'],
+      ['unless', 'you', 'help', 'me', 'i', 'cannot finish'],
+    ],
     model: 'I cannot finish unless you help me.',
-    explain:
-      'unless는 “~하지 않으면”이라는 뜻이에요. if not과 같은 뜻이지만 unless 뒤에는 부정어를 쓰지 않아요.',
+    explain: '여기서 unless you help me는 if you don’t help me와 같은 조건을 표현해요.',
     dict: {
       title: 'unless = if not',
       points: [
-        '<span class="en">unless<\/span>는 “~하지 않으면”이에요.',
-        'unless절에는 <span class="en">not<\/span>을 넣지 않아요.',
-        '미래 일이라도 조건절에는 현재형 help를 써요.',
+        'unless가 “~하지 않는 한”에 해당하는 의미를 담고 있어요.',
+        '여기서 not을 더하면 조건의 의미가 달라져요.',
       ],
     },
+    tip: '조건을 긍정형으로 바꾸려면 I can finish if you help me.라고 해요.',
   },
   {
     id: 'g55',
@@ -1099,17 +1291,22 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'during vs while',
     ko: '회의 중에 전화가 울렸어.',
     tiles: ['the phone rang', 'during', 'the meeting', 'while', 'we met'],
-    answers: [['the phone rang', 'during', 'the meeting']],
+    answers: [
+      ['the phone rang', 'during', 'the meeting'],
+      ['during', 'the meeting', 'the phone rang'],
+      ['the phone rang', 'while', 'we met'],
+      ['while', 'we met', 'the phone rang'],
+    ],
     model: 'The phone rang during the meeting.',
-    explain: 'during 뒤에는 명사, while 뒤에는 주어+동사가 와요.',
+    explain: 'during은 회의라는 명사와, while은 우리가 만났다는 절과 연결해요.',
     dict: {
       title: 'during vs while',
       points: [
-        '<span class="en">during + 명사<\/span>예요. during the meeting.',
-        '<span class="en">while + 주어·동사<\/span>예요. while we were meeting.',
-        '“회의 중에”는 <span class="en">during the meeting<\/span>이 가장 자연스러워요.',
+        'during the meeting은 회의 중이라는 뜻이에요.',
+        'while we met은 우리가 만나는 동안을 가리켜요. 진행 상황을 강조하려면 while we were meeting도 좋아요.',
       ],
     },
+    tip: '회의 도중 언제였는지 밝힐 때는 halfway through the meeting도 좋아요.',
   },
   {
     id: 'g56',
@@ -1118,36 +1315,40 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'by vs until',
     ko: '금요일까지 보고서를 끝내야 해.',
     tiles: ['I', 'have to', 'finish', 'the report', 'by', 'Friday', 'until', 'for'],
-    answers: [['i', 'have to', 'finish', 'the report', 'by', 'friday']],
+    answers: [
+      ['i', 'have to', 'finish', 'the report', 'by', 'friday'],
+      ['by', 'friday', 'i', 'have to', 'finish', 'the report'],
+    ],
     model: 'I have to finish the report by Friday.',
     explain: '완료 기한은 by, 계속되는 시점은 until을 써요. finish는 한 번에 끝나는 동작이라 by가 맞아요.',
     dict: {
       title: 'by vs until',
       points: [
-        '기한까지 “끝낸다”는 <span class="en">by Friday<\/span>예요.',
-        '<span class="en">until<\/span>은 “그때까지 계속”이라는 뜻이에요.',
-        '“금요일까지 계속 일한다”라면 <span class="en">until Friday<\/span>를 써요.',
+        '기한까지 “끝낸다”는 <span class="en">by Friday</span>예요.',
+        '<span class="en">until</span>은 “그때까지 계속”이라는 뜻이에요.',
+        '“금요일까지 계속 일한다”라면 <span class="en">until Friday</span>를 써요.',
       ],
     },
+    tip: '금요일을 포함해 그때까지라는 기한을 풀어 말하면 no later than Friday예요.',
   },
   {
     id: 'g57',
     level: '4-2',
     pack: 'prep',
     tag: 'between vs among',
-    ko: '두 사람 사이에 의견 차이가 있어.',
+    ko: '두 사람 사이에 차이가 있어.',
     tiles: ['there is', 'a difference', 'between', 'the two', 'people', 'among', 'from'],
     answers: [['there is', 'a difference', 'between', 'the two', 'people']],
     model: 'There is a difference between the two people.',
-    explain: '둘 사이는 between, 셋 이상 사이는 among을 써요.',
+    explain: '개별 대상을 구별해 비교할 때 between을 써요. among은 여럿을 하나의 집단으로 볼 때 자주 써요.',
     dict: {
       title: 'between vs among',
       points: [
-        '둘 사이는 <span class="en">between<\/span>이에요.',
-        '셋 이상 사이는 <span class="en">among<\/span>이에요.',
-        '“차이”는 <span class="en">a difference between A and B<\/span>로 써요.',
+        '두 사람을 직접 비교하면 between the two people이 자연스러워요.',
+        '셋 이상이어도 각각을 구별해 비교하면 between을 쓸 수 있어요.',
       ],
     },
+    tip: '의견 차이라면 a difference of opinion이라고 구체적으로 말해요.',
   },
   {
     id: 'g58',
@@ -1162,11 +1363,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'but / so / or',
       points: [
-        '대조는 <span class="en">but<\/span>이에요.',
-        '결과는 <span class="en">so<\/span>, 선택은 <span class="en">or<\/span>예요.',
+        '대조는 <span class="en">but</span>이에요.',
+        '결과는 <span class="en">so</span>, 선택은 <span class="en">or</span>예요.',
         '두 절 사이에는 쉼표를 찍으면 읽기 좋아요.',
       ],
     },
+    tip: '대조되는 생각을 두 문장으로 나눠도 돼요. He was tired. He kept working, though.',
   },
   {
     id: 'g59',
@@ -1175,36 +1377,43 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'even though',
     ko: '그가 부자인데도 그는 검소해.',
     tiles: ['he', 'is frugal', 'even though', 'he', 'is rich', 'despite', 'because'],
-    answers: [['he', 'is frugal', 'even though', 'he', 'is rich']],
+    answers: [
+      ['he', 'is frugal', 'even though', 'he', 'is rich'],
+      ['even though', 'he', 'is rich', 'he', 'is frugal'],
+    ],
     model: 'He is frugal even though he is rich.',
     explain: 'even though는 “비록 ~이지만”으로 사실을 인정하며 대조해요. 뒤에는 주어+동사가 와요.',
     dict: {
       title: 'even though + 절',
       points: [
-        '<span class="en">even though<\/span> 뒤에는 주어+동사가 와요.',
-        'although보다 “그런데도”라는 강조가 세요.',
-        '<span class="en">despite<\/span> 뒤에는 명사만 와요.',
+        'even though는 실제 사실을 인정하며 그와 대조되는 내용을 강조해요.',
+        'despite 뒤에는 명사나 동명사를 붙일 수 있어요.',
       ],
     },
+    tip: '사실을 말하는 even though와 가정하는 even if를 구별해요.',
   },
   {
     id: 'g60',
     level: '5-1',
     pack: 'prep',
     tag: 'as soon as',
-    ko: '도착하는 대로 연락할게.',
+    ko: '도착하자마자 전화할게.',
     tiles: ['I', 'will call you', 'as soon as', 'I', 'arrive', 'when', 'arriving'],
-    answers: [['i', 'will call you', 'as soon as', 'i', 'arrive']],
+    answers: [
+      ['i', 'will call you', 'as soon as', 'i', 'arrive'],
+      ['as soon as', 'i', 'arrive', 'i', 'will call you'],
+    ],
     model: 'I will call you as soon as I arrive.',
     explain: 'as soon as는 “~하자마자”예요. 미래 일이라도 뒤 절에는 현재형을 써요.',
     dict: {
       title: 'as soon as + 현재형',
       points: [
-        '<span class="en">as soon as<\/span>는 “~하자마자”예요.',
+        '<span class="en">as soon as</span>는 “~하자마자”예요.',
         '미래라도 시간·조건절에는 현재형 arrive를 써요.',
-        '<span class="en">will arrive<\/span>를 쓰면 틀려요.',
+        '<span class="en">will arrive</span>를 쓰면 틀려요.',
       ],
     },
+    tip: '도착하면 문자를 보내겠다면 I’ll text you.라고 해요.',
   },
   {
     id: 'g61',
@@ -1213,17 +1422,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'for + 기간 (과거)',
     ko: '나는 두 시간 동안 기다렸어.',
     tiles: ['I', 'waited', 'for', 'two hours', 'during', 'at'],
-    answers: [['i', 'waited', 'for', 'two hours']],
+    answers: [
+      ['i', 'waited', 'for', 'two hours'],
+      ['i', 'waited', 'two hours'],
+      ['for', 'two hours', 'i', 'waited'],
+    ],
     model: 'I waited for two hours.',
-    explain: '기간 전체는 for, 특정 기간 “동안”은 during을 써요.',
+    explain: '얼마나 오래 기다렸는지 말할 때 for two hours를 써요. wait 뒤의 for는 생략하기도 해요.',
     dict: {
       title: 'for + 기간 / during + 명사',
       points: [
-        '기간은 <span class="en">for two hours<\/span>예요.',
-        '<span class="en">during<\/span>은 “그 기간 중 어느 때”를 말해요.',
-        '<span class="en">during two hours<\/span>는 어색해요.',
+        'for two hours는 시간의 길이를 말해요.',
+        'during the meeting은 회의가 진행되는 동안을 말해요.',
       ],
     },
+    tip: '얼마나 기다렸는지는 How long did you wait?으로 물어요.',
   },
   {
     id: 'g62',
@@ -1232,16 +1445,21 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'on foot (걸어서)',
     ko: '나는 보통 걸어서 출근해.',
     tiles: ['I', 'usually', 'go to work', 'on foot', 'by foot', 'with foot'],
-    answers: [['i', 'usually', 'go to work', 'on foot']],
+    answers: [
+      ['i', 'usually', 'go to work', 'on foot'],
+      ['usually', 'i', 'go to work', 'on foot'],
+    ],
     model: 'I usually go to work on foot.',
     explain: '“걸어서”는 on foot이에요. 다른 교통수단은 by bus, by car처럼 by를 써요.',
     dict: {
       title: 'on foot (걸어서)',
-      points: [
-        '걸어서는 <span class="en">on foot<\/span>이에요.',
-        '<span class="en">by foot<\/span>은 쓰지 않아요.',
-        '버스·차는 <span class="en">by bus<\/span>, <span class="en">by car<\/span>예요.',
-      ],
+      points: ['걸어서 갈 때는 on foot이 널리 쓰여요.', 'I usually walk to work.로도 표현할 수 있어요.'],
+    },
+    tip: '시간을 함께 말하려면 It’s ten minutes on foot.을 써 보세요.',
+    alternatives: {
+      'I usually go to work by foot':
+        'by foot도 들을 수 있지만 걷는 이동에는 on foot이 더 일반적이에요. on을 써 볼까요?',
+      'Usually I go to work by foot': '걸어간다고 표현할 때 on foot을 써 보세요.',
     },
   },
   {
@@ -1249,20 +1467,23 @@ GRAMMAR = GRAMMAR.concat([
     level: '3-1',
     pack: 'prep',
     tag: 'at night / in the morning',
-    ko: '나는 밤에 책을 읽어.',
+    ko: '나는 밤에 독서를 해.',
     tiles: ['I', 'read', 'at night', 'in the night', 'on night'],
-    answers: [['i', 'read', 'at night']],
+    answers: [
+      ['i', 'read', 'at night'],
+      ['at night', 'i', 'read'],
+    ],
     model: 'I read at night.',
     explain:
       '밤에는 at night, 아침·오후에는 in the morning, in the afternoon을 써요. 굳어진 표현이라 그대로 외워요.',
     dict: {
       title: 'at night / in the morning',
       points: [
-        '밤은 <span class="en">at night<\/span>이에요.',
-        '아침은 <span class="en">in the morning<\/span>이에요.',
-        '<span class="en">in the night<\/span>는 “그날 밤중에”라는 특별한 경우에만 써요.',
+        '밤에 하는 습관을 말할 때 at night가 자연스러워요.',
+        'in the night는 특정한 밤에 일어난 일을 이야기할 때 자주 써요.',
       ],
     },
+    tip: '구체적인 요일의 밤은 on Friday night처럼 on을 써요.',
   },
   {
     id: 'g64',
@@ -1271,17 +1492,20 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'neither A nor B',
     ko: '그도 나도 거기에 가지 않았어.',
     tiles: ['neither', 'he', 'nor', 'I', 'went there', 'either', 'or'],
-    answers: [['neither', 'he', 'nor', 'i', 'went there']],
+    answers: [
+      ['neither', 'he', 'nor', 'i', 'went there'],
+      ['neither', 'i', 'nor', 'he', 'went there'],
+    ],
     model: 'Neither he nor I went there.',
-    explain: '“둘 다 아니다”는 neither A nor B예요. 동사는 가까운 주어(I)에 맞춰요.',
+    explain: 'neither A nor B는 A도 B도 아니라는 뜻이에요. 여기서는 과거형 went를 써요.',
     dict: {
       title: 'neither A nor B',
       points: [
-        '<span class="en">neither A nor B<\/span>는 “A도 B도 아니다”예요.',
-        '동사는 B에 맞춰요. Neither he nor I <span class="en">went<\/span>.',
-        '<span class="en">either A or B<\/span>는 “둘 중 하나”라는 전혀 다른 뜻이에요.',
+        'neither로 두 사람을 모두 부정하므로 didn’t를 더하지 않아요.',
+        '현재형에서 수가 다르면 동사를 가까운 주어에 맞추는 경우가 많아요.',
       ],
     },
+    tip: 'Neither of us went there.라고 하면 두 사람을 한 묶음으로 말할 수 있어요.',
   },
   {
     id: 'g65',
@@ -1296,11 +1520,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '관계대명사 who',
       points: [
-        '사람에는 <span class="en">who<\/span>를 써요.',
+        '사람에는 <span class="en">who</span>를 써요.',
         '관계사절은 명사(the man) 바로 뒤에 와요.',
-        '목적격이면 <span class="en">whom<\/span>도 되지만 회화에선 who를 더 많이 써요.',
+        '목적격이면 <span class="en">whom</span>도 되지만 회화에선 who를 더 많이 써요.',
       ],
     },
+    tip: 'the man standing there처럼 who is를 줄여 표현해도 돼요.',
   },
   {
     id: 'g66',
@@ -1311,15 +1536,17 @@ GRAMMAR = GRAMMAR.concat([
     tiles: ['I', 'bought', 'a camera', 'which', 'was expensive', 'who', 'whose'],
     answers: [['i', 'bought', 'a camera', 'which', 'was expensive']],
     model: 'I bought a camera which was expensive.',
-    explain: '사물을 꾸미는 관계대명사는 which(또는 that)예요. 사람이면 who를 써요.',
+    explain:
+      '사물을 꾸미는 관계대명사로 which를 쓸 수 있어요. 이 문장에서 which는 뒤에 오는 was의 주어예요.',
     dict: {
       title: '관계대명사 which',
       points: [
-        '사물에는 <span class="en">which<\/span>를 써요.',
+        '사물에는 <span class="en">which</span>를 써요.',
         '관계사절은 꾸미는 명사(a camera) 바로 뒤에 와요.',
-        '소유를 나타낼 땐 <span class="en">whose<\/span>를 써요.',
+        '소유를 나타낼 땐 <span class="en">whose</span>를 써요.',
       ],
     },
+    tip: '한정하는 관계절이라면 which 대신 that을 쓰기도 해요.',
   },
   {
     id: 'g67',
@@ -1334,11 +1561,11 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '관계대명사 whose',
       points: [
-        '소유는 <span class="en">whose<\/span>예요. whose father.',
-        'whose 뒤에는 명사가 바로 와요.',
-        '<span class="en">who’s<\/span>는 “who is”의 줄임말이라 달라요.',
+        'whose father는 그 친구의 아버지를 가리켜요.',
+        'who’s는 who is 또는 who has의 줄임말이에요.',
       ],
     },
+    tip: 'whose는 사람과 관련된 소유 관계를 한 단어로 연결해 줘요.',
   },
   {
     id: 'g68',
@@ -1353,11 +1580,11 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '관계부사 where',
       points: [
-        '장소에는 <span class="en">where<\/span>를 써요.',
-        'where 뒤에는 주어+동사가 완전히 와요. I grew up.',
-        '<span class="en">which<\/span>를 쓰면 “in which”가 되어야 해요.',
+        '자란 곳을 말할 때 where를 써요.',
+        'the town in which I grew up이나 the town I grew up in으로도 표현할 수 있어요.',
       ],
     },
+    tip: '동네를 말하는 neighborhood도 where로 꾸밀 수 있어요.',
   },
   {
     id: 'g69',
@@ -1373,11 +1600,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '계속적 용법 which',
       points: [
-        '문장 전체를 받을 땐 쉼표 뒤 <span class="en">which<\/span>예요.',
-        '<span class="en">that<\/span>은 계속적 용법으로 쓸 수 없어요.',
+        '문장 전체를 받을 땐 쉼표 뒤 <span class="en">which</span>예요.',
+        '<span class="en">that</span>은 계속적 용법으로 쓸 수 없어요.',
         '이 which는 “그것이”로 해석해요.',
       ],
     },
+    tip: '앞 문장과의 경계를 살려 which 앞에서 잠깐 쉬어 읽어 보세요.',
   },
   {
     id: 'g70',
@@ -1392,11 +1620,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '간접의문문 어순',
       points: [
-        '간접의문문은 <span class="en">의문사 + 주어 + 동사<\/span> 순서예요.',
-        '<span class="en">why is he<\/span>처럼 도치하면 틀려요.',
+        '간접의문문은 <span class="en">의문사 + 주어 + 동사</span> 순서예요.',
+        '<span class="en">why is he</span>처럼 도치하면 틀려요.',
         '전체 문장이 의문문이라 끝에 ?를 붙여요.',
       ],
     },
+    tip: '직접 묻는 Why is he angry?는 is가 he 앞으로 가요.',
   },
   {
     id: 'g71',
@@ -1411,11 +1640,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '간접의문문 what',
       points: [
-        '<span class="en">what she wants<\/span> 순서예요.',
-        '간접의문문에는 <span class="en">does<\/span>를 쓰지 않아요.',
-        '명령문이라 끝은 마침표예요.',
+        '무엇을 원하는지 묻는 부분은 what she wants예요.',
+        '이 문장에서는 does를 앞세우지 않아요.',
+        'Tell me로 시작하는 요청이므로 마침표를 써요.',
       ],
     },
+    tip: 'Tell me 대신 Could you tell me로 시작하면 조금 더 공손해요.',
   },
   {
     id: 'g72',
@@ -1430,11 +1660,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '의문사 + to부정사',
       points: [
-        '<span class="en">where to go<\/span>가 맞는 형태예요.',
-        '<span class="en">where should I go<\/span>를 그대로 붙이면 틀려요.',
+        '<span class="en">where to go</span>가 맞는 형태예요.',
+        '<span class="en">where should I go</span>를 그대로 붙이면 틀려요.',
         'how to, what to도 같은 방식이에요.',
       ],
     },
+    tip: '길을 잃었을 땐 I don’t know which way to go.도 유용해요.',
   },
   {
     id: 'g73',
@@ -1449,18 +1680,19 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'make + 목적어 + 형용사',
       points: [
-        '<span class="en">make + 목적어 + 형용사<\/span>예요. made me happy.',
-        '<span class="en">to be happy<\/span>처럼 to를 넣으면 틀려요.',
+        '<span class="en">make + 목적어 + 형용사</span>예요. made me happy.',
+        '<span class="en">to be happy</span>처럼 to를 넣으면 틀려요.',
         '“make + 목적어 + 동사원형”은 “~하게 시키다”예요. made me cry.',
       ],
     },
+    tip: '기분이 좋아진 일을 말할 때 That made my day.도 쓸 수 있어요.',
   },
   {
     id: 'g74',
     level: '3-1',
     pack: 'order',
     tag: '사역동사 let',
-    ko: '나를 좀 해 보게 해 줘.',
+    ko: '내가 한번 해 보게 해 줘.',
     tiles: ['let', 'me', 'try', 'it', 'to try', 'allows'],
     answers: [['let', 'me', 'try', 'it']],
     model: 'Let me try it.',
@@ -1468,34 +1700,35 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'let + 목적어 + 동사원형',
       points: [
-        '<span class="en">let + 목적어 + 동사원형<\/span>이에요.',
-        '<span class="en">let me to try<\/span>는 틀려요.',
-        'allow는 <span class="en">allow me to try<\/span>처럼 to를 써요.',
+        '<span class="en">let + 목적어 + 동사원형</span>이에요.',
+        '<span class="en">let me to try</span>는 틀려요.',
+        'allow는 <span class="en">allow me to try</span>처럼 to를 써요.',
       ],
     },
+    tip: '다시 한번 해 보겠다면 Let me try again.이라고 해요.',
   },
   {
     id: 'g75',
     level: '4-1',
     pack: 'order',
     tag: '지각동사 hear',
-    ko: '나는 그가 노래하는 것을 들었어.',
+    ko: '나는 그가 노래 한 곡을 부르는 걸 들었어.',
     tiles: ['I', 'heard', 'him', 'sing', 'a song', 'to sing', 'singing'],
     answers: [
       ['i', 'heard', 'him', 'sing', 'a song'],
       ['i', 'heard', 'him', 'singing', 'a song'],
     ],
     model: 'I heard him sing a song. / I heard him singing a song.',
-    explain:
-      '지각동사(hear, see, watch) 뒤에는 목적어 + 동사원형(처음부터 끝까지) 또는 동사-ing(진행 중)이 와요.',
+    explain: 'heard him sing은 노래하는 사건 전체에, heard him singing은 진행 중인 모습에 초점을 둬요.',
     dict: {
       title: '지각동사 + 목적어 + 동사원형/-ing',
       points: [
-        '<span class="en">hear + 목적어 + 동사원형<\/span>이에요. heard him sing.',
-        '진행 중인 느낌은 <span class="en">singing<\/span>을 써요.',
-        '<span class="en">to sing<\/span>은 틀려요.',
+        '<span class="en">hear + 목적어 + 동사원형</span>이에요. heard him sing.',
+        '진행 중인 느낌은 <span class="en">singing</span>을 써요.',
+        '<span class="en">to sing</span>은 틀려요.',
       ],
     },
+    tip: '직접 들은 노래와 달리 소문으로 들었다면 I heard that …을 써요.',
   },
   {
     id: 'g76',
@@ -1510,11 +1743,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'to부정사 형용사적 용법',
       points: [
-        '명사 뒤에서 꾸미는 <span class="en">to do<\/span>예요.',
-        '“할 일”은 <span class="en">work to do<\/span>예요.',
-        '<span class="en">doing<\/span>은 이 자리에 오지 않아요.',
+        '명사 뒤에서 꾸미는 <span class="en">to do</span>예요.',
+        '“할 일”은 <span class="en">work to do</span>예요.',
+        '<span class="en">doing</span>은 이 자리에 오지 않아요.',
       ],
     },
+    tip: '마칠 일이 많을 때는 I have a lot to finish.도 가능해요.',
   },
   {
     id: 'g77',
@@ -1523,17 +1757,24 @@ GRAMMAR = GRAMMAR.concat([
     tag: '동명사 주어',
     ko: '일찍 일어나는 것은 나에게 어렵다.',
     tiles: ['getting up early', 'is', 'hard', 'for me', 'to get up early', 'are'],
-    answers: [['getting up early', 'is', 'hard', 'for me']],
+    answers: [
+      ['getting up early', 'is', 'hard', 'for me'],
+      ['for me', 'getting up early', 'is', 'hard'],
+    ],
     model: 'Getting up early is hard for me.',
     explain: '동명사가 주어가 되면 단수로 받아요. 그래서 동사는 is예요.',
     dict: {
       title: '동명사 주어 + 단수 동사',
       points: [
-        '동명사 주어는 단수로 받아요. <span class="en">is<\/span>를 써요.',
-        '“나에게 어렵다”는 <span class="en">hard for me<\/span>예요.',
-        '<span class="en">are<\/span>는 틀려요.',
+        '동명사 주어는 단수로 받아요. <span class="en">is</span>를 써요.',
+        '“나에게 어렵다”는 <span class="en">hard for me</span>예요.',
+        '<span class="en">are</span>는 틀려요.',
       ],
     },
+    alternatives: {
+      'To get up early is hard for me': 'to부정사도 주어가 될 수 있어요. 이번엔 동명사로 시작해 봐요.',
+    },
+    tip: 'It’s hard for me to get up early.처럼 it으로 시작해도 자연스러워요.',
   },
   {
     id: 'g78',
@@ -1549,11 +1790,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'the 비교급, the 비교급',
       points: [
-        '앞뒤 모두 <span class="en">the 비교급<\/span>으로 시작해요.',
+        '앞뒤 모두 <span class="en">the 비교급</span>으로 시작해요.',
         '각 절은 “주어 + 동사” 순서예요.',
         '쉼표로 두 절을 나눠요.',
       ],
     },
+    tip: 'The earlier, the better.처럼 두 절을 짧게 줄일 수도 있어요.',
   },
   {
     id: 'g79',
@@ -1564,15 +1806,16 @@ GRAMMAR = GRAMMAR.concat([
     tiles: ['he', 'is', 'as tall as', 'me', 'so tall as', 'than me'],
     answers: [['he', 'is', 'as tall as', 'me']],
     model: 'He is as tall as me.',
-    explain: '“~만큼”은 as + 원급 + as예요. 긍정문에서는 so ~ as를 쓰지 않아요.',
+    explain: '키가 같다고 할 때 긍정문에서는 as tall as를 주로 써요.',
     dict: {
       title: 'as ~ as',
       points: [
-        '“~만큼”은 <span class="en">as + 원급 + as<\/span>예요.',
-        '<span class="en">so tall as<\/span>는 부정문에서만 써요.',
-        '<span class="en">than<\/span>은 비교급과 짝이에요.',
+        '“~만큼”은 <span class="en">as + 원급 + as</span>예요.',
+        '<span class="en">so tall as</span>는 부정문에서만 써요.',
+        '<span class="en">than</span>은 비교급과 짝이에요.',
       ],
     },
+    tip: 'as tall as I am은 비교의 뒷부분을 절로 풀어 말한 형태예요.',
   },
   {
     id: 'g80',
@@ -1583,15 +1826,17 @@ GRAMMAR = GRAMMAR.concat([
     tiles: ['this is', 'the most famous restaurant', 'in', 'the city', 'of', 'most famous'],
     answers: [['this is', 'the most famous restaurant', 'in', 'the city']],
     model: 'This is the most famous restaurant in the city.',
-    explain: '최상급 앞에는 the를 붙여요. 장소의 범위는 in the city처럼 in으로 표시해요.',
+    explain:
+      '여기서는 가장 유명한 식당 한 곳을 가리키므로 the most famous restaurant라고 해요. 장소의 범위는 in the city로 표시해요.',
     dict: {
       title: '최상급 + in',
       points: [
-        '최상급에는 <span class="en">the<\/span>를 붙여요.',
-        '도시·국가 범위는 <span class="en">in<\/span>을 써요.',
-        '같은 무리 중이면 <span class="en">of the three<\/span>처럼 of도 써요.',
+        '최상급에는 <span class="en">the</span>를 붙여요.',
+        '도시·국가 범위는 <span class="en">in</span>을 써요.',
+        '같은 무리 중이면 <span class="en">of the three</span>처럼 of도 써요.',
       ],
     },
+    tip: '유명한 식당 중 하나라면 one of the most famous restaurants처럼 복수로 써요.',
   },
   {
     id: 'g81',
@@ -1606,11 +1851,16 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '부정어 도치',
       points: [
-        '부정어가 앞에 오면 <span class="en">조동사 + 주어<\/span>로 도치해요.',
-        '<span class="en">have I seen<\/span> 순서예요.',
+        '부정어가 앞에 오면 <span class="en">조동사 + 주어</span>로 도치해요.',
+        '<span class="en">have I seen</span> 순서예요.',
         '회화에선 “I’ve never seen that movie”가 훨씬 자연스러워요.',
       ],
     },
+    alternatives: {
+      'I have never seen that movie':
+        '일상적으로 쓰는 어순이에요. 이번에는 Never를 맨 앞으로 보내 강조해 보세요.',
+    },
+    tip: '평소 말투에서는 I’ve never seen that movie.를 써도 돼요.',
   },
   {
     id: 'g82',
@@ -1619,112 +1869,123 @@ GRAMMAR = GRAMMAR.concat([
     tag: '분사구문',
     ko: '피곤해서 그는 일찍 잤어.',
     tiles: ['feeling tired', 'he', 'went to bed', 'early', 'he felt', 'so'],
-    answers: [['feeling tired', 'he', 'went to bed', 'early']],
+    answers: [
+      ['feeling tired', 'he', 'went to bed', 'early'],
+      ['he', 'went to bed', 'early', 'feeling tired'],
+    ],
     model: 'Feeling tired, he went to bed early.',
     explain: '“~해서”라는 이유를 분사구문으로 짧게 표현해요. 주절의 주어와 분사구문의 주어가 같아야 해요.',
     dict: {
       title: '분사구문 (이유)',
       points: [
-        '분사구문은 <span class="en">동사-ing<\/span>로 시작해요. feeling tired.',
+        '분사구문은 <span class="en">동사-ing</span>로 시작해요. feeling tired.',
         '주절 주어와 같은 주어(he)라서 따로 쓰지 않아요.',
         '쉼표로 분사구문과 주절을 나눠요.',
       ],
     },
+    tip: '일상 대화에서는 He was tired, so he went to bed early.라고 풀어 말해도 좋아요.',
   },
   {
     id: 'g83',
     level: '3-1',
     pack: 'mistake',
-    tag: 'should 뒤에 to 금지',
-    ko: '너는 의사에게 진찰을 받아야 해.',
-    tiles: ['you', 'should', 'see', 'a doctor', 'to see', 'should to'],
-    answers: [['you', 'should', 'see', 'a doctor']],
-    model: 'You should see a doctor.',
-    explain: '조동사 should 뒤에는 동사원형이 와요. to를 붙이면 틀려요.',
+    tag: 'should와 동사원형',
+    ko: '너는 잠깐 쉬는 게 좋겠어.',
+    tiles: ['you', 'should', 'take', 'a break', 'to take', 'should to'],
+    answers: [['you', 'should', 'take', 'a break']],
+    model: 'You should take a break.',
+    explain: 'should 뒤에 동사원형을 붙여 휴식을 권할 수 있어요.',
     dict: {
       title: '조동사 + 동사원형',
-      points: [
-        '조동사 뒤에는 <span class="en">동사원형<\/span>이에요.',
-        '<span class="en">should to see<\/span>는 한국인이 가장 자주 하는 실수예요.',
-        '부정은 <span class="en">should not see<\/span>예요.',
-      ],
+      points: ['take a break는 잠시 쉬다는 뜻이에요.', 'should to take처럼 중간에 to를 넣지 않아요.'],
     },
+    tip: '함께 쉬자고 권하면 Let’s take a break.가 자연스러워요.',
   },
   {
     id: 'g84',
     level: '4-1',
     pack: 'mistake',
     tag: '간접의문문 어순',
-    ko: '그녀가 어디에 사는지 알아?',
-    tiles: ['do you know', 'where', 'she', 'lives', 'does she live', 'where she lives'],
-    answers: [['do you know', 'where', 'she', 'lives']],
-    model: 'Do you know where she lives?',
-    explain: '의문문이 문장 안에 들어가면 “의문사 + 주어 + 동사”로 어순이 바뀌어요. does도 사라져요.',
+    ko: '박물관이 언제 문을 여는지 알아요?',
+    tiles: ['Do you know', 'when', 'the museum', 'opens', 'does the museum open', 'open'],
+    answers: [['do you know', 'when', 'the museum', 'opens']],
+    model: 'Do you know when the museum opens?',
+    explain: '질문이 Do you know 안에 들어가면 when 뒤에 주어 the museum을 놓고 동사 opens를 이어 써요.',
     dict: {
       title: '간접의문문 어순',
       points: [
-        '<span class="en">where she lives<\/span> 순서예요.',
-        '간접의문문에서는 <span class="en">does<\/span>를 쓰지 않아요.',
-        'lives에 이미 3인칭 -s가 붙어 있어요.',
+        '직접 물을 때는 When does the museum open?이라고 해요.',
+        '간접의문문에서는 does를 빼고 opens에 3인칭 단수를 표시해요.',
       ],
     },
+    tip: '닫는 시간은 Do you know when the museum closes?라고 물어요.',
   },
   {
     id: 'g85',
     level: '4-1',
     pack: 'mistake',
     tag: '수동태 be + p.p.',
-    ko: '그 다리는 2005년에 지어졌어.',
-    tiles: ['the bridge', 'was', 'built', 'in 2005', 'were', 'building'],
-    answers: [['the bridge', 'was', 'built', 'in 2005']],
-    model: 'The bridge was built in 2005.',
-    explain: '수동태는 be + 과거분사예요. 주어 the bridge가 단수라 was를 써요.',
+    ko: '제 가방은 공항에서 발견됐어요.',
+    tiles: ['My bag', 'was', 'found', 'at the airport', 'were', 'find'],
+    answers: [
+      ['my bag', 'was', 'found', 'at the airport'],
+      ['at the airport', 'my bag', 'was', 'found'],
+    ],
+    model: 'My bag was found at the airport.',
+    explain: '가방이 발견된 상황이라 be동사 뒤에 find의 과거분사 found를 붙여요.',
     dict: {
       title: '수동태 be + p.p.',
-      points: [
-        '수동태는 <span class="en">be + 과거분사<\/span>예요.',
-        '단수 주어에는 <span class="en">was<\/span>를 써요.',
-        '<span class="en">building<\/span>은 진행형이라 수동태가 안 돼요.',
-      ],
+      points: ['단수인 my bag에는 was가 어울려요.', '공항은 at the airport로 표시해요.'],
     },
+    tip: '발견한 사람을 밝히고 싶다면 by a passenger처럼 덧붙일 수 있어요.',
   },
   {
     id: 'g86',
     level: '4-2',
     pack: 'mistake',
     tag: '현재완료 + for',
-    ko: '나는 여기서 3년째 살고 있어.',
-    tiles: ['I', 'have lived', 'here', 'for', 'three years', 'live', 'since'],
-    answers: [['i', 'have lived', 'here', 'for', 'three years']],
-    model: 'I have lived here for three years.',
-    explain: '지금까지 이어지는 일은 현재완료로, 기간은 for로 말해요. since는 시작 시점에 써요.',
+    ko: '우리는 서로 안 지 10년이 되었어.',
+    tiles: ['We', 'have known', 'each other', 'for', 'ten years', 'know', 'since'],
+    answers: [
+      ['we', 'have known', 'each other', 'for', 'ten years'],
+      ['for', 'ten years', 'we', 'have known', 'each other'],
+    ],
+    model: 'We have known each other for ten years.',
+    explain: '처음 만나 지금까지 서로 안 기간을 현재완료 have known과 for로 나타내요.',
     dict: {
-      title: 'have lived + for',
+      title: 'have known + for',
       points: [
-        '지금까지 이어지는 일은 <span class="en">have lived<\/span>예요.',
-        '기간에는 <span class="en">for three years<\/span>를 써요.',
-        '<span class="en">I live here for three years<\/span>는 틀린 문장이에요.',
+        '서로는 each other라고 해요.',
+        'since 뒤에는 시작 시점이 와요. 예를 들면 since high school이에요.',
       ],
     },
+    tip: '처음 만난 시점을 말할 때는 We met ten years ago.라고 해요.',
   },
   {
     id: 'g87',
     level: '4-2',
     pack: 'mistake',
-    tag: 'although와 but 동시 사용 금지',
-    ko: '비록 비가 왔지만 우리는 나갔어.',
-    tiles: ['although', 'it rained', 'we', 'went out', 'but', 'so'],
-    answers: [['although', 'it rained', 'we', 'went out']],
-    model: 'Although it rained, we went out.',
-    explain: 'although와 but은 뜻이 겹쳐서 한 문장에 같이 쓰지 않아요. 하나만 골라요.',
+    tag: 'although로 양보 나타내기',
+    ko: '가격은 비쌌지만 그 호텔은 만실이었어요.',
+    tiles: ['Although', 'it was expensive', 'the hotel', 'was fully booked', 'but', 'so'],
+    answers: [
+      ['although', 'it was expensive', 'the hotel', 'was fully booked'],
+      ['the hotel', 'was fully booked', 'although', 'it was expensive'],
+    ],
+    model: 'Although it was expensive, the hotel was fully booked.',
+    explain: '두 사실을 대비할 때 한쪽 절을 although로 시작하면 절을 잇기 위해 but을 더 붙이지 않아요.',
     dict: {
-      title: 'although / but 하나만',
+      title: 'although로 두 사실 대비하기',
       points: [
-        '<span class="en">although<\/span>가 있으면 but은 쓰지 않아요.',
-        '쉼표로 두 절을 나눠요.',
-        'but만 쓸 땐 <span class="en">It rained, but we went out<\/span>이에요.',
+        'although절이 앞에 오면 보통 쉼표로 주절과 구분해요.',
+        '두 절을 but으로 이을 때는 The hotel was expensive, but it was fully booked.처럼 말해요.',
       ],
     },
+    alternatives: {
+      'It was expensive but the hotel was fully booked':
+        'but으로도 두 사실을 대비할 수 있어요. 여기서는 although를 붙여 연습해 보세요.',
+    },
+    tip: '숙소나 식당에 빈자리가 없다면 fully booked라고 해요.',
   },
   {
     id: 'g88',
@@ -1733,17 +1994,20 @@ GRAMMAR = GRAMMAR.concat([
     tag: 'give + 사람 + 사물',
     ko: '나는 그에게 선물을 줬어.',
     tiles: ['I', 'gave', 'him', 'a gift', 'to him', 'for him'],
-    answers: [['i', 'gave', 'him', 'a gift']],
+    answers: [
+      ['i', 'gave', 'him', 'a gift'],
+      ['i', 'gave', 'a gift', 'to him'],
+    ],
     model: 'I gave him a gift.',
-    explain: 'give, send, show는 “동사 + 사람 + 물건” 순서로 바로 써요. 사람 앞에 to를 넣지 않아요.',
+    explain: '받는 사람을 먼저 두면 gave him a gift, 물건을 먼저 두면 gave a gift to him이에요.',
     dict: {
       title: 'give + 사람 + 물건',
       points: [
-        '<span class="en">give + 사람 + 물건<\/span> 순서예요.',
-        '<span class="en">gave a gift to him<\/span>도 맞지만 <span class="en">gave to him a gift<\/span>는 틀려요.',
-        'for는 “~을 위해”라는 뜻이라 여기선 안 맞아요.',
+        '전달한 대상과 물건의 순서에 따라 to의 자리가 달라져요.',
+        'for him은 그 사람을 위해서라는 뜻이라 직접 받은 사람이 누구인지는 분명하지 않아요.',
       ],
     },
+    tip: '선물을 사 줬다고 말할 때는 bought a gift for him을 쓸 수 있어요.',
   },
   {
     id: 'g89',
@@ -1752,36 +2016,40 @@ GRAMMAR = GRAMMAR.concat([
     tag: '3인칭 단수 -s',
     ko: '그녀는 매일 학교에 간다.',
     tiles: ['she', 'goes', 'to school', 'every day', 'go', 'going'],
-    answers: [['she', 'goes', 'to school', 'every day']],
+    answers: [
+      ['she', 'goes', 'to school', 'every day'],
+      ['every day', 'she', 'goes', 'to school'],
+    ],
     model: 'She goes to school every day.',
-    explain: '주어가 3인칭 단수이고 현재 시제면 동사에 -es를 붙여요. go는 goes가 돼요.',
+    explain: '주어가 3인칭 단수인 현재형에서 go는 goes가 돼요. 일반동사의 어미에 따라 -s나 -es를 붙여요.',
     dict: {
       title: '3인칭 단수 현재 -s',
       points: [
-        '3인칭 단수 주어에는 <span class="en">goes<\/span>를 써요.',
+        '3인칭 단수 주어에는 <span class="en">goes</span>를 써요.',
         'every day는 “매일”이라는 빈도를 나타내요.',
-        '<span class="en">go<\/span>는 I/you/we/they에 써요.',
+        '<span class="en">go</span>는 I/you/we/they에 써요.',
       ],
     },
+    tip: '학교 건물에 가는 의미라면 to the school이라고 할 수도 있어요.',
   },
   {
     id: 'g90',
     level: '4-1',
     pack: 'mistake',
-    tag: 'news는 단수 취급',
+    tag: 'news와 동사의 시제',
     ko: '그 뉴스는 나를 놀라게 했어.',
     tiles: ['the news', 'surprised', 'me', 'surprise', 'were'],
     answers: [['the news', 'surprised', 'me']],
     model: 'The news surprised me.',
-    explain: 'news는 -s로 끝나지만 단수로 취급해요. 동사도 단수형 surprised를 써요.',
+    explain: 'news는 단수 취급하는 명사예요. 여기서는 이미 놀란 일이므로 과거형 surprised를 써요.',
     dict: {
       title: 'news는 단수',
       points: [
-        '<span class="en">news<\/span>는 단수로 취급해요.',
-        '과거형 동사 <span class="en">surprised<\/span>를 써요.',
-        '<span class="en">were<\/span>는 복수형이라 틀려요.',
+        '일반동사 과거형 surprised는 주어의 수에 따라 바뀌지 않아요.',
+        '현재형이라면 The news surprises me.로 말해요.',
       ],
     },
+    tip: 'news 한 건을 세어 말할 때는 a piece of news를 써요.',
   },
   {
     id: 'g91',
@@ -1797,30 +2065,33 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'information (불가산)',
       points: [
-        '<span class="en">information<\/span>은 셀 수 없어요.',
-        '“더 많은”은 <span class="en">more information<\/span>이에요.',
-        '“많은 정보”는 <span class="en">a lot of information<\/span>이에요.',
+        '<span class="en">information</span>은 셀 수 없어요.',
+        '“더 많은”은 <span class="en">more information</span>이에요.',
+        '“많은 정보”는 <span class="en">a lot of information</span>이에요.',
       ],
     },
+    tip: '정보 두 가지를 말할 때는 two pieces of information이 자연스러워요.',
   },
   {
     id: 'g92',
     level: '4-2',
     pack: 'mistake',
     tag: 'spend + 시간 + -ing',
-    ko: '나는 주말에 독서를 하며 시간을 보내.',
-    tiles: ['I', 'spend', 'my weekend', 'reading', 'to read', 'read'],
-    answers: [['i', 'spend', 'my weekend', 'reading']],
-    model: 'I spend my weekend reading.',
-    explain: 'spend + 시간 + 동사-ing는 “~하며 시간을 보내다”예요. to부정사는 오지 않아요.',
+    ko: '나는 주말마다 독서를 하며 시간을 보내.',
+    tiles: ['I', 'spend', 'my weekends', 'reading', 'to read', 'read'],
+    answers: [['i', 'spend', 'my weekends', 'reading']],
+    model: 'I spend my weekends reading.',
+    explain:
+      '주말마다 하는 활동을 말하려면 my weekends처럼 복수를 쓰는 것이 자연스러워요. 활동은 reading으로 이어져요.',
     dict: {
       title: 'spend + 시간 + -ing',
       points: [
-        '<span class="en">spend + 시간 + 동사-ing<\/span>예요.',
-        '<span class="en">to read<\/span>는 이 자리에 오지 않아요.',
-        '“~하는 데 시간을 쓰다”는 <span class="en">spend time on ~<\/span>이에요.',
+        '<span class="en">spend + 시간 + 동사-ing</span>예요.',
+        '<span class="en">to read</span>는 이 자리에 오지 않아요.',
+        '“~하는 데 시간을 쓰다”는 <span class="en">spend time on ~</span>이에요.',
       ],
     },
+    tip: '주말을 어떻게 보내는지 물을 땐 How do you spend your weekends?를 써요.',
   },
   {
     id: 'g93',
@@ -1835,11 +2106,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'look forward to + -ing',
       points: [
-        '여기 <span class="en">to<\/span>는 전치사예요.',
-        '그래서 뒤에 <span class="en">동사-ing<\/span>가 와요. meeting.',
-        '<span class="en">look forward to meet<\/span>은 틀린 문장이에요.',
+        '여기 <span class="en">to</span>는 전치사예요.',
+        '그래서 뒤에 <span class="en">동사-ing</span>가 와요. meeting.',
+        '<span class="en">look forward to meet</span>은 틀린 문장이에요.',
       ],
     },
+    tip: '만남 대신 답장을 기다린다면 I look forward to hearing from you.가 어울려요.',
   },
   {
     id: 'g94',
@@ -1854,30 +2126,31 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'be used to + -ing',
       points: [
-        '“익숙하다”는 <span class="en">be used to + -ing<\/span>예요.',
-        'to가 전치사라서 <span class="en">getting up<\/span>을 써요.',
-        '<span class="en">used to get up<\/span>은 “예전에 일찍 일어났다”라는 다른 뜻이에요.',
+        '“익숙하다”는 <span class="en">be used to + -ing</span>예요.',
+        'to가 전치사라서 <span class="en">getting up</span>을 써요.',
+        '<span class="en">used to get up</span>은 “예전에 일찍 일어났다”라는 다른 뜻이에요.',
       ],
     },
+    tip: '아직 적응하는 중이라면 I’m getting used to …로 시작해요.',
   },
   {
     id: 'g95',
     level: '3-2',
     pack: 'mistake',
     tag: 'too ~ to',
-    ko: '그는 너무 피곤해서 걸을 수 없어.',
-    tiles: ['he', 'is', 'too tired', 'to walk', 'walking', 'so tired'],
-    answers: [['he', 'is', 'too tired', 'to walk']],
-    model: 'He is too tired to walk.',
-    explain: 'too + 형용사 + to부정사는 “너무 ~해서 …할 수 없다”예요. so ~ that과 헷갈리지 않게 조심해요.',
+    ko: '내 휴대폰은 너무 커서 주머니에 안 들어가.',
+    tiles: ['my phone', 'is', 'too big', 'to fit', 'in my pocket', 'so big'],
+    answers: [['my phone', 'is', 'too big', 'to fit', 'in my pocket']],
+    model: 'My phone is too big to fit in my pocket.',
+    explain: '전화기 크기 때문에 주머니에 들어가지 않는다는 뜻으로 too big to fit을 써요.',
     dict: {
       title: 'too ~ to',
       points: [
-        '<span class="en">too + 형용사 + to부정사<\/span>예요.',
-        '뜻은 “너무 ~해서 …할 수 없다”예요.',
-        '<span class="en">so tired to walk<\/span>는 틀린 형태예요. so ~ that I can’t walk가 맞아요.',
+        'too + 형용사 + to부정사로 불가능한 이유를 말할 수 있어요.',
+        'so big that it won’t fit으로도 풀어 말할 수 있어요.',
       ],
     },
+    tip: '공간이 충분하면 It’s small enough to fit.으로 바꿀 수 있어요.',
   },
   {
     id: 'g96',
@@ -1892,11 +2165,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '형용사 + enough',
       points: [
-        '<span class="en">enough<\/span>는 형용사 뒤에 와요. old enough.',
-        'enough 뒤에는 <span class="en">to부정사<\/span>가 와요.',
-        '“혼자”는 <span class="en">alone<\/span>이에요.',
+        '<span class="en">enough</span>는 형용사 뒤에 와요. old enough.',
+        'enough 뒤에는 <span class="en">to부정사</span>가 와요.',
+        '“혼자”는 <span class="en">alone</span>이에요.',
       ],
     },
+    tip: '혼자라는 뜻의 alone은 외로운 감정을 뜻하는 lonely와 달라요.',
   },
   {
     id: 'g97',
@@ -1911,11 +2185,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'everyone + 단수 동사',
       points: [
-        '<span class="en">everyone<\/span>은 단수로 받아요.',
-        '그래서 <span class="en">is<\/span>를 써요.',
-        '가리킬 때도 <span class="en">they<\/span>를 쓰는 경우가 많아요.',
+        '<span class="en">everyone</span>은 단수로 받아요.',
+        '그래서 <span class="en">is</span>를 써요.',
+        '가리킬 때도 <span class="en">they</span>를 쓰는 경우가 많아요.',
       ],
     },
+    tip: '여럿에게 물어도 Is everyone ready?라고 해요.',
   },
   {
     id: 'g98',
@@ -1931,11 +2206,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'a little vs a few',
       points: [
-        '셀 수 없는 water에는 <span class="en">a little<\/span>을 써요.',
-        '셀 수 있는 것에는 <span class="en">a few<\/span>를 써요. a few friends.',
-        '<span class="en">few<\/span>는 관사 없이 쓰면 “거의 없다”는 부정의 뜻이 돼요.',
+        '셀 수 없는 water에는 <span class="en">a little</span>을 써요.',
+        '셀 수 있는 것에는 <span class="en">a few</span>를 써요. a few friends.',
+        '<span class="en">few</span>는 관사 없이 쓰면 “거의 없다”는 부정의 뜻이 돼요.',
       ],
     },
+    tip: '거의 남지 않았다면 There’s very little water left.라고 해요.',
   },
   {
     id: 'g99',
@@ -1950,11 +2226,12 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: '비교급 + than',
       points: [
-        '<span class="en">better<\/span>는 이미 비교급이에요.',
-        '<span class="en">more better<\/span>는 틀린 표현이에요.',
-        '비교 대상 앞에는 <span class="en">than<\/span>을 써요.',
+        '<span class="en">better</span>는 이미 비교급이에요.',
+        '<span class="en">more better</span>는 틀린 표현이에요.',
+        '비교 대상 앞에는 <span class="en">than</span>을 써요.',
       ],
     },
+    tip: '차이가 훨씬 크면 much better라고 강조할 수 있어요.',
   },
   {
     id: 'g100',
@@ -1970,13 +2247,1021 @@ GRAMMAR = GRAMMAR.concat([
     dict: {
       title: 'say vs tell',
       points: [
-        '사람에게 말할 땐 <span class="en">tell + 사람<\/span>이에요.',
-        'say를 쓰려면 <span class="en">said the truth to me<\/span>처럼 to me를 붙여요.',
-        '<span class="en">tell<\/span>의 과거형은 told예요.',
+        'tell the truth는 진실을 말한다는 뜻이에요.',
+        'say를 쓰면 He said something to me.처럼 사람 앞에 to를 붙일 수 있어요.',
+        'tell의 과거형은 told예요.',
+      ],
+    },
+    tip: '사실대로 말해 달라고 할 때는 Tell me the truth.라고 해요.',
+  },
+  {
+    id: 'g101',
+    level: '3-1',
+    pack: 'tense',
+    tag: '일반동사 현재 부정',
+    ko: '나는 커피를 마시지 않아.',
+    tiles: ['coffee', 'I', 'drinks', 'drink', 'don’t', 'doesn’t'],
+    answers: [['i', 'don’t', 'drink', 'coffee']],
+    model: 'I don’t drink coffee.',
+    explain: '주어 I에 맞춰 don’t를 쓴 뒤 동사원형 drink를 붙여요.',
+    tip: '마시지 않는 이유까지 말할 때는 because로 이어 보세요.',
+    dict: {
+      title: '일반동사 현재 부정',
+      points: [
+        "don't 뒤에는 기본형을 써서 I don’t drink coffee가 돼요.",
+        '주어를 She로 바꾸면 She doesn’t drink coffee.예요.',
       ],
     },
   },
-]);
+  {
+    id: 'g102',
+    level: '4-1',
+    pack: 'tense',
+    tag: '과거진행과 과거시제',
+    ko: '네가 전화했을 때 나는 요리 중이었어.',
+    tiles: ['when', 'I', 'am', 'was', 'cook', 'you', 'called', 'cooking'],
+    answers: [
+      ['i', 'was', 'cooking', 'when', 'you', 'called'],
+      ['when', 'you', 'called', 'i', 'was', 'cooking'],
+    ],
+    model: 'I was cooking when you called.',
+    explain: '배경이 되는 동작은 과거진행 was cooking, 중간에 생긴 일은 과거형 called로 말해요.',
+    tip: 'when절을 먼저 말해도 시간 관계는 같아요.',
+    dict: {
+      title: '과거진행과 과거시제',
+      points: [
+        '통화는 요리하던 중에 걸려 왔어요.',
+        '반대로 내가 먼저 전화를 걸었다면 when I called you예요.',
+      ],
+    },
+  },
+  {
+    id: 'g103',
+    level: '5-1',
+    pack: 'tense',
+    tag: '조동사로 허락 구하기',
+    ko: '여기 앉아도 될까요?',
+    tiles: ['to sit', 'May', 'sit', 'I', 'here', 'sitting'],
+    answers: [['may', 'i', 'sit', 'here']],
+    model: 'May I sit here?',
+    explain: 'May I 뒤에 동사원형을 붙이면 정중하게 허락을 구할 수 있어요.',
+    tip: '친구끼리는 Can I sit here?라고 해도 편안해요.',
+    dict: {
+      title: '조동사로 허락 구하기',
+      points: [
+        '대답할 때는 Sure, go ahead.라고 해도 좋아요.',
+        'sit은 앉는 동작이고 seat는 여기서 좌석을 뜻해요.',
+      ],
+    },
+  },
+  {
+    id: 'g104',
+    level: '6-1',
+    pack: 'tense',
+    tag: '현재완료와 횟수',
+    ko: '나는 제주도에 두 번 가 봤어.',
+    tiles: ['been', 'in', 'Jeju', 'to', 'twice', 'have', 'gone', 'I'],
+    answers: [
+      ['i', 'have', 'been', 'to', 'jeju', 'twice'],
+      ['i', 'have', 'been', 'twice', 'to', 'jeju'],
+    ],
+    model: 'I have been to Jeju twice.',
+    explain: '다녀온 경험에는 have been to를 써요. twice는 두 번이라는 뜻이에요.',
+    tip: '아직 그곳에 가 있는 사람은 She’s gone to Jeju.처럼 말할 수 있어요.',
+    dict: {
+      title: '현재완료와 횟수',
+      points: [
+        '한 번은 once, 두 번은 twice, 세 번은 three times예요.',
+        '경험의 횟수는 여기서 문장 뒤에 붙여요.',
+      ],
+    },
+  },
+  {
+    id: 'g105',
+    level: '7-1',
+    pack: 'tense',
+    tag: '조동사로 현재 상황 추측',
+    ko: '그는 지금 운전 중일지도 몰라.',
+    tiles: ['is', 'might', 'driving', 'He', 'drives', 'be', 'now'],
+    answers: [
+      ['he', 'might', 'be', 'driving', 'now'],
+      ['he', 'might', 'now', 'be', 'driving'],
+      ['now', 'he', 'might', 'be', 'driving'],
+    ],
+    model: 'He might be driving now.',
+    explain: '확실하지 않은 진행 상황은 might be 뒤에 동사의 -ing형을 붙여요.',
+    tip: '지금 운전하는지 직접 물을 때는 Are you driving right now?가 좋아요.',
+    dict: {
+      title: '조동사로 현재 상황 추측',
+      points: ['might 뒤에는 원형 be를 붙여요.', 'drive는 끝의 e를 빼고 driving으로 써요.'],
+    },
+  },
+  {
+    id: 'g106',
+    level: '8-1',
+    pack: 'tense',
+    tag: '과거의 예정',
+    ko: '막 나가려던 참이었어요.',
+    tiles: ['about', 'was', 'leave', 'have', 'I', 'to', 'leaving'],
+    answers: [['i', 'was', 'about', 'to', 'leave']],
+    model: 'I was about to leave.',
+    explain: 'be about to는 어떤 일이 막 일어나려는 순간을 나타내요. 과거 상황이라 was를 써요.',
+    tip: 'just를 넣어 I was just about to leave.라고 강조할 수 있어요.',
+    dict: {
+      title: '과거의 예정',
+      points: [
+        '주어가 we라면 We were about to leave.가 돼요.',
+        'about to 뒤에는 어떤 동작을 할지 원형으로 써요.',
+      ],
+    },
+  },
+  {
+    id: 'g107',
+    level: '8-1',
+    pack: 'tense',
+    tag: '조동사로 과거의 가능성 표현',
+    ko: '우리 기차를 놓칠 수도 있었어.',
+    tiles: ['We', 'have', 'has', 'missed', 'miss', 'the train', 'could'],
+    answers: [['we', 'could', 'have', 'missed', 'the train']],
+    model: 'We could have missed the train.',
+    explain:
+      '여기서는 실제로 기차를 놓치지는 않았지만 그럴 가능성이 있었다는 뜻으로 could have missed를 써요.',
+    tip: '가까스로 탔다고 하면 We barely caught the train.도 가능해요.',
+    dict: {
+      title: '조동사로 과거의 가능성 표현',
+      points: [
+        '기차를 놓치다는 miss the train이에요.',
+        '여기서 could have missed는 놓칠 위험이 있었다는 뜻이에요.',
+      ],
+    },
+  },
+  {
+    id: 'g108',
+    level: '9-1',
+    pack: 'tense',
+    tag: '조동사와 수동태',
+    ko: '이 표는 환불이 안 됩니다.',
+    tiles: ['is', 'refund', 'be', 'refunded', 'This ticket', 'cannot'],
+    answers: [['this ticket', 'cannot', 'be', 'refunded']],
+    model: 'This ticket cannot be refunded.',
+    explain: '표가 환불의 대상이라 조동사 cannot 뒤에 be와 과거분사를 붙여요.',
+    tip: '표의 조건을 설명할 때 This ticket is nonrefundable.이라고도 해요.',
+    dict: {
+      title: '조동사와 수동태',
+      points: ['cannot을 줄이면 can’t예요.', '환불이 가능한 표라면 can be refunded라고 말할 수 있어요.'],
+    },
+  },
+  {
+    id: 'g109',
+    level: '9-1',
+    pack: 'tense',
+    tag: '현재완료 수동태',
+    ko: '제 항공편이 취소됐습니다.',
+    tiles: ['cancel', 'My flight', 'have', 'canceled', 'has', 'been'],
+    answers: [['my flight', 'has', 'been', 'canceled']],
+    model: 'My flight has been canceled.',
+    explain: '항공편 한 편이 취소된 결과가 지금도 유효해서 has been canceled를 써요.',
+    tip: 'cancelled도 같은 뜻의 철자예요. 특히 영국식 표기에서 자주 보여요.',
+    dict: {
+      title: '현재완료 수동태',
+      points: [
+        '승객이 취소한 경우는 I canceled my flight.처럼 능동태로 쓸 수 있어요.',
+        '취소한 사람이 누구인지 밝히지 않을 때는 수동태가 유용해요.',
+      ],
+    },
+  },
+  {
+    id: 'g110',
+    level: '10-1',
+    pack: 'tense',
+    tag: '가정법 과거완료',
+    ko: '알았더라면 내가 너한테 전화했을 텐데.',
+    tiles: ['you', 'I', 'I', 'If', 'had', 'would have', 'knew', 'call', 'known', 'called'],
+    answers: [
+      ['if', 'i', 'had', 'known', 'i', 'would have', 'called', 'you'],
+      ['i', 'would have', 'called', 'you', 'if', 'i', 'had', 'known'],
+    ],
+    model: 'If I had known, I would have called you.',
+    explain: '지나간 상황을 가정할 때 if절은 had known, 가정한 결과는 would have called로 나타내요.',
+    tip: '실제로는 그때 몰랐다는 아쉬움이 담겨요.',
+    dict: {
+      title: '가정법 과거완료',
+      points: [
+        'know의 과거분사는 known이에요.',
+        '과거의 일에 대한 아쉬움을 표현할 때 would’ve called처럼 줄이기도 해요.',
+      ],
+    },
+  },
+  {
+    id: 'g111',
+    level: '11-1',
+    pack: 'tense',
+    tag: '미래완료진행',
+    ko: '6월이면 여기서 일한 지 일 년이 돼요.',
+    tiles: ['be', 'By June', 'will have', 'working', 'for a year', 'I', 'work', 'here', 'been'],
+    answers: [
+      ['by june', 'i', 'will have', 'been', 'working', 'here', 'for a year'],
+      ['i', 'will have', 'been', 'working', 'here', 'for a year', 'by june'],
+    ],
+    model: 'By June, I will have been working here for a year.',
+    explain: '미래의 시점까지 계속 일한 기간을 강조할 때 will have been working을 써요.',
+    tip: '시작 시점 대신 기간을 말하므로 for a year를 붙여요.',
+    dict: {
+      title: '미래완료진행',
+      points: [
+        'will 뒤에 have를, 그다음에 been과 working을 이어요.',
+        'By June을 먼저 말하면 어느 때가 기준인지 일찍 알려 줄 수 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g112',
+    level: '12-1',
+    pack: 'tense',
+    tag: '과거완료진행',
+    ko: '의사가 왔을 때 우리는 한 시간째 기다리고 있었어.',
+    tiles: [
+      'waiting',
+      'We',
+      'wait',
+      'had been',
+      'arrived',
+      'for an hour',
+      'the doctor',
+      'when',
+      'have been',
+    ],
+    answers: [
+      ['we', 'had been', 'waiting', 'for an hour', 'when', 'the doctor', 'arrived'],
+      ['when', 'the doctor', 'arrived', 'we', 'had been', 'waiting', 'for an hour'],
+    ],
+    model: 'We had been waiting for an hour when the doctor arrived.',
+    explain: '의사가 도착한 과거 시점 전부터 이어진 일을 had been waiting으로 표현해요.',
+    tip: 'for an hour는 기다린 시간의 길이를 알려 줘요.',
+    dict: {
+      title: '과거완료진행',
+      points: [
+        '기준이 되는 과거 시점은 when the doctor arrived예요.',
+        '주어가 I나 we여도 had been은 똑같이 써요.',
+      ],
+    },
+  },
+  {
+    id: 'g113',
+    level: '3-1',
+    pack: 'prep',
+    tag: '전치사와 이동 방향',
+    ko: '엘리베이터에서 내려서 왼쪽으로 도세요.',
+    tiles: ['and', 'turn', 'off', 'with', 'the elevator', 'out', 'left', 'Get'],
+    answers: [['get', 'off', 'the elevator', 'and', 'turn', 'left']],
+    model: 'Get off the elevator and turn left.',
+    explain: '엘리베이터나 버스에서 내릴 때 get off를 써요. and로 다음 동작을 이어요.',
+    tip: '승용차에서 내릴 때는 get out of the car를 써요.',
+    dict: {
+      title: '전치사와 이동 방향',
+      points: [
+        '방향을 오른쪽으로 바꾸려면 turn right를 써요.',
+        '안내할 때는 주어 없이 동사로 시작할 수 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g114',
+    level: '4-1',
+    pack: 'prep',
+    tag: '전치사 across from',
+    ko: '은행은 우체국 맞은편에 있어요.',
+    tiles: ['across from', 'the post office', 'on to', 'The bank', 'across to', 'is'],
+    answers: [
+      ['the bank', 'is', 'across from', 'the post office'],
+      ['the post office', 'is', 'across from', 'the bank'],
+    ],
+    model: 'The bank is across from the post office.',
+    explain: '길 건너 맞은편을 설명할 때 across from 뒤에 기준이 되는 장소를 넣어요.',
+    tip: '은행과 우체국 사이에 길을 두고 서로 마주 보는 모습을 떠올려요.',
+    dict: {
+      title: '전치사 across from',
+      points: [
+        '관계를 반대로 말하면 The post office is across from the bank.예요.',
+        '기준 건물은 across from 뒤에 와요.',
+      ],
+    },
+  },
+  {
+    id: 'g115',
+    level: '4-1',
+    pack: 'prep',
+    tag: '전치사와 교통수단',
+    ko: '우리 기차로 부산에 가자.',
+    tiles: ['on train', 'by train', 'with train', 'Let’s', 'go', 'to Busan'],
+    answers: [
+      ['let’s', 'go', 'to busan', 'by train'],
+      ['let’s', 'go', 'by train', 'to busan'],
+    ],
+    model: 'Let’s go to Busan by train.',
+    explain: '교통수단을 일반적으로 말할 때는 by train처럼 관사를 생략해요.',
+    tip: '동사 take를 쓰면 Let’s take the train to Busan.이라고 해요.',
+    dict: {
+      title: '전치사와 교통수단',
+      points: ['to Busan은 목적지를 나타내요.', 'by train은 이동 방법을 나타내요.'],
+    },
+  },
+  {
+    id: 'g116',
+    level: '5-1',
+    pack: 'prep',
+    tag: '전치사와 기다리는 대상',
+    ko: '누구 기다리고 있어?',
+    tiles: ['are', 'waiting', 'Who', 'you', 'for', 'to', 'with'],
+    answers: [['who', 'are', 'you', 'waiting', 'for']],
+    model: 'Who are you waiting for?',
+    explain: '사람을 기다릴 때 wait for를 써요. 물어보는 사람은 who로 앞으로 옮겨요.',
+    tip: '기다리는 대상을 말하지 않을 때는 I’m waiting.만으로도 돼요.',
+    dict: {
+      title: '전치사와 기다리는 대상',
+      points: [
+        '기다리는 대상을 말할 때는 I’m waiting for a friend.라고 해요.',
+        '격식 있는 어순은 For whom are you waiting?이에요.',
+      ],
+    },
+  },
+  {
+    id: 'g117',
+    level: '6-1',
+    pack: 'prep',
+    tag: '접속사 before',
+    ko: '결제하기 전에 주소를 확인하세요.',
+    tiles: ['before', 'Check', 'you', 'pay', 'until', 'for', 'your address'],
+    answers: [
+      ['check', 'your address', 'before', 'you', 'pay'],
+      ['before', 'you', 'pay', 'check', 'your address'],
+    ],
+    model: 'Check your address before you pay.',
+    explain: '결제라는 일이 일어나기 전을 before you pay로 나타내요.',
+    tip: 'before paying처럼 동명사로 짧게 표현할 수도 있어요.',
+    dict: {
+      title: '접속사 before',
+      points: ['주소를 확인하는 쪽이 먼저라서 before를 골라요.', 'you pay 앞에 있는 before가 접속사예요.'],
+    },
+  },
+  {
+    id: 'g118',
+    level: '6-1',
+    pack: 'prep',
+    tag: '전치사와 재료',
+    ko: '이 탁자는 재활용 목재로 만들어졌어요.',
+    tiles: ['recycled wood', 'by', 'This table', 'of', 'is made', 'with a'],
+    answers: [['this table', 'is made', 'of', 'recycled wood']],
+    model: 'This table is made of recycled wood.',
+    explain: '원래 재료가 나무라는 점을 강조할 때 made of가 자연스러워요.',
+    tip: '만든 사람을 알려 줄 때는 made by를 써요.',
+    dict: {
+      title: '전치사와 재료',
+      points: [
+        'wood는 이 문장에서 재료라서 앞에 a를 붙이지 않아요.',
+        '재활용 목재를 recycled wood라고 불러요.',
+      ],
+    },
+  },
+  {
+    id: 'g119',
+    level: '7-1',
+    pack: 'prep',
+    tag: '전치사와 책임',
+    ko: '이 프로젝트는 누가 담당하나요?',
+    tiles: ['at', 'with', 'Who', 'of', 'this project', 'is', 'in charge'],
+    answers: [['who', 'is', 'in charge', 'of', 'this project']],
+    model: 'Who is in charge of this project?',
+    explain: '담당하는 사람을 물을 때 Who is in charge of …?라고 해요.',
+    tip: '여기서 who 자체가 주어라서 does를 따로 쓰지 않아요.',
+    dict: {
+      title: '전치사와 책임',
+      points: [
+        'in charge는 책임을 맡고 있다는 뜻이에요.',
+        '누가 담당하는지 답할 때는 I’m in charge of it.이라고 할 수 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g120',
+    level: '7-1',
+    pack: 'prep',
+    tag: '전치사와 사과',
+    ko: '늦어서 죄송해요.',
+    tiles: ['for', 'to', 'I', 'being', 'to be', 'apologize', 'late'],
+    answers: [['i', 'apologize', 'for', 'being', 'late']],
+    model: 'I apologize for being late.',
+    explain: '사과의 이유를 말하려면 apologize for 뒤에 명사나 동명사를 붙여요.',
+    tip: '사과받는 사람은 apologize to someone처럼 to로 표시해요.',
+    dict: {
+      title: '전치사와 사과',
+      points: [
+        'for 다음에 동작을 말할 때는 being late처럼 -ing를 써요.',
+        '덜 격식 있는 상황에서는 Sorry I’m late.라고 해도 돼요.',
+      ],
+    },
+  },
+  {
+    id: 'g121',
+    level: '8-1',
+    pack: 'prep',
+    tag: '접속사 whether',
+    ko: '그녀가 올지 안 올지 모르겠어.',
+    tiles: ['or not', 'I', 'whether', 'that', 'she', 'will come', 'does she', 'don’t know'],
+    answers: [
+      ['i', 'don’t know', 'whether', 'she', 'will come', 'or not'],
+      ['i', 'don’t know', 'whether', 'or not', 'she', 'will come'],
+    ],
+    model: 'I don’t know whether she will come or not.',
+    explain: '선택의 불확실성을 whether와 or not으로 표현해요. 안쪽 절은 평서문 어순이에요.',
+    tip: 'whether 바로 뒤에 or not을 붙여도 돼요.',
+    dict: {
+      title: '접속사 whether',
+      points: [
+        'she will come에서 주어와 조동사를 바꾸지 않아요.',
+        'or not을 붙이면 오지 않을 가능성도 열어 둬요.',
+      ],
+    },
+  },
+  {
+    id: 'g122',
+    level: '9-1',
+    pack: 'prep',
+    tag: '전치사와 기한의 범위',
+    ko: '영업일 기준 이틀 안에 답장을 받으실 거예요.',
+    tiles: ['within', 'during', 'You', 'a reply', 'for', 'will receive', 'two business days'],
+    answers: [
+      ['you', 'will receive', 'a reply', 'within', 'two business days'],
+      ['within', 'two business days', 'you', 'will receive', 'a reply'],
+    ],
+    model: 'You will receive a reply within two business days.',
+    explain: 'within은 정해진 기간이 끝나기 전 어느 시점에 일이 일어난다는 뜻이에요.',
+    tip: '주말과 공휴일을 빼고 계산할 때 business days를 써요.',
+    dict: {
+      title: '전치사와 기한의 범위',
+      points: [
+        'within two days는 이틀이 되기 전에 답장이 올 수도 있다는 의미예요.',
+        'for two days는 이틀 동안 계속되는 일을 말할 때 어울려요.',
+      ],
+    },
+  },
+  {
+    id: 'g123',
+    level: '10-1',
+    pack: 'prep',
+    tag: '접속사와 조건',
+    ko: '네가 조심해서 운전한다면 내 차를 빌려도 돼.',
+    tiles: [
+      'as far as',
+      'can borrow',
+      'drive',
+      'carefully',
+      'my car',
+      'as long as',
+      'careful',
+      'you',
+      'You',
+    ],
+    answers: [
+      ['you', 'can borrow', 'my car', 'as long as', 'you', 'drive', 'carefully'],
+      ['as long as', 'you', 'drive', 'carefully', 'you', 'can borrow', 'my car'],
+      ['you', 'can borrow', 'my car', 'as long as', 'you', 'carefully', 'drive'],
+      ['as long as', 'you', 'carefully', 'drive', 'you', 'can borrow', 'my car'],
+    ],
+    model: 'You can borrow my car as long as you drive carefully.',
+    explain: '여기서 as long as는 기간이 아니라 허락을 위한 조건을 나타내요.',
+    tip: '운전하는 방식을 설명할 때는 부사 carefully가 어울려요.',
+    dict: {
+      title: '접속사와 조건',
+      points: [
+        'borrow는 물건을 가져다 쓰는 쪽에서 말해요.',
+        '여기서 as long as는 if와 비슷한 조건을 나타내요.',
+      ],
+    },
+  },
+  {
+    id: 'g124',
+    level: '11-1',
+    pack: 'prep',
+    tag: '접속사와 대비',
+    ko: '나는 집에서 일하는 반면 남동생은 회사에 출근해.',
+    tiles: [
+      'my younger brother',
+      'whereas',
+      'so that',
+      'to the office',
+      'work from home',
+      'I',
+      'go',
+      'goes',
+    ],
+    answers: [
+      ['i', 'work from home', 'whereas', 'my younger brother', 'goes', 'to the office'],
+      ['whereas', 'my younger brother', 'goes', 'to the office', 'i', 'work from home'],
+    ],
+    model: 'I work from home, whereas my younger brother goes to the office.',
+    explain: '서로 다른 상황을 나란히 비교할 때 whereas로 두 절을 연결해요.',
+    tip: '여기서 while을 써도 대조의 느낌을 줄 수 있어요.',
+    dict: {
+      title: '접속사와 대비',
+      points: ['my younger brother는 단수라서 goes를 써요.', '재택근무한다는 뜻은 work from home이에요.'],
+    },
+  },
+  {
+    id: 'g125',
+    level: '3-1',
+    pack: 'order',
+    tag: '의문사와 가격',
+    ko: '이 엽서들은 얼마인가요?',
+    tiles: ['is', 'How much', 'postcards', 'these', 'How many', 'are'],
+    answers: [['how much', 'are', 'these', 'postcards']],
+    model: 'How much are these postcards?',
+    explain: '가격은 how much로 물어요. 여러 장이라 are를 써요.',
+    tip: '개수를 물을 때는 How many postcards …?로 시작해요.',
+    dict: {
+      title: '의문사와 가격',
+      points: [
+        '엽서가 한 장이면 How much is this postcard?라고 해요.',
+        '여기서 much는 가격이 얼마인지 묻는 말이에요.',
+      ],
+    },
+  },
+  {
+    id: 'g126',
+    level: '4-1',
+    pack: 'order',
+    tag: '어순과 소유대명사',
+    ko: '이 우산은 내 거야.',
+    tiles: ['my', 'is', 'mine', 'This umbrella', 'me'],
+    answers: [['this umbrella', 'is', 'mine']],
+    model: 'This umbrella is mine.',
+    explain: 'mine이 내 우산이라는 명사구 전체를 대신하므로 뒤에 명사를 붙이지 않아요.',
+    tip: '명사를 그대로 쓰려면 This is my umbrella.라고 해요.',
+    dict: {
+      title: '어순과 소유대명사',
+      points: ['남의 물건인지 물으려면 Is this umbrella yours?라고 해요.', 'me는 목적격이에요.'],
+    },
+  },
+  {
+    id: 'g127',
+    level: '5-1',
+    pack: 'order',
+    tag: '빈도부사의 위치',
+    ko: '나는 아침 식사를 거의 거르지 않아.',
+    tiles: ['rarely', 'skip', 'breakfast', 'don’t rarely', 'skips', 'I'],
+    answers: [['i', 'rarely', 'skip', 'breakfast']],
+    model: 'I rarely skip breakfast.',
+    explain: '빈도를 나타내는 rarely는 일반동사 skip 앞에 놓여요. 이미 거의 안 한다는 뜻을 담아요.',
+    tip: '가끔 거르면 I sometimes skip breakfast.가 돼요.',
+    dict: {
+      title: '빈도부사의 위치',
+      points: [
+        'skip breakfast는 아침을 거른다는 뜻이에요.',
+        'rarely가 문장 앞에 오면 Rarely do I …처럼 어순이 바뀌어요.',
+      ],
+    },
+  },
+  {
+    id: 'g128',
+    level: '5-1',
+    pack: 'order',
+    tag: '의문사 주어',
+    ko: '누가 이 쿠키를 만들었어?',
+    tiles: ['did made', 'make', 'Who', 'these', 'cookies', 'made'],
+    answers: [['who', 'made', 'these', 'cookies']],
+    model: 'Who made these cookies?',
+    explain: '만든 사람이 누구인지 물을 때 who가 주어예요. 과거형 made를 바로 붙여요.',
+    tip: '무엇을 만들었는지 묻고 싶다면 What did you make?라고 해요.',
+    dict: {
+      title: '의문사 주어',
+      points: ['대답은 I did.처럼 짧게 할 수 있어요.', 'these cookies는 만든 물건을 가리켜요.'],
+    },
+  },
+  {
+    id: 'g129',
+    level: '6-1',
+    pack: 'order',
+    tag: 'to부정사와 부탁',
+    ko: '동료에게 교대 근무를 바꿔 달라고 부탁했어.',
+    tiles: ['to swap', 'asked', 'swap', 'I', 'my coworker', 'swapping', 'shifts'],
+    answers: [['i', 'asked', 'my coworker', 'to swap', 'shifts']],
+    model: 'I asked my coworker to swap shifts.',
+    explain: '부탁받는 사람을 ask 뒤에 두고 요청한 일을 to부정사로 연결해요.',
+    tip: 'swap shifts는 서로의 근무 시간을 바꾸는 걸 뜻해요.',
+    dict: {
+      title: 'to부정사와 부탁',
+      points: ['ask 뒤에 부탁받은 사람을 먼저 두어요.', 'to swap은 어떤 부탁인지 말해 주는 부분이에요.'],
+    },
+  },
+  {
+    id: 'g130',
+    level: '7-1',
+    pack: 'order',
+    tag: '동명사와 제안',
+    ko: '그녀는 택시를 타자고 제안했어.',
+    tiles: ['She', 'suggested', 'take', 'taking', 'a taxi', 'to take'],
+    answers: [['she', 'suggested', 'taking', 'a taxi']],
+    model: 'She suggested taking a taxi.',
+    explain: 'suggest 뒤에 제안한 행동을 바로 넣을 때는 동명사 taking을 써요.',
+    tip: '누가 할지 밝히려면 She suggested that we take a taxi.라고 해요.',
+    dict: {
+      title: '동명사와 제안',
+      points: [
+        '제안한 사람은 she이고 taking a taxi가 제안 내용이에요.',
+        'suggested to take처럼 바로 to부정사를 붙이지 않아요.',
+      ],
+    },
+  },
+  {
+    id: 'g131',
+    level: '7-1',
+    pack: 'order',
+    tag: '분리되는 구동사',
+    ko: '그거 입어 봐도 돼요?',
+    tiles: ['it', 'wear it', 'I', 'Can', 'on', 'for', 'try'],
+    answers: [['can', 'i', 'try', 'it', 'on']],
+    model: 'Can I try it on?',
+    explain: 'try on의 목적어가 대명사 it이면 try와 on 사이에 둬요.',
+    tip: '명사라면 try on the jacket과 try the jacket on을 모두 쓸 수 있어요.',
+    dict: {
+      title: '분리되는 구동사',
+      points: [
+        '대명사가 복수라면 try them on으로 바뀌어요.',
+        'try on은 사기 전에 착용해 보는 상황에서 써요.',
+      ],
+    },
+  },
+  {
+    id: 'g132',
+    level: '8-1',
+    pack: 'order',
+    tag: '간접의문문과 시간',
+    ko: '막차가 몇 시에 출발하는지 알려 주시겠어요?',
+    tiles: ['does', 'what time', 'leaves', 'Could you', 'leave', 'tell me', 'the last train'],
+    answers: [['could you', 'tell me', 'what time', 'the last train', 'leaves']],
+    model: 'Could you tell me what time the last train leaves?',
+    explain: '정중하게 물을 때도 what time 다음에는 주어와 동사 순서로 이어져요.',
+    tip: '직접 묻는 형태는 What time does the last train leave?예요.',
+    dict: {
+      title: '간접의문문과 시간',
+      points: [
+        '기차 한 대의 시간표를 물으므로 leaves에 -s가 붙어요.',
+        '여기서 could는 과거를 뜻하기보다 부탁을 부드럽게 만들어요.',
+      ],
+    },
+  },
+  {
+    id: 'g133',
+    level: '8-1',
+    pack: 'order',
+    tag: '사역동사와 수리 의뢰',
+    ko: '어제 휴대폰 화면을 수리 맡겨서 고쳤어.',
+    tiles: ['I', 'had', 'yesterday', 'repair', 'to repair', 'my phone screen', 'repaired'],
+    answers: [
+      ['i', 'had', 'my phone screen', 'repaired', 'yesterday'],
+      ['yesterday', 'i', 'had', 'my phone screen', 'repaired'],
+    ],
+    model: 'I had my phone screen repaired yesterday.',
+    explain: '다른 사람에게 수리를 맡겼을 때 have 뒤에 물건과 과거분사를 이어요.',
+    tip: '직접 수리했다면 I repaired my phone screen.이라고 해요.',
+    dict: {
+      title: '사역동사와 수리 의뢰',
+      points: [
+        '수리하는 사람이 아닌 수리 대상이 had 뒤에 와요.',
+        '다른 표현으로 I got my phone screen repaired.도 가능해요.',
+      ],
+    },
+  },
+  {
+    id: 'g134',
+    level: '9-1',
+    pack: 'order',
+    tag: '관계대명사와 생략',
+    ko: '네가 추천한 식당이 문을 닫았어.',
+    tiles: ['you', 'have closed', 'The restaurant', 'what', 'that', 'has closed', 'recommended'],
+    answers: [
+      ['the restaurant', 'that', 'you', 'recommended', 'has closed'],
+      ['the restaurant', 'you', 'recommended', 'has closed'],
+    ],
+    model: 'The restaurant that you recommended has closed.',
+    explain: 'recommended의 목적어에 해당하는 that은 생략할 수 있어요. 주절의 주어는 식당 한 곳이에요.',
+    tip: 'the restaurant you recommended를 한 덩어리로 읽어 보세요.',
+    dict: {
+      title: '관계대명사와 생략',
+      points: ['식당을 추천한 사람은 you예요.', '문장의 큰 줄기는 The restaurant has closed.예요.'],
+    },
+  },
+  {
+    id: 'g135',
+    level: '10-1',
+    pack: 'order',
+    tag: '관계대명사와 부연 설명',
+    ko: '런던에 사는 우리 언니가 놀러 와요.',
+    tiles: ['My older sister', 'in London', 'who', 'lives', 'is coming', 'that', 'live', 'to visit'],
+    answers: [['my older sister', 'who', 'lives', 'in london', 'is coming', 'to visit']],
+    model: 'My older sister, who lives in London, is coming to visit.',
+    explain: '이미 누구인지 아는 언니에 대해 쉼표 안의 who절로 추가 정보를 알려 줘요.',
+    tip: '쉼표로 덧붙이는 관계절에서는 that을 쓰지 않아요.',
+    dict: {
+      title: '관계대명사와 부연 설명',
+      points: [
+        'who lives in London은 언니의 상황을 덧붙여요.',
+        '주절만 남기면 My older sister is coming to visit.예요.',
+      ],
+    },
+  },
+  {
+    id: 'g136',
+    level: '11-1',
+    pack: 'order',
+    tag: 'only 부사절 도치',
+    ko: '집에 와서야 열쇠를 잃어버린 걸 알았어.',
+    tiles: ['realize', 'I did', 'got home', 'I’d lost', 'I', 'realized', 'did I', 'Only when', 'my keys'],
+    answers: [['only when', 'i', 'got home', 'did i', 'realize', 'i’d lost', 'my keys']],
+    model: 'Only when I got home did I realize I’d lost my keys.',
+    explain: '시점을 한정하는 Only when절을 맨 앞으로 보내 강조하면 주절에서 did가 주어 앞으로 와요.',
+    tip: '일반적인 어순이라면 I didn’t realize I’d lost my keys until I got home.이에요.',
+    dict: {
+      title: 'only 부사절 도치',
+      points: ['did 뒤의 동사는 realize예요.', 'I’d lost는 I had lost의 줄임말이에요.'],
+    },
+  },
+  {
+    id: 'g137',
+    level: '12-1',
+    pack: 'order',
+    tag: '가정법 조건절 도치',
+    ko: '시간이 더 있었더라면 그곳에 더 머물렀을 거예요.',
+    tiles: [
+      'I',
+      'there',
+      'Had',
+      'would had',
+      'more time',
+      'longer',
+      'have',
+      'would have',
+      'stayed',
+      'had',
+      'I',
+    ],
+    answers: [
+      ['had', 'i', 'had', 'more time', 'i', 'would have', 'stayed', 'there', 'longer'],
+      ['had', 'i', 'had', 'more time', 'i', 'would have', 'stayed', 'longer', 'there'],
+    ],
+    model: 'Had I had more time, I would have stayed there longer.',
+    explain: 'If I had had에서 if를 생략해 Had I had로 시작하는 격식 있는 표현이에요.',
+    tip: '첫 had는 과거완료를 만들고 두 번째 had는 시간을 가지고 있었다는 동사예요.',
+    dict: {
+      title: '가정법 조건절 도치',
+      points: ['가정하는 조건은 Had I had more time이에요.', '가정한 결과는 would have stayed로 나타내요.'],
+    },
+  },
+  {
+    id: 'g138',
+    level: '3-1',
+    pack: 'mistake',
+    tag: '셀 수 있는 명사의 복수',
+    ko: '표 두 장이 필요해요.',
+    tiles: ['I', 'a', 'two', 'ticket', 'tickets', 'need'],
+    answers: [['i', 'need', 'two', 'tickets']],
+    model: 'I need two tickets.',
+    explain: '두 장처럼 개수를 셀 때는 숫자 뒤에 복수형 tickets를 써요.',
+    tip: '한 장이면 one ticket 또는 a ticket이라고 해요.',
+    dict: {
+      title: '셀 수 있는 명사의 복수',
+      points: [
+        'tickets의 마지막 s는 수량이 두 장임을 나타내요.',
+        '표를 주문할 땐 Two tickets, please.로 줄일 수 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g139',
+    level: '4-1',
+    pack: 'mistake',
+    tag: '소유격 its',
+    ko: '강아지가 꼬리를 흔들고 있어.',
+    tiles: ['is wagging', 'it', 'tail', 'its', 'it’s', 'The puppy'],
+    answers: [['the puppy', 'is wagging', 'its', 'tail']],
+    model: 'The puppy is wagging its tail.',
+    explain: '강아지의 꼬리라는 소유 관계는 아포스트로피 없는 its로 표시해요.',
+    tip: 'it’s를 it is나 it has로 풀 수 있는지 생각해 보세요.',
+    dict: {
+      title: '소유격 its',
+      points: [
+        '여기서 its는 the puppy’s를 대신해요.',
+        'it’s wagging its tail에는 두 형태가 모두 들어 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g140',
+    level: '5-1',
+    pack: 'mistake',
+    tag: '부가의문문',
+    ko: '넌 매운 음식 좋아하지?',
+    tiles: ['like', 'don’t', 'you', 'spicy food', 'doesn’t', 'You', 'aren’t'],
+    answers: [['you', 'like', 'spicy food', 'don’t', 'you']],
+    model: 'You like spicy food, don’t you?',
+    explain: '긍정문에 확인 질문을 붙일 때 일반동사 like에 맞춰 don’t you를 써요.',
+    tip: '끝을 올리면 답이 궁금하다는 느낌을, 내리면 동의를 기대하는 느낌을 줄 수 있어요.',
+    dict: {
+      title: '부가의문문',
+      points: [
+        'you like가 긍정이므로 확인하는 부분은 don’t you가 어울려요.',
+        'You don’t like spicy food, do you?는 싫어할 거라고 생각할 때 써요.',
+      ],
+    },
+  },
+  {
+    id: 'g141',
+    level: '5-1',
+    pack: 'mistake',
+    tag: '셀 수 없는 luggage',
+    ko: '내 짐은 어디에 있나요?',
+    tiles: ['my', 'is', 'luggages', 'luggage', 'Where', 'are'],
+    answers: [['where', 'is', 'my', 'luggage']],
+    model: 'Where is my luggage?',
+    explain: '여행 가방 여러 개도 묶어서 luggage라고 하면 단수형 is를 써요.',
+    tip: '개수를 셀 때는 two pieces of luggage라고 해요.',
+    dict: {
+      title: '셀 수 없는 luggage',
+      points: [
+        'my luggage가 장소를 묻는 문장의 주어예요.',
+        '여러 여행 가방은 suitcases라고 부를 수도 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g142',
+    level: '6-1',
+    pack: 'mistake',
+    tag: '타동사 discuss',
+    ko: '예산을 논의해 봅시다.',
+    tiles: ['the budget', 'discuss', 'Let’s', 'about', 'discuss about'],
+    answers: [['let’s', 'discuss', 'the budget']],
+    model: 'Let’s discuss the budget.',
+    explain: 'discuss 뒤에는 논의 대상을 바로 놓아요. about을 더하지 않아요.',
+    tip: 'talk를 쓰면 Let’s talk about the budget.이라고 해요.',
+    dict: {
+      title: '타동사 discuss',
+      points: [
+        'discuss는 타동사로 목적어를 바로 받아요.',
+        '명사 discussion을 쓰면 a discussion about the budget이라고 설명할 수 있어요.',
+      ],
+    },
+  },
+  {
+    id: 'g143',
+    level: '6-1',
+    pack: 'mistake',
+    tag: '빌리다와 빌려주다',
+    ko: '충전기 좀 빌릴 수 있을까요?',
+    tiles: ['from', 'borrow', 'your charger', 'lend', 'Could', 'I'],
+    answers: [['could', 'i', 'borrow', 'your charger']],
+    model: 'Could I borrow your charger?',
+    explain: '내가 빌리는 사람이므로 borrow를 써요. 상대에게 빌려 달라고 할 때 lend를 쓸 수도 있어요.',
+    tip: 'Could you lend me your charger?라고 하면 빌려주는 사람이 you예요.',
+    dict: {
+      title: '빌리다와 빌려주다',
+      points: [
+        '내가 빌릴 수 있는지 묻는다면 주어는 I예요.',
+        '빌려주는 사람을 나타내려면 borrow a charger from a friend라고 해요.',
+      ],
+    },
+  },
+  {
+    id: 'g144',
+    level: '7-1',
+    pack: 'mistake',
+    tag: 'listen과 hear',
+    ko: '나는 버스에서 음악을 들어.',
+    tiles: ['listen', 'on the bus', 'to', 'listen to the', 'hear to', 'I', 'music'],
+    answers: [
+      ['i', 'listen', 'to', 'music', 'on the bus'],
+      ['on the bus', 'i', 'listen', 'to', 'music'],
+    ],
+    model: 'I listen to music on the bus.',
+    explain: '의식적으로 음악을 듣는 행동을 말할 때 listen to 다음에 대상을 넣어요.',
+    tip: '저절로 들리는 소리는 I can hear music.처럼 말해요.',
+    dict: {
+      title: 'listen과 hear',
+      points: ['음악은 이 문장에서 불가산 명사로 써요.', '버스 안에서는 on the bus라고 해요.'],
+    },
+  },
+  {
+    id: 'g145',
+    level: '7-1',
+    pack: 'mistake',
+    tag: '타동사 explain',
+    ko: '이 규칙을 저에게 설명해 주시겠어요?',
+    tiles: ['this rule', 'explains', 'explain', 'Could you', 'me', 'to me'],
+    answers: [
+      ['could you', 'explain', 'this rule', 'to me'],
+      ['could you', 'explain', 'to me', 'this rule'],
+    ],
+    model: 'Could you explain this rule to me?',
+    explain: 'explain 뒤에 설명할 내용을 두고 듣는 사람은 to me로 연결해요.',
+    tip: '받는 사람을 먼저 말한다면 Could you tell me the rule?처럼 tell을 쓸 수 있어요.',
+    dict: {
+      title: '타동사 explain',
+      points: ['설명할 대상은 this rule이에요.', '말을 듣는 사람을 to me로 표시해요.'],
+    },
+  },
+  {
+    id: 'g146',
+    level: '8-1',
+    pack: 'mistake',
+    tag: '동명사와 하던 일 중단',
+    ko: '그는 운전하면서 문자 보내는 걸 그만뒀어.',
+    tiles: ['to text', 'while', 'He', 'texting', 'driving', 'drove', 'stopped'],
+    answers: [
+      ['he', 'stopped', 'texting', 'while', 'driving'],
+      ['while', 'driving', 'he', 'stopped', 'texting'],
+    ],
+    model: 'He stopped texting while driving.',
+    explain: 'stop 뒤에 동명사를 붙이면 하던 행동을 멈췄다는 뜻이에요.',
+    tip: 'He stopped to text.는 문자를 보내려고 멈췄다는 다른 뜻이에요.',
+    dict: {
+      title: '동명사와 하던 일 중단',
+      points: [
+        'stop의 과거형은 p를 한 번 더 붙여 stopped가 돼요.',
+        'while driving은 while he was driving을 줄인 표현이에요.',
+      ],
+    },
+  },
+  {
+    id: 'g147',
+    level: '9-1',
+    pack: 'mistake',
+    tag: '동명사와 기억',
+    ko: '문을 잠근 기억이 나.',
+    tiles: ['I', 'locking', 'lock', 'the door', 'remember', 'to lock'],
+    answers: [['i', 'remember', 'locking', 'the door']],
+    model: 'I remember locking the door.',
+    explain: '이미 한 일을 기억할 때는 remember 뒤에 동명사를 써요.',
+    tip: 'Remember to lock the door.는 앞으로 잠글 일을 잊지 말라는 부탁이에요.',
+    dict: {
+      title: '동명사와 기억',
+      points: [
+        '여기서 기억나는 것은 과거의 행동이에요.',
+        '잠갔던 행동을 locking the door라는 덩어리로 붙여요.',
+      ],
+    },
+  },
+  {
+    id: 'g148',
+    level: '10-1',
+    pack: 'mistake',
+    tag: '비교급 수식',
+    ko: '생각보다 훨씬 비쌌어.',
+    tiles: ['than', 'much', 'was', 'more expensive', 'It', 'most expensive', 'I expected', 'very'],
+    answers: [['it', 'was', 'much', 'more expensive', 'than', 'i expected']],
+    model: 'It was much more expensive than I expected.',
+    explain: '비교급의 차이가 크다는 뜻으로 much를 붙여요. very는 원급과 잘 어울려요.',
+    tip: '기대보다 조금 비쌌다면 a little more expensive라고 해요.',
+    dict: {
+      title: '비교급 수식',
+      points: ['than은 비교의 기준을 이끌어요.', '예상했던 시점은 과거이므로 expected를 써요.'],
+    },
+  },
+  {
+    id: 'g149',
+    level: '11-1',
+    pack: 'mistake',
+    tag: '수량 표현과 수 일치',
+    ko: '지원자 수가 늘었어요.',
+    tiles: ['increased', 'have', 'of applicants', 'has', 'increase', 'The number'],
+    answers: [['the number', 'of applicants', 'has', 'increased']],
+    model: 'The number of applicants has increased.',
+    explain: '주어의 중심은 applicants가 아니라 수를 뜻하는 number라서 has를 써요.',
+    tip: 'A number of applicants have …는 여러 지원자가 주어가 되어서 have를 써요.',
+    dict: {
+      title: '수량 표현과 수 일치',
+      points: ['of applicants는 무슨 수인지 설명해요.', '중심 명사 number에 맞춰 has를 선택해요.'],
+    },
+  },
+  {
+    id: 'g150',
+    level: '12-1',
+    pack: 'mistake',
+    tag: '주장과 제안의 동사 형태',
+    ko: '팀장님은 모든 팀원이 참석해야 한다고 요구했어.',
+    tiles: ['attends', 'attend', 'The team leader', 'insisted', 'every team member', 'that', 'attending'],
+    answers: [
+      ['the team leader', 'insisted', 'that', 'every team member', 'attend'],
+      ['the team leader', 'insisted', 'every team member', 'attend'],
+    ],
+    model: 'The team leader insisted that every team member attend.',
+    explain: '요구를 뜻하는 insist의 that절에서 동사원형을 쓰면 필요한 행동을 나타낼 수 있어요.',
+    tip: '사실이라고 주장할 때는 She insisted that he was there.처럼 실제 시제를 써요.',
+    dict: {
+      title: '주장과 제안의 동사 형태',
+      points: ['요구하는 내용은 모든 팀원이 참석하는 일이에요.', 'should attend를 쓰는 방식도 있어요.'],
+    },
+  },
+];
 var GPACK = {
   g1: 'tense',
   g2: 'tense',
@@ -2078,6 +3363,56 @@ var GPACK = {
   g98: 'mistake',
   g99: 'mistake',
   g100: 'mistake',
+  g101: 'tense',
+  g102: 'tense',
+  g103: 'tense',
+  g104: 'tense',
+  g105: 'tense',
+  g106: 'tense',
+  g107: 'tense',
+  g108: 'tense',
+  g109: 'tense',
+  g110: 'tense',
+  g111: 'tense',
+  g112: 'tense',
+  g113: 'prep',
+  g114: 'prep',
+  g115: 'prep',
+  g116: 'prep',
+  g117: 'prep',
+  g118: 'prep',
+  g119: 'prep',
+  g120: 'prep',
+  g121: 'prep',
+  g122: 'prep',
+  g123: 'prep',
+  g124: 'prep',
+  g125: 'order',
+  g126: 'order',
+  g127: 'order',
+  g128: 'order',
+  g129: 'order',
+  g130: 'order',
+  g131: 'order',
+  g132: 'order',
+  g133: 'order',
+  g134: 'order',
+  g135: 'order',
+  g136: 'order',
+  g137: 'order',
+  g138: 'mistake',
+  g139: 'mistake',
+  g140: 'mistake',
+  g141: 'mistake',
+  g142: 'mistake',
+  g143: 'mistake',
+  g144: 'mistake',
+  g145: 'mistake',
+  g146: 'mistake',
+  g147: 'mistake',
+  g148: 'mistake',
+  g149: 'mistake',
+  g150: 'mistake',
 };
 /* 문법 유형 묶음 */
 var G_FAM = [
