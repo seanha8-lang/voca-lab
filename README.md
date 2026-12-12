@@ -1,4 +1,4 @@
-# 보카랩 V2.1
+# 보카랩 V2.2
 
 빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서도 HTML, 스타일, 스크립트, 음원을 상대 경로로 읽습니다.
 
@@ -16,6 +16,13 @@ python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v21/site
 - 내보낸 파일에서는 Supabase 통신을 차단합니다. 실제 친구·대결·리그 서버는 연결되지 않습니다. 원본 저장소를 직접 서비스하면 기존 `js/api.js` 설정으로 프로필과 점수가 동기화되므로 격리 테스트에는 위 미리보기를 사용하세요.
 - 함께 생성된 `preview.html`은 녹음 파일과 서비스 워커를 뺀 단일 파일입니다. 지원되는 경우 브라우저의 영어 음성 합성을 씁니다. 저장 제한이 있는 브라우저에서는 위 서버 방식으로 실행하세요.
 
+## V2.2 변경
+
+- 복습은 같은 항목 ID를 유지한 채 상황·문장·문제 형식을 바꿔 냅니다. 어휘 300·문법 150·실전 표현 60 모두에 검토한 변형이 있고, 직전 상황을 피하고 아직 보지 않은 상황을 먼저 고릅니다. `data/review-variants.js`, `tests/variants_check.py`, `tests/variants_browser.py`.
+- 말하기 460문항 전부에 검토한 허용 답안이 있습니다. 조동사·get/have·please·축약형 차이는 같은 뜻으로 인정하고, 부정 반전·역할 교체·조사 누락은 따로 안내합니다. `data/speech-accepted.js`, `tests/speaking_grade_browser.py`.
+- 말하기 모범 답안 460개가 모두 한 화자 녹음으로 재생됩니다. `tests/generate_speech_audio.py`, `tests/audio_browser.py`.
+- 상점 캐릭터 탭 순서를 동물 → 피부 → 눈 → 표정 → 모자 → 의상 → 등 장식 → 소품 → 배경 → 세트로 맞췄습니다. `tests/shop_order_browser.py`.
+
 ## 검증
 
 Node.js 24와 Python 3.12, Python Playwright와 Chromium을 사용합니다. 브라우저 테스트는 임시 로컬 주소에서 Supabase에 테스트용 응답을 보냅니다. 시스템 Chromium이 없으면 `python3 -m playwright install chromium`으로 설치하거나 `CHROMIUM` 환경 변수에 실행 파일 경로를 지정하세요.
@@ -28,6 +35,12 @@ python3 tests/adaptive_browser.py
 python3 tests/grading_browser.py
 python3 tests/search_browser.py
 python3 tests/shop_browser.py
+python3 tests/shop_order_browser.py
+python3 tests/variants_check.py
+python3 tests/variants_browser.py
+python3 tests/speaking_grade_browser.py
+python3 tests/audio_browser.py
+python3 tests/simulate_browser.py . --goals 10 --scenarios seed80 --days 90
 ```
 
 아래 명령은 기존 파일이나 브랜치를 변경하지 않고 두 버전을 비교합니다. 서비스 워커 업데이트 검사는 구버전 탭을 닫고 새 워커가 활성화될 때까지 기다립니다.

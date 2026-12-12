@@ -134,6 +134,27 @@ class SpeakingGrade(unittest.TestCase):
                 got = self.grade(item, text)
                 self.assertEqual(got['success'], expected, (text, got))
 
+    def test_first_lesson_to_linked_speaking(self):
+        # Finish a real set with the two review cases, then open 배운 표현 말하기
+        # from the result screen exactly as a learner would.
+        self.ev("startQueue('daily', [{type:'v', id:'v180'}, {type:'e', id:'e1'}], {kind:'daily'})")
+        for _ in range(2):
+            self.app.answer()
+        self.assertEqual(self.ev('S.screen'), 'result')
+        self.page.get_by_role('button', name='배운 표현 말하기').click()
+        ids = self.ev('S.spk.items.map(i => i.id)')
+        self.assertIn('s_v180_alt', ids)
+        self.assertIn('s_e1_alt', ids)
+        self.ev("""() => {
+          const i = S.spk.items.findIndex(it => it.id === 's_e1_alt');
+          S.spk.i = i;
+          S.spk.phase = 'listen';
+          S.spk.trans = 'Could I get this to go?';
+          S.spk.recognized = true;
+          revealSpeech(true);
+        }""")
+        self.assertTrue(self.ev('S.spk.grade.success'))
+
     def test_linked_speaking_ui_accepts_a_natural_answer(self):
         # Enter '배운 표현 말하기' from a finished set and grade a polite form.
         self.ev("""() => {
