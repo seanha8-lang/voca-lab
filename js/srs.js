@@ -1,3 +1,67 @@
+/* ---------------- 복습 상황 변형 로테이션 ----------------
+   복습 일정은 기존 항목 ID로만 관리하고, 그 안에서 보여 줄 상황만 바꾼다.
+   vl.rv.<type>.<id> = { seen: [...], last: n, use: [...] } — 기기 로컬 기록.
+   0번은 원래 문항이므로 처음 학습한 것으로 본다. 같은 상황이 연속으로 나오지
+   않게 직전 상황을 피하고, 아직 보지 않은 상황을 먼저 고른다. */
+var VARIANT_FIELDS = [
+  'kind',
+  'say',
+  'ko',
+  'hl',
+  'en',
+  'tiles',
+  'answers',
+  'model',
+  'alternatives',
+  'mistakes',
+  'situation',
+  'dialog',
+  'cue',
+  'wrong',
+  'ex',
+  'exKo',
+  'expr',
+];
+function variantKey(type, id) {
+  return 'vl.rv.' + type + '.' + id;
+}
+function variantState(type, id) {
+  var row = readJSON(variantKey(type, id), null);
+  return row && typeof row === 'object' ? row : null;
+}
+function variantCount(q) {
+  return reviewVariants(q).length + 1;
+}
+function pickVariant(type, id, count) {
+  if (count < 2) return 0;
+  var st = variantState(type, id) || {};
+  var seen = Array.isArray(st.seen) ? st.seen.filter((n) => Number.isInteger(n) && n >= 0 && n < count) : [];
+  // A missing record means the learner already met the original sentence.
+  var last = Number.isInteger(st.last) && st.last >= 0 && st.last < count ? st.last : 0;
+  var use = Array.isArray(st.use) ? st.use.filter((n) => Number.isInteger(n) && n >= 0 && n < count) : [];
+  var pick = -1;
+  for (var i = 0; i < count; i++)
+    if (i !== last && seen.indexOf(i) < 0) {
+      pick = i;
+      break;
+    }
+  if (pick < 0)
+    for (var j = 0; j < use.length; j++)
+      if (use[j] !== last) {
+        pick = use[j];
+        break;
+      }
+  if (pick < 0) pick = (last + 1) % count;
+  use = use.filter((n) => n !== pick).concat(pick).slice(-count * 2);
+  if (seen.indexOf(pick) < 0) seen.push(pick);
+  LS.set(variantKey(type, id), JSON.stringify({ seen: seen, last: pick, use: use }));
+  return pick;
+}
+function noteOriginal(type, id) {
+  if (variantState(type, id)) return 0;
+  LS.set(variantKey(type, id), JSON.stringify({ seen: [0], last: 0, use: [0] }));
+  return 0;
+}
 /* ---------------- 망각곡선 복습 (SRS 1→3→7→30일) ---------------- */
 var SRS_GAP = [1, 3, 7, 30];
 function srsKey(t, id) {

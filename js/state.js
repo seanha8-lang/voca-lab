@@ -586,22 +586,72 @@ function curQ() {
   if (!item) return null;
   const q = findQ(item.type, item.id);
   if (!q) return null;
+  const variant = item.rev ? variantAt(q, item.rev) : null;
   if (item.type === 'e') {
     const part = q.qs[item.part || 0];
+    const merged = part ? (variant ? mergeVariant(part, variant) : { ...part }) : {};
     return {
       ...q,
-      ...part,
+      ...merged,
       tag: q.title,
       level: q.level || q.day,
       explain: q.nuance,
-      src: q.sit,
-      mean: part.mean || q.ko,
-      alt: q.ex,
-      altKo: q.exKo,
+      src: merged.situation || q.sit,
+      mean: merged.mean || q.ko,
+      alt: variant ? '' : q.ex,
+      altKo: variant ? '' : q.exKo,
       pos: '표현',
     };
   }
-  return item.srs && q.review ? { ...q, ...q.review } : q;
+  return variant || q;
+}
+
+/* 복습 변형: 원래 문항(0번) + reviews 배열. 변형이 답·힌트·보기를 모두
+   덮어쓰므로 이전 상황의 정답이나 예문이 남지 않습니다. */
+function reviewVariants(q) {
+  if (!q) return [];
+  if (!q._vlist) {
+    const list = Array.isArray(q.reviews) ? q.reviews : q.review ? [q.review] : [];
+    q._vlist = list.filter((v) => v && typeof v === 'object');
+  }
+  return q._vlist;
+}
+function baseQuestion(q) {
+  if (!q) return q;
+  if (!q._vbase) {
+    const base = { ...q };
+    delete base.reviews;
+    delete base.review;
+    delete base._vbase;
+    delete base._vlist;
+    q._vbase = base;
+  }
+  return q._vbase;
+}
+function mergeVariant(base, variant) {
+  const out = { ...base };
+  for (const key of VARIANT_FIELDS) delete out[key];
+  const merged = { ...out, ...variant };
+  // 화면과 입력 방식이 kind를 직접 보지 않아도 되도록 표시를 남깁니다.
+  if (variant.kind === 'say') merged.say = true;
+  if (variant.kind === 'dialog') merged.dialog = variant.dialog || [];
+  return merged;
+}
+function variantAt(q, index) {
+  const base = { ...baseQuestion(q) };
+  if (!index) return base;
+  const variant = reviewVariants(q)[index - 1];
+  return variant ? mergeVariant(base, variant) : base;
+}
+/* 문항을 처음 보여 줄 때 변형을 정해 두면, 이어하기와 새로고침에서도 같은 상황이 유지됩니다. */
+function assignVariant(item) {
+  if (!item || item.rev != null) return;
+  const q = findQ(item.type, item.id);
+  if (!q) return;
+  const count = variantCount(q);
+  if (count < 2) return;
+  const type = item.type;
+  item.rev = item.rep ? pickVariant(type, item.id, count) : noteOriginal(type, item.id);
 }
 
 /* 주제 팩을 약점 진단(VCAT)에도 반영 */

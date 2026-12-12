@@ -146,6 +146,53 @@ html[data-mode='dark'] .qcard {
   vertical-align: middle;
   margin: 0 1px;
 }
+/* 복습 변형: 짧은 대화와 문장 전체 입력 */
+.qdialog {
+  padding: 4px 18px 0;
+}
+.qdialog p {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.qdialog p:last-child {
+  color: var(--ink);
+}
+.qen .blank.inline {
+  display: inline-block;
+  min-width: 62px;
+  text-align: center;
+  border-bottom: 2.5px solid var(--purple);
+  background: var(--purple-soft);
+  border-radius: 6px 6px 2px 2px;
+  color: var(--purple);
+  font-weight: 800;
+  padding: 0 6px;
+}
+.qen .blank.inline i {
+  font-style: normal;
+  letter-spacing: 2px;
+  color: var(--ink3);
+}
+.qen .blank.long {
+  display: block;
+  margin-top: 4px;
+}
+.qen .blank.long .ansinp {
+  width: auto;
+  max-width: 100%;
+  text-align: left;
+  font-size: 17px;
+  padding: 0 8px;
+}
+.qmeta-sit {
+  padding: 0 18px 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--purple);
+}
 .qen .target {
   color: var(--purple);
   font-weight: 800;

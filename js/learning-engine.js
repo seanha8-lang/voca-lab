@@ -164,6 +164,7 @@ function lessonStats() {
 
 function showQuestion() {
   const item = S.q[S.qi];
+  assignVariant(item);
   S.mode = item.type;
   S.repeat = !!item.rep;
   S.hint = 0;

@@ -19,6 +19,21 @@ function enHTML(q) {
     }
     return o + tapWords(raw.slice(i0));
   }
+  // 말하기 변형: 덮개 문장 없이 입력칸만 보여 주고, 한국어를 보고 문장 전체를 쓰게 합니다.
+  if (q.say || q.en == null) {
+    var width = Math.min(30, Math.max(8, String(q.answer || '').length));
+    if (S.fb) {
+      const filled = submittedModel(q, S.fb);
+      return `<span class="blankdone w-tap" data-w="${esc(filled)}" tabindex="0" onclick="tapWord(event,this)" onkeydown="tapKey(event,this)">${esc(filled)}</span>`;
+    }
+    return (
+      '<span class="blank long"><input id="ansInput" class="ansinp" value="' +
+      esc(S.typed) +
+      '" style="width:' +
+      width +
+      'ch" placeholder="영어 문장" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="영어 문장" onkeydown="if(!event.isComposing && event.key===\'Enter\'){checkVocab()}" oninput="S.typed=this.value;saveLesson()"></span>'
+    );
+  }
   var parts = q.en.split('{}');
   var before = tapWords(parts[0] || ''),
     after = tapWords(parts[1] || '');
@@ -46,6 +61,29 @@ function enHTML(q) {
   return before + mid + after;
 }
 
+function dialogueHTML(q) {
+  const lines = Array.isArray(q.dialog) ? q.dialog : String(q.dialog || '').split('|');
+  if (!lines.length) return '';
+  return `<div class="qdialog">${lines
+    .map((line) => `<p>${enHTML_line(line)}</p>`)
+    .join('')}</div>`;
+}
+function enHTML_line(line) {
+  const text = String(line || '');
+  const at = text.indexOf('{}');
+  if (at < 0) return esc(text);
+  return (
+    tapWords(text.slice(0, at)) +
+    '<span class="blank inline">' +
+    (S.fb ? esc(q_dialogFilled()) : '<i aria-hidden="true">_____</i>') +
+    '</span>' +
+    tapWords(text.slice(at + 2))
+  );
+}
+function q_dialogFilled() {
+  const q = curQ();
+  return q ? submittedModel(q, S.fb) : '';
+}
 function koHTML(q) {
   if (!q.hl) return esc(q.ko);
   var i = q.ko.indexOf(q.hl);
@@ -134,6 +172,7 @@ function modelSentence(q, feedback) {
     const models = q.model.split(' / ');
     return (feedback?.ok && models.find((s) => answerKey(s) === answerKey(feedback.val))) || models[0];
   }
+  if (q.say || q.en == null) return (feedback?.ok && submittedModel(q, feedback)) || q.answer;
   return q.en.replace('{}', submittedModel(q, feedback)).replace(/\{@([^}]+)\}/g, '$1');
 }
 
@@ -237,18 +276,27 @@ function viewVocab() {
   if (!q) return viewResult();
   const choice = q.type === 'choice';
   const hints = bagCount('item_hint');
+  const ask = choice
+    ? '밑줄 친 표현과 뜻이 가장 가까운 것을 고르세요'
+    : q.say
+      ? '한국어를 보고 영어로 문장을 입력하세요'
+      : q.dialog
+        ? '대화의 빈칸을 채워 보세요'
+        : '빈칸에 알맞은 영어 표현을 입력하세요';
   let body =
     lessonHeader(q) +
     `<section class="qcard">
-    <div class="qask">${choice ? '밑줄 친 표현과 뜻이 가장 가까운 것을 고르세요' : '빈칸에 알맞은 영어 표현을 입력하세요'}</div>
+    <div class="qask">${ask}</div>
     ${targetCue(q)}
+    ${q.situation && q.repeat ? `<div class="qmeta-sit">${esc(q.situation)}</div>` : ''}
+    ${q.dialog ? dialogueHTML(q) : ''}
     <div class="qko">${koHTML(q)}</div><div class="qen">${enHTML(q)}</div>
     ${alternativeHint()}
     ${choice ? choiceHTML(q) : ''}
     ${
       !S.chMode && !S.fb
         ? `<div class="assist">
-      <button onclick="speakWord(this)">${ic('speaker', 18)} 듣기</button>
+      ${q.say ? '' : `<button onclick="speakWord(this)">${ic('speaker', 18)} 듣기</button>`}
       <button onclick="hintVocab()">${ic('sparkle', 18)} 힌트</button>
       ${!choice ? '<button onclick="giveUpVocab()">정답 보기</button>' : ''}</div>`
         : ''
@@ -257,7 +305,10 @@ function viewVocab() {
   if (S.hint && !S.fb) {
     const shown = choice
       ? q.mean
-      : q.answer.slice(0, S.hint === 2 ? Math.ceil(q.answer.length / 2) : 1) + '… · ' + q.pos;
+      : (q.say ? String(q.answer || '').split(' ')[0] : q.answer).slice(
+          0,
+          S.hint === 2 ? Math.ceil(q.answer.length / 2) : 1
+        ) + '… · ' + q.pos;
     body += `<p class="hintline">${esc(shown)}
       ${hints && !choice && S.hint === 1 ? '<button class="ticketbtn" onclick="useHintTicket()">추가 힌트 사용</button>' : ''}</p>`;
   }
@@ -386,7 +437,7 @@ function saveVocabNote(q, myAnswer) {
       word: qWord(q),
       ko: q.ko,
       my: myAnswer,
-      en: q.en.replace('{@', '').replace('{}', '_____').replace('}', ''),
+      en: String(q.en || q.answer || '').replace('{@', '').replace('{}', '_____').replace('}', ''),
       mean: q.mean,
       ipa: q.ipa,
       pos: q.pos,
