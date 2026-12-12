@@ -1,32 +1,62 @@
-# 보카랩 v2
+# 보카랩 V2.1
 
-빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서 실행할 수 있도록 HTML, 스타일, 스크립트, 음원을 모두 상대 경로로 읽습니다.
+빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서도 HTML, 스타일, 스크립트, 음원을 상대 경로로 읽습니다.
 
-## 개발과 검증
+## 운영 데이터와 분리한 미리보기
 
-저장소 루트에서 다음 명령으로 로컬 서버를 실행합니다.
+저장소 루트에서 실행합니다. Python 3.12 표준 라이브러리만 사용합니다.
 
 ```sh
-python3 -m http.server 3000 --bind 127.0.0.1
+python3 tests/export_preview.py /tmp/vocalab-v21
+python3 -m zipfile -e /tmp/vocalab-v21/vocalab-preview.zip /tmp/vocalab-v21/site
+python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v21/site
 ```
 
-원본 앱은 `js/api.js`에 설정된 기존 Supabase RPC로 프로필과 점수를 동기화합니다. 격리 검증에는 아래 테스트를 사용합니다. 브라우저 테스트는 임시 포트에서 `/voca-lab/` 경로에 앱을 올리고 Supabase 요청에 테스트 데이터로 응답합니다.
+- [처음부터 학습](http://127.0.0.1:3721/)과 [상점 체험](http://127.0.0.1:3721/#shop)은 각각 새 탭에서 여세요. 같은 탭에서 주소 뒤의 `#shop`만 바꾼 경우 새로고침하세요. 상점은 처음에 데모용 3,000골드를 지급하고 마법사 세트를 보여 줍니다. 일반 학습, 상점 체험, 기존 사용자의 저장 키를 서로 분리했습니다.
+- 내보낸 파일에서는 Supabase 통신을 차단합니다. 실제 친구·대결·리그 서버는 연결되지 않습니다. 원본 저장소를 직접 서비스하면 기존 `js/api.js` 설정으로 프로필과 점수가 동기화되므로 격리 테스트에는 위 미리보기를 사용하세요.
+- 함께 생성된 `preview.html`은 녹음 파일과 서비스 워커를 뺀 단일 파일입니다. 지원되는 경우 브라우저의 영어 음성 합성을 씁니다. 저장 제한이 있는 브라우저에서는 위 서버 방식으로 실행하세요.
+
+## 검증
+
+Node.js 24와 Python 3.12, Python Playwright와 Chromium을 사용합니다. 브라우저 테스트는 임시 로컬 주소에서 Supabase에 테스트용 응답을 보냅니다. 시스템 Chromium이 없으면 `python3 -m playwright install chromium`으로 설치하거나 `CHROMIUM` 환경 변수에 실행 파일 경로를 지정하세요.
 
 ```sh
-node --test tests/learning.test.cjs
+node --test tests/*.test.cjs
+node tests/validate-content.cjs
 python3 tests/browser_smoke.py
+python3 tests/adaptive_browser.py
+python3 tests/grading_browser.py
+python3 tests/search_browser.py
+python3 tests/shop_browser.py
 ```
 
-검증 환경은 Node 24와 Python 3.12입니다. 브라우저 검사는 Python Playwright와 Chromium을 사용합니다. 시스템 Chromium이 없으면 `python3 -m playwright install chromium`으로 설치하거나 `CHROMIUM`에 실행 파일 경로를 지정할 수 있습니다.
+아래 명령은 기존 파일이나 브랜치를 변경하지 않고 두 버전을 비교합니다. 서비스 워커 업데이트 검사는 구버전 탭을 닫고 새 워커가 활성화될 때까지 기다립니다.
+
+```sh
+before=$(mktemp -d)
+git archive 421b0840d3f5ec0a799340b15373fdc78d7c73a2 | tar -x -C "$before"
+python3 tests/upgrade_browser.py --baseline "$before"
+python3 tests/render_shop.py /tmp/vocalab-v21/screens --baseline "$before"
+node tests/validate-content.cjs --baseline "$before" --audio-list /tmp/vocalab-v21/audio-needed.csv
+TZ=Asia/Seoul node tests/simulate.cjs "$before" /tmp/vocalab-v21/baseline
+TZ=Asia/Seoul node tests/simulate.cjs . /tmp/vocalab-v21/adaptive
+```
 
 ## 학습 규칙
 
-- `data/learning-config.js`에서 추천 가중치, 주제, 난이도와 목표별 구성을 설정합니다. 기한이 지난 문항은 예정일이 오래된 순서로 먼저 배정합니다. 기본 복습 자리는 5문제 중 2개, 10문제 중 4개, 20문제 중 8개입니다.
-- 기기 날짜를 기준으로 어휘, 문법, 표현의 각 ID에 하루 한 번만 목표와 보상을 반영합니다. 독립 표현 퀴즈의 두 연습은 한 단위입니다. 말하기는 세트를 완료하면 연속 학습에 반영합니다.
-- 첫 체험 문제는 연습용입니다. 건너뛰기와 정답 보기는 오답으로 기록해 내일 다시 제시하며 목표와 보상에서는 제외합니다. 같은 날 다시 맞혀도 복습 단계를 추가로 올리지 않습니다.
-- `vl.resume.*`에 일반 세트 진행 상태와 입력 중인 답을 저장합니다. 자정에 날짜가 지난 세트는 종료합니다. 타이머를 쓰는 대결과 말하기, 체험은 이어하기 대상에서 제외합니다.
-- `js/storage.js`의 마이그레이션은 기존 `vl.*` 키를 보존합니다. 이전 버전에서 저장하지 않은 과거 말하기 날짜는 복구할 수 없습니다. 학습 데이터는 브라우저와 사이트 주소별로 분리됩니다.
-- `index.html`에 나열된 일반 스크립트의 순서는 의존 관계를 반영합니다. 기존 인라인 버튼은 전역 함수로 연결됩니다. 새 스크립트, 스타일이나 폰트를 추가할 때는 `sw.js`의 목록과 캐시 버전도 갱신합니다. 새 버전 활성화 시 같은 서비스 워커 범위의 이전 캐시만 정리합니다.
+- `data/learning-config.js`의 기본 복습 비율은 40%입니다. 기한이 지난 날짜, 대기량, 오답과 향후 복습량에 따라 목표 안에서 늘립니다. 전날 오답을 우선 제시하고 오래 밀린 문항의 자리도 남깁니다. [30일·90일 실험과 설정](docs/adaptive.md)을 참고하세요.
+- 같은 ID는 기기 현지 날짜 기준으로 하루 한 번만 목표와 보상에 반영합니다. 한 어휘의 다른 상황 복습과 한 실전 표현의 두 연습은 각각 원래 ID를 공유합니다. 자연스러운 대안은 재시도할 수 있습니다. [채점 방식과 데이터 검사](docs/grading.md)에 예시가 있습니다.
+- 정답 공개와 건너뛰기는 다음 날 복습 대상이며 목표와 보상에서 제외합니다. 첫 체험은 기록을 남기지 않는 연습입니다. `vl.resume.*`에 일반 세트의 진행과 입력을 저장합니다. 자정에 날짜가 바뀐 세트는 종료합니다. 대결, 말하기, 체험은 이어하기 대상에서 제외합니다.
+- 말하기는 각 문항에서 인식된 응답 또는 ‘직접 말했어요’와 유효한 자기 평가가 있어야 세트가 완료됩니다. 선택한 한 문항 연습도 세트로 처리하며, 하루 첫 유효 세트에만 5골드를 줍니다. 자기 평가는 자동 판정 성공과 별도로 기록합니다. [말하기 판정과 기존 36문항 검수](docs/speech-review.md)에 이전 기록 처리 방식을 정리했습니다.
+- 학습 탭에서 한국어·영어로 어휘 300개, 문법 150개, 실전 표현 60개, 독립 말하기 100개와 연결 말하기 360개를 검색할 수 있습니다. 문항별 변경은 [기존 어휘](docs/vocabulary-review.md), [신규 어휘](docs/vocabulary-new.md), [문법·실전 표현](docs/grammar-expression-review.md)에 기록했습니다.
+- `js/storage.js`의 마이그레이션은 기존 `vl.*` 키를 유지합니다. 이전 버전에서 저장하지 않은 과거 말하기 날짜는 복구할 수 없습니다. 데이터는 브라우저와 사이트 주소별로 분리됩니다.
+
+## 피팅과 구매
+
+- `js/wardrobe.js`가 같은 레이어로 단품과 착용 그림을 만듭니다. `js/mascot.js`의 동물별 기준점과 개별 보정값으로 위치를 정합니다. 모자와 소매, 손 소품은 머리나 팔의 움직임을 따릅니다.
+- 세트 미리보기는 보고 있는 동물과 미포함 슬롯을 유지합니다. 실제 구매는 저장된 캐릭터에 구성품만 적용합니다. 일부 보유 시 기존 세트 가격을 그대로 안내하고, 전체 보유 시 재구매 없이 장착할 수 있습니다. 보유 필터와 초기화는 저장된 소유권을 바꾸지 않습니다.
+- `tests/render_shop.py`는 두 버전의 390px 화면, 네 동물과 41상품의 착용 비교표, 모션 중간 장면을 PNG로 만듭니다. `tests/shop_browser.py`가 폭 320~1366px의 조작, 결제와 복원, SVG 참조, 모션을 확인합니다.
+- 새 파일은 `index.html`의 의존 순서와 `sw.js`의 캐시 목록에 모두 반영하고 릴리스마다 캐시 버전을 올립니다. 앱의 정적 파일만 미리 저장합니다. 녹음이 없거나 오프라인인 경우 기기 음성 합성을 사용합니다.
 
 ## 지표와 서버
 
