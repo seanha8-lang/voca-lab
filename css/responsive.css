@@ -123,7 +123,6 @@ summary {
 .spk,
 .claim,
 .chip,
-.stage-tool,
 .link,
 .linkbtn,
 .lgbtn,
@@ -132,7 +131,6 @@ summary {
 .packchip,
 .shop-tab,
 .stabs button,
-.cat,
 .tabs button,
 .btn-sm,
 .obprev,
@@ -151,7 +149,6 @@ summary {
 .wrap .learn,
 .panel,
 .rvc,
-.stage,
 .exprcard {
   border-radius: 22px;
   box-shadow: var(--shadow-sm);
@@ -216,9 +213,6 @@ summary {
 }
 .lgin {
   min-width: 0;
-}
-.stage-mascot .mascot-svg {
-  height: 195px;
 }
 .quest .qico {
   color: var(--purple);

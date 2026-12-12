@@ -520,7 +520,7 @@ const GARMENT_FRAMES = {
   hat_beret: [-171, -145, 342, 208],
   hat_helmet: [-259, -213, 518, 434],
   cloth_apron: [-156, -32, 312, 244],
-  cloth_spacesuit: [-156, -28, 312, 265],
+  cloth_spacesuit: [-198, -28, 396, 265],
   cloth_cape: [-195, -34, 390, 269],
   hand_coffee: [-65, -99, 130, 170],
   hand_wand: [-77, -200, 154, 284],
@@ -532,9 +532,18 @@ const GARMENT_DRAW = { hat: drawHat, cloth: drawCloth, back: drawBack, hand: dra
 function garmentSVG(item) {
   const prefix = 'piece' + ++_mseq + '-';
   const a = atelier(prefix);
-  const { rear = '', main = '', trim = '' } = GARMENT_DRAW[item.slot](item.id, a);
+  const { rear = '', main = '', trim = '', sleeve } = GARMENT_DRAW[item.slot](item.id, a);
+  // In a flat lay both cuffs are visible. On the mascot each sleeve is
+  // clipped to its own moving wing or paw.
+  const cuffs = sleeve
+    ? a.mirror(
+        a.p('M-61 4Q-149-19-184 95L-128 122Q-88 66-61 4Z', sleeve) +
+          a.l('M-177 93L-135 110', sleeve === 'frost' ? 'silver' : 'denim', 22) +
+          a.glint('M-159 65Q-150 35-123 24', 8, 0.65)
+      )
+    : '';
   const frame = GARMENT_FRAMES[item.id];
-  return `<svg class="product-art" aria-hidden="true" viewBox="${frame.join(' ')}"><defs>${a.defs()}</defs>${rear}${main}${trim}</svg>`;
+  return `<svg class="product-art" aria-hidden="true" viewBox="${frame.join(' ')}"><defs>${a.defs()}</defs>${rear}${cuffs}${main}${trim}</svg>`;
 }
 function outfitLayers(prefix, opt, rig, animal) {
   const a = atelier(prefix + 'wear-');
@@ -962,13 +971,13 @@ Object.assign(GARMENT_FRAMES, {
   hat_cat: [-218, -129, 436, 205],
   hat_flower: [-112, -87, 224, 174],
   hat_band: [-255, -61, 510, 158],
-  cloth_hoodie: [-169, -45, 338, 262],
+  cloth_hoodie: [-198, -45, 396, 262],
   cloth_scarf: [-119, -29, 238, 193],
   cloth_bowtie: [-107, -27, 214, 128],
   cloth_suspenders: [-164, -40, 328, 270],
   cloth_tie: [-163, -40, 326, 259],
   cloth_sailor: [-162, -39, 324, 263],
-  cloth_ninja: [-157, -43, 314, 270],
+  cloth_ninja: [-198, -43, 396, 270],
   aura_star: [-269, -199, 538, 370],
   back_angel: [-281, -142, 562, 294],
   back_devil: [-286, -147, 572, 264],

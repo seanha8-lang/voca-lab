@@ -1,7 +1,7 @@
 // Bump this version for each new static bundle. Separate caches per Pages project.
 const scope = self.registration.scope;
 const prefix = 'vocalab:' + scope + ':';
-const cacheName = prefix + 'v2.0.0';
+const cacheName = prefix + 'v2.1.0';
 const assets = [
   'index.html',
   'icon-512.png',
@@ -17,6 +17,8 @@ const assets = [
   'css/mascot.css',
   'css/home.css',
   'css/responsive.css',
+  'css/speech.css',
+  'css/shop.css',
   'data/dictionary.js',
   'data/vocabulary.js',
   'data/grammar.js',

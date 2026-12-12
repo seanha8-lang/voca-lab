@@ -1,6 +1,8 @@
 /* ---------------- 상점 공통 ---------------- */
 function prepShop() {
+  S.buyId = S.buyKind = '';
   S.preview = equipSet();
+  S.lastFit = '';
   S.previewStack = [];
   S.selItem = '';
   S.selSet = '';
@@ -12,7 +14,7 @@ function shopTabs() {
     ['theme', '테마', 'sun'],
     ['item', '아이템', 'gift'],
   ];
-  var s = '<div class="shoptabs" role="tablist">';
+  var s = '<div class="shoptabs" role="group" aria-label="상점 메뉴">';
   for (var i = 0; i < tabs.length; i++) {
     s +=
       '<button class="' +
@@ -28,307 +30,285 @@ function shopTabs() {
 }
 function shopTab(t) {
   S.shopTab = t;
-  S.selItem = '';
-  S.selSet = '';
   S.sheet = '';
   render();
   scrollTop();
 }
 
+// Only the indicated slots change. A fitting always starts from the current
+// preview, a transaction always starts from the saved wardrobe.
+function piecesOf(product) {
+  return product.pieces ? product.pieces.map(catById) : [product];
+}
+function withProduct(base, product) {
+  const look = { ...base };
+  for (const it of piecesOf(product)) look[it.slot] = it.id;
+  return look;
+}
+function hasProduct(product) {
+  return owned(product.id) || (product.pieces && product.pieces.every(owned)) || false;
+}
+function wearing(product) {
+  return piecesOf(product).every((it) => equipOf(it.slot) === it.id);
+}
+function sameLook(left, right) {
+  return SLOTS.every((sl) => left[sl.id] === right[sl.id]);
+}
+function choice() {
+  return setById(S.selSet) || catById(S.selItem);
+}
+function rememberFit() {
+  S.previewStack.push({
+    preview: S.preview,
+    lastFit: S.lastFit,
+    cat: S.lastFit ? catById(S.lastFit)?.slot || 'set' : S.cat,
+    selItem: catById(S.lastFit) ? S.lastFit : '',
+    selSet: setById(S.lastFit) ? S.lastFit : '',
+    ownedOnly: S.ownedOnly,
+  });
+  if (S.previewStack.length > 60) S.previewStack.shift();
+}
 function previewUndo() {
   if (!S.previewStack.length) return;
-  var last = S.previewStack.pop();
-  try {
-    S.preview = JSON.parse(last);
-  } catch (e) {}
-  S.selItem = '';
+  Object.assign(S, S.previewStack.pop());
   render();
 }
 function previewReset() {
-  S.previewStack.push(JSON.stringify(S.preview));
-  S.preview = emptyPreview();
-  S.selItem = '';
+  rememberFit();
+  S.preview = equipSet();
+  S.lastFit = S.selSet = S.selItem = '';
   render();
-  toast('미리보기를 처음 모습으로 돌렸어요');
+  toast('저장된 착용 모습으로 돌아왔어요');
 }
 function toggleOwned() {
+  const last = catById(S.lastFit) || setById(S.lastFit);
+  if (!S.ownedOnly && last && !hasProduct(last)) {
+    rememberFit();
+    S.preview = equipSet();
+    S.lastFit = S.selSet = S.selItem = '';
+  }
   S.ownedOnly = !S.ownedOnly;
   render();
 }
-
-function selectItem(id) {
-  var it = catById(id);
-  if (!it) return;
-  S.previewStack.push(JSON.stringify(S.preview));
-  S.preview[it.slot] = id;
-  S.selItem = id;
-  S.selSet = '';
+function pickCat(id) {
+  if (S.cat === id) return;
+  S.cat = id;
+  S.selSet = id === 'set' && setById(S.lastFit) ? S.lastFit : '';
+  S.selItem = catById(S.lastFit)?.slot === id ? S.lastFit : '';
   render();
+  const header = document.querySelector('.fit-dock');
+  if (header && header.classList.contains('compact')) window.scrollTo(0, header.offsetParent.offsetTop);
+}
+function tryProduct(it) {
+  if (!it || choice() === it) return;
+  rememberFit();
+  S.preview = withProduct(S.preview || equipSet(), it);
+  S.cat = it.slot || 'set';
+  S.lastFit = it.id;
+  S.selSet = it.pieces ? it.id : '';
+  S.selItem = it.pieces ? '' : it.id;
+  render();
+}
+function selectItem(id) {
+  tryProduct(catById(id));
+}
+function selectSet(id) {
+  tryProduct(setById(id));
+}
+
+function applyProduct(it, remove = false) {
+  if (!it || !hasProduct(it) || (remove && !wearing(it))) return;
+  for (const piece of piecesOf(it)) setEquip(piece.slot, remove ? '' : piece.id);
+  prepShop();
+  S.cat = it.slot || 'set';
+  if (!remove) {
+    S.lastFit = it.id;
+    if (it.pieces) S.selSet = it.id;
+    else S.selItem = it.id;
+  }
+  render();
+  toast(it.name + (remove ? ' 착용 해제' : ' 장착 완료'));
 }
 function equipItem(id) {
-  var it = catById(id);
-  if (!it || !owned(id)) return;
-  setEquip(it.slot, id);
-  S.preview[it.slot] = id;
-  render();
-  toast(it.slot === 'animal' ? it.name + '와(과) 함께하게 됐어요' : it.name + ' 장착했어요');
+  applyProduct(catById(id));
 }
 function unequipItem(id) {
-  var it = catById(id);
-  if (!it) return;
-  setEquip(it.slot, '');
-  S.preview[it.slot] = defaultEquip(it.slot);
-  render();
-  toast(it.name + ' 벗었어요');
+  applyProduct(catById(id), true);
+}
+function wearSet(id) {
+  applyProduct(setById(id));
+}
+function unwearSet(id) {
+  applyProduct(setById(id), true);
 }
 
-/* ---------------- 캐릭터 탭 ---------------- */
 function shopChar() {
-  var pv = S.preview || equipSet();
-  var sel = S.selItem ? catById(S.selItem) : null;
-  var stage =
-    '<div class="stage">' +
-    '<div class="stage-floor"></div>' +
-    '<div class="stage-tools">' +
-    '<button class="stage-tool" onclick="previewUndo()" aria-label="되돌리기"' +
-    (S.previewStack.length ? '' : ' disabled') +
-    '>' +
-    ic('undo', 17) +
-    '</button>' +
-    '<button class="stage-tool" onclick="previewReset()" aria-label="초기화">' +
-    ic('refresh', 17) +
-    '</button>' +
-    '</div>' +
-    '<div class="stage-badge">' +
-    ic('level', 12) +
-    ' Lv.' +
-    vocaLevel() +
-    ' · ' +
-    esc(animalNameOf(pv)) +
-    '</div>' +
-    '<button class="stage-mascot" onclick="mascotShock(\'.stage-mascot .mascot-svg\')" aria-label="캐릭터, 톡 치면 놀라요">' +
-    mascotSVG(178, pv) +
-    '</button>' +
-    '<div class="stage-name">' +
-    (sel ? esc(sel.name) + (owned(sel.id) ? '' : ' · 미리보기') : '지금 입은 모습') +
-    '</div>' +
-    '</div>';
-
-  var row =
-    '<div class="ownedrow"><div style="flex:1">' +
-    '<b>보유한 아이템만 보기</b><small>' +
-    (S.ownedOnly ? '산 아이템만 모았어요' : '아직 못 산 아이템도 보여요') +
-    '</small></div>' +
-    '<button class="switch' +
-    (S.ownedOnly ? ' on' : '') +
-    '" onclick="toggleOwned()" aria-label="보유한 아이템만 보기"><i></i></button>' +
-    '</div>';
-
-  var cats = '';
-  for (var i = 0; i < SLOTS.length; i++) {
-    var sl = SLOTS[i];
-    cats +=
-      '<button class="cat' +
-      (S.cat === sl.id ? ' on' : '') +
-      '" onclick="pickCat(\'' +
-      sl.id +
-      '\')">' +
-      ic(sl.icon, 19) +
-      sl.name +
-      '</button>';
-  }
-  cats +=
-    '<button class="cat' +
-    (S.cat === 'set' ? ' on' : '') +
-    '" onclick="pickCat(\'set\')">' +
-    ic('gift', 19) +
-    '세트</button>';
-  cats = '<div class="catbar">' + cats + '</div>';
-
-  var body;
-  if (S.cat === 'set') {
-    body = '';
-    for (var j = 0; j < SETS.length; j++) body += setCard(SETS[j]);
-  } else {
-    var list = slotItems(S.cat),
-      cards = '',
-      shown = 0;
-    for (var k = 0; k < list.length; k++) {
-      var it = list[k];
-      if (S.ownedOnly && !owned(it.id)) continue;
-      cards += itemCard(it);
-      shown++;
-    }
-    body = cards
-      ? '<div class="itemgrid">' + cards + '</div>'
-      : '<div class="empty" style="padding:26px 12px"><span class="em">🧺</span><b>아직 산 아이템이 없어요</b><p>토글을 끄면 이 칸의 모든 아이템을 볼 수 있어요.</p></div>';
-  }
-
-  return stage + row + cats + body;
+  const look = S.preview;
+  const chosen = choice() || catById(S.lastFit) || setById(S.lastFit);
+  const preview = !sameLook(look, equipSet());
+  const caption = chosen ? chosen.name : animalNameOf(look);
+  const tabs = [
+    SLOTS[0],
+    { id: 'set', name: '세트', icon: 'gift' },
+    ...SLOTS.slice(4),
+    ...SLOTS.slice(1, 4),
+  ];
+  const cats = tabs
+    .map(
+      ({ id, name, icon }) =>
+        `<button id="slot-${id}" aria-pressed="${S.cat === id}" onclick="pickCat('${id}')">${ic(icon, 17)}${name}</button>`
+    )
+    .join('');
+  const sets = S.cat === 'set';
+  const list = (sets ? SETS : slotItems(S.cat)).filter((it) => !S.ownedOnly || hasProduct(it));
+  const cards = list.map(sets ? setCard : itemCard).join('');
+  return `<section class="boutique">
+    <div class="fit-dock">
+      <div class="fitting">
+        <div class="fit-tag">Lv.${vocaLevel()} · ${esc(ANIMAL_NAME[animalKeyOf(look)])}</div>
+        <button class="fit-pet" aria-label="${esc(animalNameOf(look))}에게 인사하기" onclick="mascotShock('.fit-pet .mascot-svg')">${mascotSVG(210, look)}</button>
+        <div class="fit-title" aria-live="polite"><b>${esc(caption)}</b><span>${preview ? '미리보기' : '착용 중'}</span></div>
+        <div class="fit-tools">
+          <button id="fit-back" onclick="previewUndo()" aria-label="되돌리기" ${S.previewStack.length ? '' : 'disabled'}>${ic('undo', 19)}</button>
+          <button id="fit-reset" onclick="previewReset()" aria-label="저장된 착용 모습으로 초기화">${ic('refresh', 19)}</button>
+        </div>
+      </div>
+      <div class="fit-tabs" role="group" aria-label="상품 분류">${cats}</div>
+    </div>
+    <div class="fit-bar"><strong>${sets ? '세트' : slotMeta(S.cat).name} <small>${list.length}</small></strong>
+      <button id="fit-owned" aria-pressed="${!!S.ownedOnly}" onclick="toggleOwned()"><i>${S.ownedOnly ? '✓' : ''}</i>보유한 상품만</button>
+    </div>
+    ${cards ? `<div class="fit-list ${sets ? 'sets' : ''}">${cards}</div>` : `<div class="empty"><b>보유한 상품이 없어요</b><button onclick="toggleOwned()">모든 상품 보기</button></div>`}
+  </section>`;
 }
-
-function pickCat(id) {
-  S.cat = id;
-  S.selSet = '';
-  S.selItem = '';
-  render();
+function productArt(it) {
+  if (GARMENT_DRAW[it.slot]) return garmentSVG(it);
+  const face = ['eyes', 'mouth'].includes(it.slot);
+  const look = withProduct(emptyPreview(S.preview.animal), it);
+  if (face) look.body = S.preview.body;
+  const art = mascotSVG(112, look, true);
+  return face ? art.replace(/viewBox="[^"]+"/, 'viewBox="-225 121 450 377"') : art;
 }
-
+function priceBadge(it) {
+  if (hasProduct(it))
+    return wearing(it) ? '<span class="fit-on">✓ 장착 중</span>' : '<span class="fit-have">✓ 보유</span>';
+  return `<span class="fit-price">${coinSVG(14)} ${it.price} 골드</span>`;
+}
 function itemCard(it) {
-  var own = owned(it.id),
-    sel = S.selItem === it.id;
-  var onNow = equipOf(it.slot) === it.id;
-  var look = {};
-  for (var k in S.preview) if (S.preview.hasOwnProperty(k)) look[k] = S.preview[k];
-  look[it.slot] = it.id;
-  var price = own
-    ? onNow
-      ? '<span class="pr own">장착 중</span>'
-      : '<span class="pr own">보유</span>'
-    : '<span class="pr' + (sel ? '' : ' lock') + '">' + coinSVG(10) + ' ' + it.price + '</span>';
-  return (
-    '<button class="itemcard' +
-    (sel ? ' sel' : '') +
-    (own ? '' : ' locked') +
-    '" onclick="selectItem(\'' +
-    it.id +
-    '\')">' +
-    (onNow ? '<span class="tick">✓</span>' : '') +
-    '<div class="ic">' +
-    mascotSVG(62, look, true) +
-    '</div>' +
-    '<h4>' +
-    esc(it.name) +
-    '</h4>' +
-    price +
-    '</button>'
-  );
+  return `<button class="fit-product" id="fit-${it.id}" aria-pressed="${S.selItem === it.id}" onclick="selectItem('${it.id}')">
+    <span class="fit-art">${productArt(it)}</span><b>${esc(it.name)}</b>${priceBadge(it)}</button>`;
 }
-
 function setCard(st) {
-  var own = LS.get('vl.item.' + st.id) === '1';
-  var sel = S.selSet === st.id;
-  var look = emptyPreview(),
-    chips = '';
-  for (var i = 0; i < st.pieces.length; i++) {
-    var p = catById(st.pieces[i]);
-    if (!p) continue;
-    look[p.slot] = p.id;
-    chips += '<span class="piece' + (owned(p.id) ? ' own' : '') + '">' + esc(p.name) + '</span>';
-  }
-  return (
-    '<button class="setcard' +
-    (sel ? ' sel' : '') +
-    '" onclick="selectSet(\'' +
-    st.id +
-    '\')">' +
-    '<div class="sic">' +
-    mascotSVG(72, look, true) +
-    '</div>' +
-    '<div class="sb"><h4>' +
-    esc(st.name) +
-    (own ? ' <span class="piece own">보유</span>' : '') +
-    '</h4>' +
-    '<p>' +
-    esc(st.desc) +
-    '</p>' +
-    '<div class="piecechips">' +
-    chips +
-    '</div>' +
-    '<div class="pr">' +
-    (own ? '전체 장착하기' : coinSVG(12) + ' ' + st.price + ' 골드') +
-    '</div>' +
-    '</div></button>'
-  );
+  const chips = piecesOf(st)
+    .map(
+      (p) =>
+        `<span class="fit-mini ${owned(p.id) ? 'have' : ''}" title="${esc(p.name)}" aria-label="${esc(p.name)} ${owned(p.id) ? '보유' : '미보유'}" role="img">${productArt(p)}<i>${owned(p.id) ? '✓' : '+'}</i></span>`
+    )
+    .join('');
+  return `<button class="fit-product" id="fit-${st.id}" aria-pressed="${S.selSet === st.id}" onclick="selectSet('${st.id}')">
+   <span class="fit-art">${mascotSVG(154, withProduct(S.preview, st), true)}</span>
+   <span class="set-copy"><b>${esc(st.name)}</b><small>${esc(st.desc)}</small><span class="fit-pieces">${chips}</span>${priceBadge(st)}</span></button>`;
 }
-
-function selectSet(id) {
-  var st = setById(id);
-  if (!st) return;
-  var look = emptyPreview();
-  for (var i = 0; i < st.pieces.length; i++) {
-    var p = catById(st.pieces[i]);
-    if (p) look[p.slot] = p.id;
-  }
-  S.previewStack.push(JSON.stringify(S.preview));
-  S.preview = look;
-  S.selSet = id;
-  S.selItem = '';
-  render();
-}
-
 function shopCta() {
   if (S.shopTab !== 'char') return '';
-  if (S.selSet) {
-    var st = setById(S.selSet);
-    if (!st) return '';
-    var ownSet = LS.get('vl.item.' + st.id) === '1';
-    return (
-      '<div class="ctabar">' +
-      '<div class="nm"><b>' +
-      esc(st.name) +
-      '</b><small>' +
-      (ownSet
-        ? '모든 조각을 함께 입혀요'
-        : coinSVG(12) + ' ' + st.price + ' 골드 · 조각 ' + st.pieces.length + '개') +
-      '</small></div>' +
-      (ownSet
-        ? '<button class="btn-main" onclick="wearSet(\'' + st.id + '\')">전체 장착</button>'
-        : '<button class="btn-main" onclick="askBuy(\'set\',\'' + st.id + '\')">세트 구매</button>') +
-      '</div>'
-    );
-  }
-  if (!S.selItem) {
-    return '<div class="ctabar"><div class="nm"><b>아이템을 눌러 미리 입혀 보세요</b><small>마음에 들면 골드 코인으로 살 수 있어요</small></div></div>';
-  }
-  var it = catById(S.selItem);
-  if (!it) return '';
-  var own = owned(it.id),
-    on = equipOf(it.slot) === it.id;
-  if (it.slot === 'animal' && own && on) {
-    return (
-      '<div class="ctabar"><div class="nm"><b>' +
-      esc(it.name) +
-      '</b><small>지금 이 캐릭터와 함께하고 있어요</small></div></div>'
-    );
-  }
-  var right;
-  if (!own)
-    right =
-      '<button class="btn-main" onclick="askBuy(\'item\',\'' +
-      it.id +
-      '\')">' +
-      coinSVG(14) +
-      ' ' +
-      it.price +
-      ' 골드 구매</button>';
-  else if (on)
-    right = '<button class="btn-main ghost" onclick="unequipItem(\'' + it.id + '\')">착용 해제</button>';
-  else right = '<button class="btn-main" onclick="equipItem(\'' + it.id + '\')">장착하기</button>';
-  return (
-    '<div class="ctabar">' +
-    '<div class="nm"><b>' +
-    esc(it.name) +
-    '</b><small>' +
-    (slotMeta(it.slot) ? slotMeta(it.slot).name + ' · ' : '') +
-    (own ? (on ? '지금 착용 중' : '보유한 아이템') : coinSVG(11) + ' ' + it.price + ' 골드') +
-    '</small></div>' +
-    right +
-    '</div>'
-  );
+  const it = choice();
+  if (!it)
+    return '<div class="ctabar"><div class="nm"><b>상품을 눌러 미리 입혀 보세요</b><small>구매하거나 장착하면 저장돼요.</small></div></div>';
+  const set = !!it.pieces,
+    own = hasProduct(it),
+    on = wearing(it);
+  const target = withProduct(equipSet(), it);
+  const label = own ? (on ? '착용 해제' : set ? '전체 장착' : '장착하기') : set ? '세트 구매' : '구매하기';
+  const action = own
+    ? (set ? (on ? 'unwearSet' : 'wearSet') : on ? 'unequipItem' : 'equipItem') + `('${it.id}')`
+    : `askBuy('${set ? 'set' : 'item'}','${it.id}')`;
+  const hide = on && it.id === defaultEquip(it.slot);
+  return `<div class="ctabar"><div class="nm"><b>${esc(it.name)}</b><small>${priceBadge(it)}${!sameLook(S.preview, target) ? ' · ' + esc(ANIMAL_NAME[animalKeyOf(target)]) + '에 적용' : ''}</small></div>
+    ${hide ? '' : `<button id="fit-action" class="btn-main ${on ? 'ghost' : ''}" onclick="${action}">${label}</button>`}</div>`;
 }
 
-function wearSet(id) {
-  var st = setById(id);
-  if (!st) return;
-  for (var i = 0; i < st.pieces.length; i++) {
-    var p = catById(st.pieces[i]);
-    if (!p || !owned(p.id)) continue;
-    setEquip(p.slot, p.id);
-    S.preview[p.slot] = p.id;
+function purchaseProduct() {
+  return S.buyKind === 'set' ? setById(S.buyId) : S.buyKind === 'item' ? catById(S.buyId) : null;
+}
+function purchaseSheet() {
+  const it = purchaseProduct();
+  if (!it) return '';
+  const target = withProduct(equipSet(), it);
+  const extras = !sameLook(S.preview, target);
+  const duplicate = piecesOf(it).filter((p) => owned(p.id));
+  const balance = getGems() - it.price;
+  return `<div class="sheet-bg" onclick="closeSheetBg()"><div role="dialog" aria-modal="true" aria-labelledby="buy-title" class="sheet buy-sheet" onclick="event.stopPropagation()">
+   <h3 id="buy-title">${esc(it.name)} 구매</h3>
+   <div class="buy-preview">${mascotSVG(146, target, true)}</div>
+   <b>구매 후 · ${esc(animalNameOf(target))}</b>
+   ${extras ? `<p class="buy-note">${S.preview.animal !== target.animal ? '미리 본 동물(' + esc(animalNameOf(S.preview)) + ')은 포함되지 않아요. ' : ''}저장된 착용 모습에 선택한 상품만 적용해요.</p>` : ''}
+   ${
+     it.pieces
+       ? `<p class="hint">${piecesOf(it)
+           .map((p) => esc(p.name))
+           .join(' · ')}</p>`
+       : ''
+   }
+   ${duplicate.length ? `<p class="buy-note">이미 보유한 상품은 ${duplicate.map((p) => esc(p.name)).join(', ')}예요. 중복 구성품 차감 없이 ${it.price} 골드 전액을 지불해요.</p>` : ''}
+   <p class="buy-price">${coinSVG(16)} ${getGems()} − ${it.price} = ${balance < 0 ? -balance + ' 골드 부족' : balance + ' 골드'}</p>
+   <div class="buy-actions"><button id="buy-cancel" class="btn-main ghost" onclick="closeSheet()">취소</button><button id="buy-confirm" class="btn-main" ${balance < 0 ? 'disabled' : ''} onclick="confirmBuy()">${it.price} 골드 구매</button></div>
+   </div></div>`;
+}
+function confirmBuy() {
+  if (S.sheet !== 'buy') return;
+  const it = purchaseProduct();
+  if (!it || hasProduct(it)) return closeSheet();
+  if (getGems() < it.price) return toast('골드가 부족해요');
+  if (!sameLook(S.buyBase, equipSet())) return closeSheet();
+  // LS deliberately tolerates blocked storage. Verify the grant and debit
+  // together so quota errors cannot consume a user's balance.
+  const keys = [...new Set([it, ...piecesOf(it)].map((p) => 'vl.item.' + p.id))];
+  const before = keys.map((key) => LS.get(key));
+  const balance = getGems() - it.price;
+  for (const key of keys) LS.set(key, '1');
+  const granted = keys.every((key) => LS.get(key) === '1');
+  if (granted) setGems(balance);
+  if (!granted || getGems() !== balance) {
+    keys.forEach((key, i) => (before[i] === null ? LS.del(key) : LS.set(key, before[i])));
+    return toast('저장 공간을 확인해 주세요. 구매를 취소했어요.');
   }
-  render();
-  toast(st.name + ' 장착 완료!');
+  S.sheet = S.buyKind = S.buyId = '';
+  LS.set('vl.flag.buy', todayStr());
+  applyProduct(it);
+  toast(it.name + ' 구매 완료! 바로 장착했어요');
+}
+function syncFitting() {
+  if (S.screen !== 'shop') return;
+  const dock = document.querySelector('.fit-dock');
+  if (!dock) return;
+  const cut = Math.max(0, dock.offsetHeight - 160);
+  const shift = Math.min(cut, Math.max(0, -dock.getBoundingClientRect().top));
+  dock.style.setProperty('--lift', shift + 'px');
+  dock.classList.toggle('compact', shift > cut * 0.58);
+}
+function restoreShop(tabScroll, focusId) {
+  const bar = document.querySelector('.fit-tabs');
+  if (!bar) return;
+  bar.scrollLeft = tabScroll;
+  const tab = bar.querySelector('[aria-pressed=true]');
+  if (tab) {
+    const edge = tab.getBoundingClientRect(),
+      box = bar.getBoundingClientRect();
+    if (edge.left < box.left || edge.right > box.right)
+      bar.scrollLeft += edge.left - box.left - (box.width - edge.width) / 2;
+  }
+  syncFitting();
+  const buy = S.sheet === 'buy';
+  for (const el of document.querySelectorAll('.shopwrap,.ctabar')) el.inert = buy;
+  const focus = document.getElementById(buy ? 'buy-cancel' : focusId);
+  if (focus && !focus.disabled) focus.focus({ preventScroll: true });
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('scroll', syncFitting, { passive: true });
+  window.addEventListener('resize', syncFitting);
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && S.sheet === 'buy') closeSheet();
+  });
 }
 
 /* ---------------- 테마 탭 ---------------- */

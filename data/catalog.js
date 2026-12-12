@@ -6,7 +6,7 @@ var SLOTS = [
   { id: 'mouth', name: '표정', icon: 'mouth' },
   { id: 'hat', name: '모자', icon: 'hat' },
   { id: 'cloth', name: '의상', icon: 'shirt' },
-  { id: 'back', name: '등', icon: 'wing' },
+  { id: 'back', name: '등 장식', icon: 'wing' },
   { id: 'hand', name: '소품', icon: 'hand' },
   { id: 'scene', name: '배경', icon: 'sun' },
 ];

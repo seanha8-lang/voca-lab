@@ -180,6 +180,9 @@ function dictHTML() {
 
 /* ---------------- 시트 · 모달 ---------------- */
 function askBuy(kind, id) {
+  const product = kind === 'set' ? setById(id) : kind === 'item' ? catById(id) : null;
+  if (!product || hasProduct(product) || S.sheet === 'buy') return;
+  S.buyBase = equipSet();
   S.buyKind = kind;
   S.buyId = id;
   S.sheet = 'buy';
@@ -212,12 +215,17 @@ function sheetHTML() {
   }
   if (S.sheet === 'user_prof' && S.profRow) {
     var pr = S.profRow;
-    var pAv = mascotSVG(78, {
-      animal: pr.avatar || 'animal_duck',
-      body: 'body_natural',
-      eyes: 'eyes_default',
-      mouth: 'mouth_default',
-    });
+    var pAv = mascotSVG(
+      78,
+      pr.me
+        ? equipSet()
+        : {
+            animal: pr.avatar || 'animal_duck',
+            body: 'body_natural',
+            eyes: 'eyes_default',
+            mouth: 'mouth_default',
+          }
+    );
     var rec = profRecord(pr.nickname);
     var recTxt = rec.total
       ? '나와의 전적: ' + rec.w + '승 ' + rec.l + '패' + (rec.d ? ' ' + rec.d + '무' : '')
@@ -378,72 +386,7 @@ function sheetHTML() {
       '</div></div>'
     );
   }
-  if (S.sheet === 'buy') {
-    if (S.buyKind === 'set') {
-      var st = setById(S.buyId);
-      if (!st) return '';
-      var look = emptyPreview();
-      for (var i = 0; i < st.pieces.length; i++) {
-        var pp = catById(st.pieces[i]);
-        if (pp) look[pp.slot] = pp.id;
-      }
-      return (
-        '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
-        '<div style="display:flex;justify-content:center;margin-bottom:4px">' +
-        mascotSVG(112, look, true) +
-        '</div>' +
-        '<h3 style="text-align:center">' +
-        esc(st.name) +
-        '</h3>' +
-        '<p class="hint" style="text-align:center">' +
-        coinSVG(14) +
-        ' ' +
-        st.price +
-        ' 골드 · 지금 ' +
-        getGems() +
-        '개 보유' +
-        ' · 조각 ' +
-        st.pieces.length +
-        '개를 한 번에 사요</p>' +
-        '<button class="btn-main" onclick="confirmBuy()">' +
-        coinSVG(15) +
-        ' ' +
-        st.price +
-        ' 골드로 사고 입히기</button>' +
-        '<button class="btn-main ghost" style="margin-top:8px" onclick="closeSheet()">취소</button>' +
-        '</div></div>'
-      );
-    }
-    var it = catById(S.buyId);
-    if (!it) return '';
-    var opt = {};
-    for (var k in S.preview || {}) if (S.preview.hasOwnProperty(k)) opt[k] = S.preview[k];
-    opt[it.slot] = it.id;
-    return (
-      '<div class="sheet-bg" onclick="closeSheetBg()"><div class="sheet" onclick="event.stopPropagation()">' +
-      '<div style="display:flex;justify-content:center;margin-bottom:4px">' +
-      mascotSVG(118, opt, true) +
-      '</div>' +
-      '<h3 style="text-align:center">' +
-      esc(it.name) +
-      '</h3>' +
-      '<p class="hint" style="text-align:center">' +
-      coinSVG(14) +
-      ' ' +
-      it.price +
-      ' 골드 · 지금 ' +
-      getGems() +
-      '개 보유</p>' +
-      '<button class="btn-main" onclick="confirmBuy()">' +
-      coinSVG(15) +
-      ' ' +
-      it.price +
-      (it.slot === 'animal' ? ' 골드로 사고 함께하기' : ' 골드로 사고 장착하기') +
-      '</button>' +
-      '<button class="btn-main ghost" style="margin-top:8px" onclick="closeSheet()">취소</button>' +
-      '</div></div>'
-    );
-  }
+  if (S.sheet === 'buy') return purchaseSheet();
   if (S.sheet === 'theme') {
     var t = themeById(S.themeId);
     if (!t) return '';
@@ -492,62 +435,4 @@ function sheetHTML() {
     );
   }
   return '';
-}
-
-function confirmBuy() {
-  if (!S.buyId || owned(S.buyId)) {
-    closeSheet();
-    return;
-  }
-  if (S.buyKind === 'set') {
-    var st = setById(S.buyId);
-    if (!st) {
-      S.sheet = '';
-      render();
-      return;
-    }
-    if (getGems() < st.price) {
-      toast('골드 코인이 ' + (st.price - getGems()) + '개 부족해요');
-      return;
-    }
-    setGems(getGems() - st.price);
-    LS.set('vl.item.' + st.id, '1');
-    for (var i = 0; i < st.pieces.length; i++) {
-      var p = catById(st.pieces[i]);
-      if (!p) continue;
-      LS.set('vl.item.' + p.id, '1');
-      setEquip(p.slot, p.id);
-      S.preview[p.slot] = p.id;
-    }
-    LS.set('vl.flag.buy', todayStr());
-    S.sheet = '';
-    S.buyId = '';
-    S.buyKind = '';
-    S.selSet = st.id;
-    render();
-    toast(st.name + ' 구매 완료! 바로 입혔어요');
-    return;
-  }
-  var it = catById(S.buyId);
-  if (!it) {
-    S.sheet = '';
-    render();
-    return;
-  }
-  if (getGems() < it.price) {
-    toast('골드 코인이 ' + (it.price - getGems()) + '개 부족해요');
-    return;
-  }
-  setGems(getGems() - it.price);
-  LS.set('vl.item.' + it.id, '1');
-  setEquip(it.slot, it.id);
-  S.preview[it.slot] = it.id;
-  LS.set('vl.flag.buy', todayStr());
-  S.sheet = '';
-  S.buyId = '';
-  S.buyKind = '';
-  render();
-  toast(
-    it.slot === 'animal' ? it.name + ' 구매 완료! 이제 함께해요' : it.name + ' 구매 완료! 바로 장착했어요'
-  );
 }

@@ -36,6 +36,10 @@
 .species-otter .pet-right {
   --lift: 40deg;
 }
+/* Let a raised wand clear the eyes during the greeting and jump. */
+.mascot-svg:not(.species-otter) .pet-right:has(.pet-prop) {
+  --lift: -11deg;
+}
 .pet-tail {
   transform-origin: 97px 678px;
 }

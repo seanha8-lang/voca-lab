@@ -30,7 +30,7 @@ function mascotShock(sel) {
   }, 980);
 }
 // Coordinates follow the full-size design sheet, centered on each face.
-// Wardrobe artwork uses the original 120-unit grid. Anchors map it to each rig.
+// Each anchor is [x, y, scale, rotation, optional vertical scale] in mascot units.
 const RIGS = {
   duck: {
     eye: 323,

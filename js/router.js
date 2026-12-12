@@ -24,7 +24,12 @@ function view() {
 function render() {
   var app = document.getElementById('app');
   if (!app) return;
+  const shop = S.screen === 'shop' && S.shopTab === 'char';
+  const tabScroll = shop ? app.querySelector('.fit-tabs')?.scrollLeft || 0 : 0;
+  let focusId = shop ? document.activeElement?.id : '';
+  if (focusId === 'buy-cancel' || focusId === 'buy-confirm') focusId = 'fit-action';
   app.innerHTML = view() + sheetHTML() + dictHTML();
+  if (shop) restoreShop(tabScroll, focusId);
   afterRender();
   saveLesson();
 }

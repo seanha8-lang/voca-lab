@@ -317,12 +317,14 @@ function lgRows(L) {
     var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
     var av = mascotSVG(
       34,
-      {
-        animal: r.avatar || 'animal_duck',
-        body: 'body_natural',
-        eyes: 'eyes_default',
-        mouth: 'mouth_default',
-      },
+      r.me
+        ? equipSet()
+        : {
+            animal: r.avatar || 'animal_duck',
+            body: 'body_natural',
+            eyes: 'eyes_default',
+            mouth: 'mouth_default',
+          },
       true
     );
     s +=

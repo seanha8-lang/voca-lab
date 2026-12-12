@@ -128,11 +128,10 @@ function equipSet() {
   for (var i = 0; i < SLOTS.length; i++) o[SLOTS[i].id] = equipOf(SLOTS[i].id);
   return o;
 }
-function emptyPreview() {
+function emptyPreview(animal = equipOf('animal')) {
   var o = {};
   for (var i = 0; i < SLOTS.length; i++) o[SLOTS[i].id] = defaultEquip(SLOTS[i].id);
-  var cur = equipOf('animal');
-  if (cur) o.animal = cur; /* 지금 키우는 동물은 그대로 두고 옷만 벗겨 봐요 */
+  if (animal) o.animal = animal; /* 지금 키우는 동물은 그대로 두고 옷만 벗겨 봐요 */
   return o;
 }
 /* ---------------- 테마 · 화면 모드 ---------------- */
