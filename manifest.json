@@ -2,11 +2,12 @@
   "name": "보카 랩",
   "short_name": "보카 랩",
   "description": "한국인을 위한 영어 어휘·문법·오늘의 표현 학습 앱",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F5FC",
+  "background_color": "#F5F6FC",
   "theme_color": "#6C4DF6",
   "icons": [
     {

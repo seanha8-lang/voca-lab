@@ -1,0 +1,394 @@
+function findQ(type, id) {
+  return BANKS[type] && typeof id === 'string' && id.startsWith(type) ? BY_ID[id] || null : null;
+}
+
+function learnerProfile() {
+  return {
+    target: LEARNING.levels[prefLevel()] || 6,
+    purposes: new Set(LEARNING.purposes[prefPurpose()] || []),
+    topics: new Set(prefTopics().flatMap((t) => LEARNING.topics[t] || [])),
+  };
+}
+
+function recommendation(type, q, profile) {
+  const last = LS.get(doneKey(type, q.id));
+  const attempts = attGet(type, q.id);
+  const wrongRate = attempts.n / Math.max(1, attempts.o + attempts.n);
+  const age = last ? Math.max(0, Math.round((Date.parse(todayStr()) - Date.parse(last)) / 86400000)) : 30;
+  const record = srsGet(type, q.id);
+  const review =
+    record && record.due <= todayStr()
+      ? 1
+      : 0.5 * wrongRate + 0.25 * Math.min(1, attempts.n / 4) + 0.25 * Math.min(1, age / 30);
+  const level = Math.max(0, 1 - Math.abs((parseInt(q.level, 10) || 5) - profile.target) / 8);
+  const tags = [q.id, type, type === 'e' ? 'expression' : qPack(type, q)];
+  const purpose = Number(tags.some((tag) => profile.purposes.has(tag)));
+  const topic = Number(tags.some((tag) => profile.topics.has(tag)));
+  const w = LEARNING.weights;
+  return review * w.review + level * w.level + purpose * w.purpose + topic * w.topic;
+}
+
+function rankedItems(type, pack = 'all') {
+  const profile = learnerProfile();
+  return BANKS[type]
+    .filter((q) => pack === 'all' || qPack(type, q) === pack)
+    .map((q) => {
+      const last = LS.get(doneKey(type, q.id));
+      const seenToday = last === todayStr() || srsGet(type, q.id)?.d === todayStr();
+      return {
+        id: q.id,
+        type,
+        rep: !!last,
+        priority: seenToday ? 2 : Number(!!last),
+        score: recommendation(type, q, profile),
+      };
+    })
+    .sort((a, b) => a.priority - b.priority || b.score - a.score)
+    .map(({ id, type, rep }) => ({ id, type, rep }));
+}
+
+function buildSet(type, review = false) {
+  const pack = packOf(type);
+  const due = srsDueIds(type).filter((r) => pack === 'all' || qPack(type, findQ(type, r.id)) === pack);
+  if (review) return due.slice(0, goalV());
+  const used = new Set(due.map((r) => r.id));
+  return due.concat(rankedItems(type, pack).filter((q) => !used.has(q.id))).slice(0, goalV());
+}
+
+function buildDaily(limit = goalV(), due = srsDueIds()) {
+  if (limit <= 0) return [];
+  const goal = goalV(),
+    mix = LEARNING.mix[goal];
+  const reserved = new Set(due.map((r) => r.id));
+  const queue = due.slice(0, Math.min(limit, goal - mix.length));
+  if (queue.length >= limit) return queue;
+  const included = queue.length;
+  const pools = {};
+  for (const type of Object.keys(BANKS)) {
+    pools[type] = rankedItems(type).filter(
+      (r) => !reserved.has(r.id) && !isDoneToday(type, r.id) && srsGet(type, r.id)?.d !== todayStr()
+    );
+  }
+  // When reviews are scarce fill their slots with fresh questions.
+  const order = mix + 'vgvv'.repeat(5);
+  for (const type of order) {
+    if (queue.length >= limit) break;
+    const pool = pools[type];
+    const fresh = Object.values(pools).find((items) => items.length && !items[0].rep);
+    const next =
+      pool.length && !pool[0].rep
+        ? pool
+        : fresh || (pool.length ? pool : Object.values(pools).find((items) => items.length));
+    if (next) queue.push(next.shift());
+  }
+  return queue.concat(due.slice(included)).slice(0, limit);
+}
+
+function openDaily() {
+  const saved = savedLesson();
+  if (saved) return resumeLesson(saved);
+  const left = goalV() - dailyCount();
+  if (left <= 0) return go('summary');
+  startQueue('daily', buildDaily(left), { kind: 'daily' });
+}
+
+function startSet(type, bonus, opts = {}) {
+  startQueue(type, buildSet(type, opts.review), { bonus, kind: opts.review ? 'review' : type });
+}
+function startVocab() {
+  startSet('v');
+  dictTip();
+}
+function startExample() {
+  const due = srsDueIds('v').find((item) => item.id === 'v45');
+  startQueue('v', [due || { type: 'v', id: 'v45' }], { kind: 'example' });
+}
+function startGram() {
+  startSet('g');
+  dictTip();
+}
+function startSrsReview() {
+  startQueue('review', srsDueIds().slice(0, goalV()), { kind: 'review', bonus: reviewBonusToday() });
+}
+function startNextSet() {
+  if (S.resultType === 'e') return startExpr();
+  if (S.resultType === 'daily') return dailyCount() < goalV() ? openDaily() : goTab('learn');
+  if (S.resultType === 'review') return goTab('review');
+  startSet(S.resultType);
+}
+
+function startQueue(type, queue, opts = {}) {
+  if (!queue.length) return toast('지금 풀 수 있는 문제가 없어요');
+  S.q = queue.map((item) => ({ type, ...item }));
+  S.qi = 0;
+  S.kind = S.chMode ? 'challenge' : opts.kind || type;
+  S.resultType = type;
+  S.bonus = !!opts.bonus;
+  S.run = { ok: 0, no: 0, skipped: 0, gems: 0, pts: 0, learned: [], recovered: [], words: [] };
+  S.combo = 0;
+  S.sheet = '';
+  S.dict = '';
+  S.lessonDay = todayStr();
+  S.lesson = localUUID();
+  S.lessonStart = Date.now();
+  S.elapsed = 0;
+  S.reviewRun = S.kind === 'review' || S.kind === 'weak' || S.q.some((item) => item.srs);
+  if (S.kind !== 'trial') {
+    Analytics.track('lesson_started', lessonStats());
+    if (S.reviewRun) Analytics.track('review_started', lessonStats());
+  }
+  showQuestion();
+}
+function lessonStats() {
+  return {
+    lesson: S.lesson,
+    kind: S.kind,
+    total: S.q.length,
+    answered: S.run.ok + S.run.no,
+    duration: Math.round(lessonElapsed() / 1000),
+    review: S.reviewRun,
+  };
+}
+
+function showQuestion() {
+  const item = S.q[S.qi];
+  S.mode = item.type;
+  S.repeat = !!item.rep;
+  S.hint = 0;
+  S.typed = '';
+  S.fb = null;
+  S.gramFb = null;
+  S.showInfo = false;
+  S.alt = false;
+  S.picked = [];
+  S.screen = curQ().tiles ? 'gram' : 'vocab';
+  render();
+  scrollTop();
+}
+
+function nextQuestion() {
+  if (!S.fb && !S.gramFb) return;
+  if (S.kind === 'trial') return showPreferences();
+  if (++S.qi < S.q.length) return showQuestion();
+  LS.del(lessonKey(S.kind));
+  Analytics.track('lesson_completed', lessonStats());
+  if (S.reviewRun) Analytics.track('review_completed', lessonStats());
+  LS.set('vl.lastWords', JSON.stringify(S.run.words));
+  if (S.chMode) return chFinish();
+  S.screen = 'result';
+  sfxComplete();
+  render();
+  scrollTop();
+}
+
+const savedFields = [
+  'q',
+  'qi',
+  'mode',
+  'kind',
+  'lessonDay',
+  'lesson',
+  'resultType',
+  'run',
+  'combo',
+  'bonus',
+  'repeat',
+  'reviewRun',
+  'hint',
+  'typed',
+  'fb',
+  'gramFb',
+  'picked',
+  'alt',
+  'showInfo',
+  'screen',
+  'elapsed',
+];
+function lessonKey(kind) {
+  return 'vl.resume.' + kind;
+}
+function inLesson() {
+  return S.screen === 'vocab' || S.screen === 'gram';
+}
+function lessonElapsed() {
+  return S.elapsed + (S.lessonStart == null ? 0 : Math.max(0, Date.now() - S.lessonStart));
+}
+function pauseLesson() {
+  if (!inLesson()) return;
+  S.elapsed = lessonElapsed();
+  S.lessonStart = null;
+  saveLesson();
+}
+function activateLesson() {
+  updateDay();
+  if (inLesson() && S.lessonStart == null) S.lessonStart = Date.now();
+}
+function saveLesson() {
+  if (!inLesson() || S.chMode || S.kind === 'trial' || S.lessonDay !== todayStr()) return;
+  const data = { savedAt: Date.now() };
+  for (const field of savedFields) data[field] = S[field];
+  data.elapsed = lessonElapsed();
+  LS.set(lessonKey(S.kind), JSON.stringify(data));
+}
+function savedLesson() {
+  let newest = null;
+  for (const key of LS.keys('vl.resume.')) {
+    const data = readJSON(key);
+    if (
+      !data ||
+      data.lessonDay !== todayStr() ||
+      !Array.isArray(data.q) ||
+      !data.q[data.qi] ||
+      !data.q.every((item) => item && findQ(item.type, item.id))
+    ) {
+      LS.del(key);
+      continue;
+    }
+    if (!newest || newest.savedAt < data.savedAt) newest = data;
+  }
+  return newest;
+}
+function resumeLesson(data) {
+  for (const field of savedFields) S[field] = data[field];
+  S.lessonStart = Date.now();
+  S.chMode = null;
+  S.sheet = '';
+  S.dict = '';
+  render();
+  scrollTop();
+  if (S.fb || S.gramFb) scrollFB();
+}
+function leaveLesson() {
+  if (S.kind === 'trial') return skipOnboarding();
+  saveLesson();
+  Analytics.track('lesson_abandoned', lessonStats());
+  S.chMode = null;
+  goHome();
+}
+function updateDay() {
+  if (S.localDate === todayStr()) return false;
+  S.localDate = todayStr();
+  savedLesson();
+  if (inLesson() && !S.chMode && S.kind !== 'trial') {
+    Analytics.track('lesson_abandoned', lessonStats());
+    goHome();
+    toast('새로운 하루의 학습을 준비했어요');
+  } else if (['home', 'my', 'review', 'study', 'learn', 'summary', 'quests'].includes(S.screen)) render();
+  return true;
+}
+function answerMatches(q, value) {
+  if (!norm(value)) return false;
+  const models = q.answers ? q.answers.map((tokens) => tokens.join(' ')) : [q.answer];
+  return models.concat(q.acceptedAnswers || []).some((model) => norm(model) === norm(value));
+}
+
+function questionLabel(q) {
+  return q.expression || q.expr || q.tag || qWord(q);
+}
+
+function recordAnswer(q, feedback) {
+  const type = S.mode,
+    id = q.id;
+  const { ok, skipped } = feedback;
+  const previous = srsGet(type, id);
+  const before = activeOn(todayStr());
+  const wasWrong = previous ? previous.stage === 0 : !!LS.get('vl.note.' + id);
+  const learned = !LS.get(doneKey(type, id));
+  const fresh = !skipped && solve(type, id);
+  const repeat = !!previous || !learned;
+  const label = questionLabel(q);
+  const firstAttempt = previous?.d !== todayStr() && (fresh || (skipped && !isDoneToday(type, id)));
+  if (firstAttempt) {
+    attAdd(type, id, ok);
+    srsUpdate(type, id, ok);
+    if (!ok && !S.run.noteSaved) {
+      if (q.tiles) saveGramNote(q, feedback.val);
+      else saveVocabNote(q, feedback.val || '정답 확인');
+    }
+  }
+  if (!fresh) {
+    if (!ok && previous?.d === todayStr() && previous.stage > 0) srsUpdate(type, id, false);
+    return;
+  }
+  Analytics.active(before);
+  if (ok) bumpOk();
+  if (type === 'e' && !exprDone(id)) {
+    LS.set('vl.expr.done.' + id, todayStr());
+    LS.set('vl.expr.today', todayStr());
+  }
+  const expression = type === 'e' && S.kind === 'expression' && learned;
+  const base = expression ? 15 : repeat ? 1 : type === 'g' ? 4 : 3;
+  const gold = ok || expression ? rewardText(base) : 0;
+  const points = expression ? 20 : ok ? (repeat ? 4 : type === 'g' ? 12 : 10) : type === 'g' ? 3 : 2;
+  addGems(gold);
+  addPoints(points);
+  S.run.gems += gold;
+  S.run.pts += points;
+  feedback.gold = gold;
+  if (expression) postScore('expr');
+  else if (ok) postScore('answer', { fresh: true, combo: S.combo });
+  if (learned && type !== 'g') {
+    S.run.learned.push(label);
+    bump('new', todayStr());
+  }
+  if (wasWrong) {
+    bump('reviewed', todayStr());
+    if (ok) S.run.recovered.push(label);
+  }
+  const comboKey = 'vl.dc.' + todayStr() + '.combo';
+  LS.set(comboKey, Math.max(dayCount('combo', todayStr()), S.combo));
+  const journal = readJSON('vl.today', {});
+  if (journal.date !== todayStr()) {
+    Object.assign(journal, { date: todayStr(), learned: [], recovered: [], gold: 0 });
+  }
+  if (learned && type !== 'g') journal.learned.push(label);
+  if (wasWrong && ok) journal.recovered.push(label);
+  journal.gold += gold;
+  LS.set('vl.today', JSON.stringify(journal));
+  if (dailyCount() >= goalV() && LS.get('vl.goal.date') !== todayStr()) {
+    LS.set('vl.goal.date', todayStr());
+    Analytics.track('daily_goal_completed', { goal: goalV() });
+    feedback.goal = true;
+  }
+}
+
+function submitAnswer(value, skipped = false) {
+  if (!inLesson() || S.fb || S.gramFb) return;
+  if (updateDay() && !inLesson()) return;
+  const q = curQ(),
+    ok = !skipped && answerMatches(q, value);
+  const feedback = { ok, val: value, skipped, gold: 0 };
+  if (q.tiles) S.gramFb = feedback;
+  else S.fb = feedback;
+  S.run[skipped ? 'skipped' : ok ? 'ok' : 'no']++;
+  S.combo = ok ? S.combo + 1 : 0;
+  chMark(ok);
+  if (S.kind !== 'trial') {
+    if (S.mode !== 'g' && !skipped && !S.run.words.includes(q.id)) S.run.words.push(q.id);
+    // A standalone expression has two exercises but counts once, on completion.
+    if (S.kind !== 'expression') recordAnswer(q, feedback);
+    else if (S.qi !== S.q.length - 1 && !ok && !isDoneToday('e', q.id)) {
+      if (q.tiles) saveGramNote(q, value);
+      else saveVocabNote(q, value || '정답 확인');
+      S.run.noteSaved = true;
+    } else if (S.qi === S.q.length - 1) {
+      const unit = { ...feedback, ok: !S.run.no && !S.run.skipped, skipped: !!S.run.skipped };
+      recordAnswer(q, unit);
+      feedback.goal = unit.goal;
+      feedback.gold = unit.gold;
+    }
+    Analytics.track('question_answered', {
+      lesson: S.lesson,
+      item: q.id,
+      type: S.mode,
+      ok,
+      skip: skipped,
+      review: S.repeat,
+    });
+  }
+  if (ok) sfxCorrect();
+  else sfxWrong();
+  render();
+  scrollFB();
+  if (ok && autoSpeak()) speak(q.tiles ? q.model.split(' / ')[0] : qWord(q));
+}

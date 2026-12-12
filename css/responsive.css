@@ -1,0 +1,324 @@
+/* Navigation and secondary screens */
+.hub h1,
+.setup h1,
+.results h1 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  margin: 15px 0;
+}
+.hub h2,
+.setup h2,
+.quest-heading {
+  font-size: 17px;
+  margin: 20px 0 10px;
+}
+.hub h2:first-child,
+.setup h2:first-child {
+  margin-top: 0;
+}
+.row-link,
+.who {
+  background: var(--card);
+  border: 1px solid var(--line);
+  width: 100%;
+  margin: 10px 0;
+  gap: 12px;
+  padding: 15px 16px;
+  min-height: 60px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 680;
+}
+.row-link svg,
+.who svg {
+  color: var(--purple);
+  flex: none;
+}
+.row-link span,
+.who span {
+  flex: 1;
+}
+.row-link small,
+.who small {
+  display: block;
+  color: var(--ink3);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.row-link svg:last-child {
+  color: var(--ink3);
+}
+.who {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  font-size: 20px;
+}
+.talk-intro,
+.results {
+  text-align: center;
+}
+.talk-intro > svg,
+.speech-label {
+  color: var(--purple);
+}
+.talk-intro p {
+  font-size: 19px;
+  font-weight: 630;
+}
+.self-grade,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.self-grade b {
+  flex-basis: 100%;
+  font-size: 15px;
+}
+.choices button,
+.self-grade button,
+.skip-intro,
+.setup input {
+  flex: auto;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card2);
+  padding: 10px 12px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 600;
+}
+button[aria-pressed='true'] {
+  color: var(--purple);
+  border-color: var(--purple);
+  background: var(--purple-soft);
+}
+.skip-intro {
+  flex: none;
+  background: none;
+  border: 0;
+  color: var(--ink2);
+}
+.setup input {
+  width: 100%;
+  font-size: 16px;
+}
+summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--purple);
+  font-weight: 680;
+  cursor: pointer;
+}
+.iconbtn,
+.tt,
+.pchip,
+.keychip,
+.tool,
+.spk,
+.claim,
+.chip,
+.stage-tool,
+.link,
+.linkbtn,
+.lgbtn,
+.daychip,
+.explay,
+.packchip,
+.shop-tab,
+.stabs button,
+.cat,
+.tabs button,
+.btn-sm,
+.obprev,
+.qi,
+.inlinebtn,
+.opt {
+  min-height: 44px;
+  min-width: 44px;
+}
+.btn-main {
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  box-shadow: none;
+}
+.wrap .learn,
+.panel,
+.rvc,
+.stage,
+.exprcard {
+  border-radius: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.shoptabs button,
+.modetog button,
+.pk,
+.pwa-go,
+.pwa-x,
+.shopitem .buy,
+.shopitem .use,
+.rowbtns button,
+.ticketbtn,
+.lgform button,
+.chgo,
+.sheet button:not(.switch) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.lgava {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.who span,
+.solution,
+.qcard,
+.notehead,
+.qmeta,
+.brand-bar,
+.row-link {
+  overflow-wrap: anywhere;
+}
+.balance {
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .brand-bar strong {
+    font-size: 20px;
+  }
+  .brand-bar strong svg {
+    width: 25px;
+  }
+  .balance {
+    gap: 2px;
+  }
+}
+.switch:after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+.rvc-row,
+.qmeta,
+.panel-head,
+.lgnick,
+.lgform {
+  flex-wrap: wrap;
+}
+.rvc-row .go {
+  min-height: 44px;
+}
+.lgin {
+  min-width: 0;
+}
+.stage-mascot .mascot-svg {
+  height: 195px;
+}
+.quest .qico {
+  color: var(--purple);
+}
+.results .surface {
+  text-align: left;
+}
+.results p,
+.recap p {
+  margin: 6px 0 10px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.recap {
+  padding-top: 13px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.recap p {
+  max-height: 8em;
+  overflow: auto;
+}
+.results h1 {
+  margin: 0;
+}
+.results .primary {
+  margin-top: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 700px) {
+  .dashboard::before {
+    border-radius: 0 0 44px 44px;
+  }
+  .dashboard {
+    padding-inline: 26px;
+  }
+  .meadow {
+    width: calc(100% + 52px);
+  }
+  .sky {
+    padding-top: 10px;
+  }
+  .mascot-btn .mascot-svg {
+    height: min(34svh, 320px);
+  }
+}
+@media (max-height: 525px) {
+  .brand-bar {
+    min-height: 44px;
+  }
+  .sky {
+    padding: 0;
+  }
+  .hero-bubble {
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  .mascot-btn .mascot-svg {
+    height: clamp(76px, calc(100svh - 342px), 155px);
+  }
+  .daily {
+    padding: 10px 14px;
+  }
+  .daily progress {
+    margin: 6px 0;
+    height: 8px;
+  }
+  .daily-start {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .dashboard {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    align-items: center;
+  }
+  .dashboard > * {
+    grid-column: 1 / -1;
+  }
+  .dashboard .sky {
+    grid-column: 1;
+  }
+  .dashboard .daily {
+    grid-column: 2;
+  }
+  .mascot-btn .mascot-svg {
+    height: 130px;
+  }
+  .meadow {
+    display: none;
+  }
+}

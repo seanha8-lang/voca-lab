@@ -1,0 +1,216 @@
+.mascot-svg {
+  display: block;
+  margin: auto;
+  overflow: visible;
+}
+.pet-gasp,
+.surprised .pet-mouth {
+  display: none;
+}
+.surprised .pet-gasp {
+  display: block;
+}
+.pet-head {
+  transform-origin: 0 480px;
+}
+.pet-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pet-left {
+  transform-origin: -90px 520px;
+  --lift: 65deg;
+  --sway: 6deg;
+}
+.pet-right {
+  transform-origin: 90px 520px;
+  --lift: -23deg;
+  --sway: -9deg;
+}
+.species-penguin .pet-left {
+  --lift: 24deg;
+}
+.species-otter .pet-left {
+  --lift: -40deg;
+}
+.species-otter .pet-right {
+  --lift: 40deg;
+}
+.pet-tail {
+  transform-origin: 97px 678px;
+}
+.pet-pose {
+  transform-origin: 0 735px;
+}
+.wrong .pet-head {
+  transform: rotate(-10deg);
+}
+:is(.correct, .combo, .goal) :is(.pet-left, .pet-right) {
+  transform: rotate(var(--lift));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live.idle .pet-head {
+    animation: nod 5s ease-in-out infinite;
+  }
+  .live.idle .pet-torso {
+    transform-origin: 0 705px;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .live.idle .pet-eyes {
+    animation: blink 11.7s linear infinite;
+  }
+  .live .pet-tail {
+    animation: wag 2.5s ease-in-out infinite;
+  }
+  .live.idle :is(.pet-left, .pet-right) {
+    animation: flap 3.4s ease-in-out infinite;
+  }
+  .live.species-penguin.idle .pet-pose {
+    animation: waddle 5s ease-in-out infinite;
+  }
+  .live:is(.surprised, .welcome, .correct, .combo, .goal) .pet-jump {
+    animation: leap 0.72s ease-in-out;
+  }
+  .live:is(.combo, .goal) .pet-jump {
+    animation-iteration-count: 2;
+  }
+  .live:is(.combo, .goal) .pet-pose {
+    animation: twist 0.65s ease-in-out 2;
+  }
+  .live:is(.surprised, .welcome, .combo, .goal) :is(.pet-right, .pet-left) {
+    animation: wave 0.34s ease-in-out 3;
+  }
+  .live.species-otter:is(.surprised, .welcome, .combo, .goal) :is(.pet-right, .pet-left) {
+    animation: clap 0.35s ease-in-out 3;
+  }
+  .live.surprised .pet-eyes {
+    animation: wide 0.65s ease-out;
+  }
+  .live .pet-sparkles {
+    animation: pop 0.48s ease-out;
+  }
+  .live .pet-party rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fall 1.4s ease-out both;
+  }
+}
+@keyframes nod {
+  30% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+  70% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.018, 1.04);
+  }
+}
+@keyframes blink {
+  0%,
+  18%,
+  20%,
+  24%,
+  26%,
+  65%,
+  67%,
+  93%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  19%,
+  25%,
+  66%,
+  94% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes wag {
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes flap {
+  32%,
+  48% {
+    transform: rotate(var(--sway));
+  }
+  40%,
+  65% {
+    transform: rotate(0);
+  }
+}
+@keyframes waddle {
+  20% {
+    transform: rotate(3deg);
+  }
+  40% {
+    transform: rotate(-3deg);
+  }
+  60% {
+    transform: none;
+  }
+}
+@keyframes leap {
+  15% {
+    transform: translateY(10px);
+  }
+  45% {
+    transform: translateY(-55px);
+  }
+  82% {
+    transform: translateY(6px);
+  }
+}
+@keyframes wave {
+  50% {
+    transform: rotate(var(--lift));
+  }
+  0%,
+  100% {
+    transform: rotate(var(--sway));
+  }
+}
+@keyframes clap {
+  50% {
+    transform: rotate(calc(var(--sway) * -1.5));
+  }
+  0%,
+  100% {
+    transform: rotate(var(--lift));
+  }
+}
+@keyframes wide {
+  30% {
+    transform: scale(1.15, 1.28);
+  }
+}
+@keyframes twist {
+  30% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(330px) rotate(265deg);
+  }
+}
+.low-power
+  .live.idle:not(.surprised)
+  :is(.pet-pose, .pet-torso, .pet-head, .pet-left, .pet-right, .pet-tail) {
+  animation: none;
+}

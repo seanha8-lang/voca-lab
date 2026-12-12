@@ -1,0 +1,88 @@
+// Bump this version for each new static bundle. Separate caches per Pages project.
+const scope = self.registration.scope;
+const prefix = 'vocalab:' + scope + ':';
+const cacheName = prefix + 'v2.0.0';
+const assets = [
+  'index.html',
+  'icon-512.png',
+  'fonts/Inter.woff2',
+  'fonts/Pretendard.woff2',
+  'manifest.json',
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'css/tokens.css',
+  'css/base.css',
+  'css/components.css',
+  'css/learning.css',
+  'css/mascot.css',
+  'css/home.css',
+  'css/responsive.css',
+  'data/dictionary.js',
+  'data/vocabulary.js',
+  'data/grammar.js',
+  'data/expressions.js',
+  'data/speaking.js',
+  'data/catalog.js',
+  'js/storage.js',
+  'js/state.js',
+  'js/srs.js',
+  'js/audio.js',
+  'js/wardrobe.js',
+  'js/mascot.js',
+  'data/learning-config.js',
+  'js/analytics.js',
+  'js/learning-engine.js',
+  'js/rewards.js',
+  'js/speaking.js',
+  'js/views/learning.js',
+  'js/views/expressions.js',
+  'js/views/review.js',
+  'js/views/profile.js',
+  'js/views/shop.js',
+  'js/views/sheets.js',
+  'js/views/onboarding.js',
+  'js/api.js',
+  'js/views/league.js',
+  'js/views/home.js',
+  'js/router.js',
+  'js/app.js',
+];
+const shell = new Set(assets.map((path) => new URL(path, scope).href));
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(cacheName);
+      await cache.addAll([...shell].map((url) => new Request(url, { cache: 'reload' })));
+    })()
+  );
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((key) => key.startsWith(prefix) && key !== cacheName).map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+    })()
+  );
+});
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  const url = new URL(request.url);
+  let key = url.href;
+  if (request.mode === 'navigate') {
+    url.search = '';
+    url.hash = '';
+    if (url.href === scope || url.href === scope + 'index.html') key = scope + 'index.html';
+  }
+  // Never cache a runtime response, including URLs with user-specific parameters.
+  if (!shell.has(key)) return;
+  event.respondWith(
+    caches
+      .open(cacheName)
+      .then((cache) => cache.match(key))
+      .then((hit) => hit || fetch(request))
+  );
+});

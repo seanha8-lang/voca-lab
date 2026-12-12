@@ -1,0 +1,547 @@
+/* ---------------- 어휘 화면 ---------------- */
+function enHTML(q) {
+  if (q.type === 'choice') {
+    var raw = String(q.en || ''),
+      o = '',
+      i0 = 0,
+      mm,
+      rre = /\{@([^}]*)\}/g;
+    while ((mm = rre.exec(raw))) {
+      o += tapWords(raw.slice(i0, mm.index));
+      o +=
+        '<span class="target w-tap" data-w="' +
+        esc(mm[1]) +
+        '" tabindex="0" onclick="tapWord(event,this)" ' +
+        'onkeydown="tapKey(event,this)">' +
+        esc(mm[1]) +
+        '</span>';
+      i0 = mm.index + mm[0].length;
+    }
+    return o + tapWords(raw.slice(i0));
+  }
+  var parts = q.en.split('{}');
+  var before = tapWords(parts[0] || ''),
+    after = tapWords(parts[1] || '');
+  var mid;
+  if (S.fb) {
+    mid =
+      '<span class="blankdone w-tap" data-w="' +
+      esc(q.answer) +
+      '" tabindex="0" onclick="tapWord(event,this)" ' +
+      'onkeydown="tapKey(event,this)">' +
+      esc(q.answer) +
+      '</span>';
+  } else {
+    mid =
+      '<span class="blank"><input id="ansInput" class="ansinp" value="' +
+      esc(S.typed) +
+      '" style="width:' +
+      Math.max(5, q.answer.length + 1) +
+      'ch" placeholder="정답" autocomplete="off" autocapitalize="off" ' +
+      'autocorrect="off" spellcheck="false" enterkeyhint="done" ' +
+      'aria-label="영어 정답" onkeydown="if(!event.isComposing && event.key===\'Enter\'){checkVocab()}" ' +
+      'oninput="S.typed=this.value;saveLesson()"></span>';
+  }
+  return before + mid + after;
+}
+
+function koHTML(q) {
+  if (!q.hl) return esc(q.ko);
+  var i = q.ko.indexOf(q.hl);
+  if (i < 0) return esc(q.ko);
+  return esc(q.ko.slice(0, i)) + '<em>' + esc(q.hl) + '</em>' + esc(q.ko.slice(i + q.hl.length));
+}
+
+function choiceHTML(q) {
+  var letters = ['A', 'B', 'C', 'D', 'E'];
+  var s = '<div class="opts">';
+  for (var i = 0; i < q.options.length; i++) {
+    var cls = 'opt',
+      dis = '';
+    if (S.fb) {
+      dis = ' disabled';
+      if (norm(q.options[i]) === norm(q.answer)) cls += ' ok';
+      else if (S.fb.val && norm(q.options[i]) === norm(S.fb.val)) cls += ' no';
+    }
+    s +=
+      '<button class="' +
+      cls +
+      '"' +
+      dis +
+      ' onclick="pickOption(' +
+      i +
+      ')">' +
+      '<span class="key">' +
+      letters[i] +
+      '</span>' +
+      esc(q.options[i]) +
+      '</button>';
+  }
+  return s + '</div>';
+}
+
+function rewardText(base) {
+  var m = goldMul() * (S.bonus ? 2 : 1);
+  return base * m;
+}
+
+function maskAlt(alt, ans, word) {
+  var s = String(alt || '');
+  var targets = [ans, word],
+    i;
+  for (i = 0; i < targets.length; i++) {
+    var t = String(targets[i] || '').trim();
+    if (!t || t.length < 2) continue;
+    var escRe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('\\b' + escRe + '(?:s|es|ed|d|ing)?\\b', 'gi');
+    s = s.replace(re, '____');
+  }
+  return s;
+}
+function lessonHeader(q) {
+  const trial = S.kind === 'trial';
+  const progress = (S.qi + Number(!!(S.fb || S.gramFb))) / S.q.length;
+  const type = { v: '어휘', g: '문법', e: '실전 표현' }[S.mode];
+  const context =
+    S.mode === 'e'
+      ? q.sit
+      : S.mode === 'g'
+        ? q.tag
+        : q.situation || q.src?.replace('[어휘 출처] ', '') || PACK_LABEL[qPack('v', q)];
+  return `<div class="qbg"><main class="wrap nonav">
+    <div class="qtop">
+      <button class="iconbtn" onclick="leaveLesson()" aria-label="그만두기">${ic('reset', 20)}</button>
+      <div class="qprog"><div class="qbar"><i style="width:${progress * 100}%"></i></div>
+      <span class="qcount num">${S.qi + 1}/${S.q.length}</span></div>
+      ${
+        trial
+          ? '<button class="skip-intro" onclick="skipOnboarding()">건너뛰기</button>'
+          : `<span class="combo-count">${ic('bolt', 16)} ${S.combo}연속</span>
+      <button class="iconbtn" onclick="openSettings()" aria-label="학습 설정">${ic('gear', 19)}</button>`
+      }
+    </div>
+    ${trial ? `<div class="trial">${mascotSVG(125, equipSet())}<div><b>첫 문제를 풀어 볼까요?</b><p>우유가 똑 떨어진 아침이에요.</p></div></div>` : ''}
+    <div class="qmeta"><span>${S.repeat ? '복습 · ' : ''}${type}${S.mode === 'e' ? '' : ' · Lv. ' + esc(q.level)}</span>${esc(context)}</div>`;
+}
+
+function modelSentence(q) {
+  if (q.tiles) return q.model.split(' / ')[0];
+  return q.en.replace('{}', q.answer).replace(/\{@([^}]+)\}/g, '$1');
+}
+
+function feedbackPanel(q) {
+  const fb = S.gramFb || S.fb;
+  const mood = !fb.ok ? 'wrong' : fb.goal ? 'goal' : S.combo >= 3 ? 'combo' : 'correct';
+  const heading = fb.skipped ? '다음에 다시 도전해요' : fb.ok ? '정답이에요!' : '한 번 더 살펴봐요';
+  const noteSaved = !fb.ok && LS.get('vl.note.' + q.id);
+  const sentence = modelSentence(q);
+  const comparisons = q.cmp || [];
+  const mismatch = comparisons.find((c) => !c.ok && norm(c.w) === norm(fb.val));
+  const correct = comparisons.find((c) => c.ok);
+  const trap = mismatch || comparisons.find((c) => !c.ok);
+  const reason = q.explain || q.nuance || correct?.d || q.mean;
+  const tip = tipOf(q) || q.tip;
+  const mistake = trap
+    ? `${trap.w} · ${trap.d}`
+    : q.dict?.points?.[0]?.replace(/<[^>]+>/g, '') || q.nuance || tip;
+  const errorHint =
+    mistake && mistake !== reason
+      ? mistake
+      : q.tiles
+        ? '한국어 어순을 그대로 옮기기 쉬워요. 모범 답안에서 첫 단어와 동사의 위치를 확인해 보세요.'
+        : '한 단어로 직역하기보다 빈칸 앞뒤에 어떤 표현이 함께 쓰이는지 확인해 보세요.';
+  const headline =
+    fb.goal && fb.ok ? '오늘 목표 달성!' : S.combo >= 3 ? S.combo + '문제 연속 정답!' : heading;
+  const detail = q.tiles ? q.tag : fb.ok && q.expression ? q.expression : q.answer;
+  return `<section class="fb ${fb.ok ? 'positive' : 'encourage'}" id="fb" aria-live="polite">
+    <div class="fbres ${fb.ok ? 'ok' : 'no'}">${mascotSVG(82, equipSet(), false, mood)}
+      <div><b>${headline}</b>
+      <small>${fb.ok ? (fb.gold ? '골드 코인 +' + fb.gold : '잘했어요!') : noteSaved ? '오답노트에 저장했어요' : '천천히 다시 읽어 봐요.'}</small></div>
+    </div>
+    <div class="solution">
+      ${!fb.ok && fb.val ? `<p>내 답 <del>${esc(fb.val)}</del></p>` : ''}
+      <strong>${fb.ok ? '핵심 표현' : '정답'} · ${esc(detail)}</strong>
+      <div class="pair"><b>${tapWords(sentence)}</b><button class="iconbtn" data-text="${esc(sentence)}" onclick="speakText(this)" aria-label="정답 발음 듣기">${ic('speaker', 21)}</button></div>
+      ${q.type === 'choice' ? `<p>${esc(qWord(q))} · ${esc(q.mean)}</p>` : ''}
+      <p>${esc(reason)}</p>
+      ${!fb.ok ? `<p><b>자주 하는 실수</b> ${esc(errorHint)}</p>` : ''}
+      <details><summary>더보기 · 실전 팁과 예문</summary>
+        ${tip ? `<p>${esc(tip)}</p>` : ''}
+        ${q.ex ? `<button class="example" data-text="${esc(q.ex)}" onclick="speakText(this)">${ic('speaker', 17)} ${esc(q.ex)}</button><p>${esc(q.exKo)}</p>` : ''}
+        ${q.dict ? q.dict.points.map((point) => `<p>${tapHTML(point)}</p>`).join('') : ''}
+        ${comparisons.map((c) => `<p><b>${esc(c.w)}</b> ${esc(c.d)}</p>`).join('')}
+      </details>
+    </div></section>`;
+}
+
+function lessonActions(q) {
+  const graded = S.fb || S.gramFb;
+  let secondary = '',
+    primary = '';
+  if (graded) {
+    if (!q.tiles && S.kind !== 'trial') {
+      const saved = LS.get('vl.vocab.' + wordKey(qWord(q)));
+      secondary = `<button class="tool" onclick="saveWord()">${ic('book', 18)} ${saved ? '저장됨' : '단어장 저장'}</button>`;
+    }
+    const label =
+      S.kind === 'trial' ? '맞춤 설정하기' : S.qi + 1 === S.q.length ? '결과 보기' : '다음 문제';
+    primary = `<button class="primary" onclick="nextQuestion()">${label} ${ic('chev', 18)}</button>`;
+  } else {
+    if (S.kind !== 'trial' && !S.chMode) {
+      secondary = `<button class="tool" onclick="skipQuestion()">건너뛰기 ${bagCount('item_skip')}장</button>`;
+    }
+    if (q.type === 'choice') {
+      primary = '<button class="primary" onclick="giveUpVocab()">모르겠어요</button>';
+    } else {
+      primary = `<button class="primary" onclick="${q.tiles ? 'checkGram' : 'checkVocab'}()">확인</button>`;
+    }
+  }
+  return `</main><div class="tilebar answer-actions">${secondary}${primary}</div></div>`;
+}
+function viewVocab() {
+  const q = curQ();
+  if (!q) return viewResult();
+  const choice = q.type === 'choice';
+  const hints = bagCount('item_hint');
+  let body =
+    lessonHeader(q) +
+    `<section class="qcard">
+    <div class="qask">${choice ? '밑줄 친 표현과 뜻이 가장 가까운 것을 고르세요' : '빈칸에 알맞은 영어 표현을 입력하세요'}</div>
+    <div class="qko">${koHTML(q)}</div><div class="qen">${enHTML(q)}</div>
+    ${choice ? choiceHTML(q) : ''}
+    ${
+      !S.chMode && !S.fb
+        ? `<div class="assist">
+      <button onclick="speakWord(this)">${ic('speaker', 18)} 듣기</button>
+      <button onclick="hintVocab()">${ic('sparkle', 18)} 힌트</button>
+      ${!choice ? '<button onclick="giveUpVocab()">정답 보기</button>' : ''}</div>`
+        : ''
+    }
+    </section>`;
+  if (S.hint && !S.fb) {
+    const shown = choice
+      ? q.mean
+      : q.answer.slice(0, S.hint === 2 ? Math.ceil(q.answer.length / 2) : 1) + '… · ' + q.pos;
+    body += `<p class="hintline">${esc(shown)}
+      ${hints && !choice && S.hint === 1 ? '<button class="ticketbtn" onclick="useHintTicket()">추가 힌트 사용</button>' : ''}</p>`;
+  }
+  if (!S.chMode && !S.fb && S.kind !== 'trial') {
+    body += `<div class="assist more-tools">
+      <button onclick="toggleAlt()">다른 예문</button>
+      <button onclick="toggleInfo()">단어 정보</button>
+      <button onclick="openNotes('vocab')">오답노트</button></div>`;
+    if (S.alt)
+      body += `<div class="surface">${esc(maskAlt(q.alt, q.answer, q.word))}<p>${esc(q.altKo)}</p></div>`;
+    if (S.showInfo) body += `<div class="surface">${esc(q.ipa)} · ${esc(q.mean)}</div>`;
+  }
+  return body + (S.fb ? feedbackPanel(q) : '') + lessonActions(q);
+}
+
+function viewGram() {
+  const q = curQ();
+  const picked = S.picked.map(
+    (i) => `<button class="pchip" data-i="${i}" onclick="unpickTile(this)">${esc(q.tiles[i])}</button>`
+  );
+  const tiles = q.tiles.map((word, i) => {
+    const used = S.picked.includes(i);
+    return `<button class="tt${used ? ' used' : ''}" data-i="${i}" onclick="pickTile(this)" ${used || S.gramFb ? 'disabled' : ''}>${esc(word)}</button>`;
+  });
+  return (
+    lessonHeader(q) +
+    `<section class="qcard">
+    <div class="qask">${q.wrong ? '틀린 부분을 고쳐 문장을 완성하세요' : '단어를 순서대로 눌러 문장을 만드세요'}</div>
+    <div class="qko">${esc(q.ko)}</div>
+    ${q.wrong ? `<div class="qen"><span class="wrongline">${tapWords(q.wrong)}</span></div>` : ''}
+    <div class="answer-area">${picked.join('') || '<span class="ph">여기에 문장이 만들어져요</span>'}</div>
+    ${
+      !S.gramFb && !S.chMode
+        ? `<div class="assist">
+      <button onclick="speakGram(this)">${ic('speaker', 18)} 듣기</button>
+      <button onclick="S.hint=1;render()">${ic('sparkle', 18)} 힌트</button>
+      <button onclick="revealGram()">정답 보기</button></div>`
+        : ''
+    }</section>
+    ${S.hint && !S.gramFb ? `<p class="hintline">첫 단어 · ${esc(q.answers[0][0])}</p>` : ''}
+    <div class="bank">${tiles.join('')}</div>${S.gramFb ? feedbackPanel(q) : ''}` +
+    lessonActions(q)
+  );
+}
+
+function viewResult(summary = false) {
+  const day = todayStr(),
+    count = dailyCount();
+  const journal = readJSON('vl.today', {});
+  const run = summary ? (journal.date === day ? journal : {}) : S.run;
+  const total = summary ? count : run.ok + run.no;
+  const correct = summary ? dayCount('o', day) : run.ok;
+  const pct = total ? Math.round((100 * correct) / total) + '%' : '—';
+  const tomorrow = reviewSchedule()
+    .filter((row) => row.due === dateKeyOffset(1))
+    .map((row) => questionLabel(findQ(row.type, row.id)));
+  const due = srsDueCount();
+  const goal = count >= goalV();
+  const list = (title, items) =>
+    `<div class="recap"><b>${title} · ${items?.length || 0}개</b><p>${esc(items?.join(' · ') || '없음')}</p></div>`;
+  return `<main class="wrap results">${mascotSVG(162, equipSet(), false, goal ? 'goal' : 'correct')}
+    <h1>${goal ? '오늘 목표 달성!' : '한 세트를 마쳤어요'}</h1>
+    <p>오늘 ${count}문제 완료 · 연속 학습 ${streak()}일</p>
+    <section class="surface">
+      <div class="pair"><b>${summary ? '오늘' : '이번 세트'} 정답률 ${pct}</b><b>${coinSVG(18)} +${summary ? run.gold || 0 : run.gems}</b></div>
+      ${!summary && run.skipped ? `<p>건너뛴 ${run.skipped}문제는 목표에서 제외했어요.</p>` : ''}
+      ${list('새로 배운 표현', run.learned)}${list('다시 맞힌 표현', run.recovered)}${list('내일 복습', tomorrow)}
+    </section>
+    <button class="primary" onclick="startSpeak('linked')">${ic('mic', 22)} ${linkedSpeaking().length ? '배운 표현 말하기' : '일반 말하기 연습'}</button>
+    ${due ? menuRow('refresh', '남은 복습 풀기', 'startSrsReview()', due + '개') : ''}
+    ${menuRow('book', !summary ? '다음 세트' : '더 학습하기', summary ? 'goTab("learn")' : 'startNextSet()')}
+    ${menuRow('home', '홈으로', 'goHome()')}</main>`;
+}
+
+function pickOption(i) {
+  const q = curQ();
+  if (q && q.options && q.options[i]) submitAnswer(q.options[i]);
+}
+function checkVocab() {
+  const input = document.getElementById('ansInput');
+  if (!input || !input.value.trim()) return toast('정답을 입력해 주세요');
+  S.typed = input.value;
+  submitAnswer(input.value);
+}
+function giveUpVocab() {
+  submitAnswer('', true);
+}
+
+function saveVocabNote(q, myAnswer) {
+  var key = 'vl.note.' + q.id;
+  var prev = LS.get(key),
+    cnt = 1;
+  if (prev) {
+    try {
+      cnt = (JSON.parse(prev).count || 1) + 1;
+    } catch (e) {}
+  }
+  LS.set(
+    key,
+    JSON.stringify({
+      id: q.id,
+      type: 'vocab',
+      word: qWord(q),
+      ko: q.ko,
+      my: myAnswer,
+      en: q.en.replace('{@', '').replace('{}', '_____').replace('}', ''),
+      mean: q.mean,
+      ipa: q.ipa,
+      pos: q.pos,
+      level: q.level,
+      at: Date.now(),
+      count: cnt,
+    })
+  );
+}
+
+function hintVocab() {
+  S.hint = S.hint ? S.hint : 1;
+  S.typed = (document.getElementById('ansInput') || {}).value || S.typed;
+  render();
+}
+function useHintTicket() {
+  if (bagCount('item_hint') < 1) {
+    toast('힌트 이용권이 없어요');
+    return;
+  }
+  addBag('item_hint', -1);
+  S.hint = 2;
+  render();
+  toast('힌트 이용권을 썼어요');
+}
+function toggleAlt() {
+  S.alt = !S.alt;
+  render();
+}
+function toggleInfo() {
+  S.showInfo = !S.showInfo;
+  render();
+}
+function speakWord(el) {
+  var q = curQ();
+  if (q) speak(qWord(q), el);
+}
+function speakExample(el) {
+  var q = curQ();
+  if (q) speak(q.ex, el);
+}
+function speakText(el) {
+  var t = dset(el, 'text');
+  if (t) speak(t, el);
+}
+
+function saveWord() {
+  var q = curQ();
+  if (!q) return;
+  var key = 'vl.vocab.' + wordKey(qWord(q));
+  if (LS.get(key)) {
+    toast('이미 단어장에 있어요');
+    return;
+  }
+  LS.set(
+    key,
+    JSON.stringify({
+      w: qWord(q),
+      ipa: q.ipa,
+      pos: q.pos,
+      mean: q.mean,
+      ex: q.ex,
+      exKo: q.exKo,
+      level: q.level,
+      at: Date.now(),
+    })
+  );
+  toast('단어장에 저장했어요');
+  render();
+}
+
+function skipQuestion() {
+  var q = curQ();
+  if (!q || S.fb) return;
+  if (updateDay() || !inLesson() || S.gramFb || S.chMode) return;
+  if (bagCount('item_skip') < 1) {
+    toast('건너뛰기권이 없어요. 상점에서 살 수 있어요');
+    return;
+  }
+  addBag('item_skip', -1);
+  submitAnswer('', true);
+  nextQuestion();
+  toast('건너뛰기권을 썼어요');
+}
+
+/* ---------------- 문법 화면 ---------------- */
+
+function pickTile(el) {
+  if (S.gramFb) return;
+  var i = parseInt(dset(el, 'i'), 10);
+  if (isNaN(i) || S.picked.indexOf(i) >= 0) return;
+  S.picked.push(i);
+  render();
+}
+function unpickTile(el) {
+  if (S.gramFb) return;
+  var i = parseInt(dset(el, 'i'), 10);
+  var p = S.picked.indexOf(i);
+  if (p >= 0) {
+    S.picked.splice(p, 1);
+    render();
+  }
+}
+
+function checkGram() {
+  if (!S.picked.length) return toast('단어 타일을 순서대로 눌러 보세요');
+  const q = curQ();
+  submitAnswer(S.picked.map((i) => q.tiles[i]).join(' '));
+}
+function revealGram() {
+  submitAnswer('', true);
+}
+
+function saveGramNote(q, mineText) {
+  var key = 'vl.note.' + q.id;
+  var prev = LS.get(key),
+    cnt = 1;
+  if (prev) {
+    try {
+      cnt = (JSON.parse(prev).count || 1) + 1;
+    } catch (e) {}
+  }
+  LS.set(
+    key,
+    JSON.stringify({
+      id: q.id,
+      type: 'gram',
+      word: q.tag,
+      ko: q.ko,
+      my: mineText || '(정답 보기)',
+      model: q.model,
+      level: '레벨 ' + q.level,
+      at: Date.now(),
+      count: cnt,
+    })
+  );
+}
+
+function speakGram(el) {
+  var q = curQ();
+  if (q) speak(q.model.split(' / ')[0], el);
+}
+/* ---------------- 결과 ---------------- */
+
+/* ---------------- 홈 카드 (팩 선택 포함) ---------------- */
+function vocabCard() {
+  var sv = solvedToday('v');
+  var pct = Math.min(100, Math.round((dailyCount() / goalV()) * 100));
+  var label = '어휘 학습 시작';
+  var pk = packOf('v');
+  var st = packStats('v', pk);
+  return (
+    '<section class="learn purple">' +
+    '<div class="learn-row">' +
+    '<div>' +
+    '<div class="learn-kicker">' +
+    ic('book', 14) +
+    ' 어휘 학습</div>' +
+    '<div class="learn-title">' +
+    (pk === 'all' ? '오늘의 어휘' : esc(PACK_LABEL[pk] || '어휘')) +
+    (pk === 'all' ? '' : ' <small>' + st.solved + '/' + st.n + '</small>') +
+    '</div>' +
+    '<div class="learn-sub">오늘 <b>' +
+    sv +
+    '개</b> 완료 · 어휘 팩 선택</div>' +
+    '</div>' +
+    '<div class="ring" aria-label="오늘 전체 학습 진행률">' +
+    ringSVG(pct, 'var(--purple)', 60, 7) +
+    '<span>' +
+    pct +
+    '%</span></div>' +
+    '</div>' +
+    packChips('v') +
+    '<button class="btn-main" onclick="startVocab()">' +
+    ic('book', 18) +
+    ' ' +
+    label +
+    '</button>' +
+    '</section>'
+  );
+}
+function gramCard() {
+  var sg = solvedToday('g');
+  var pk = packOf('g');
+  var st = packStats('g', pk);
+  var pct = Math.min(100, Math.round((dailyCount() / goalV()) * 100));
+  var label = '문법 학습 시작';
+  return (
+    '<section class="learn blue">' +
+    '<div class="learn-row">' +
+    '<div>' +
+    '<div class="learn-kicker">' +
+    ic('pen', 14) +
+    ' 문법 학습</div>' +
+    '<div class="learn-title">' +
+    (pk === 'all' ? '오늘의 문법' : esc(PACK_LABEL[pk] || '문법')) +
+    (pk === 'all' ? '' : ' <small>' + st.solved + '/' + st.n + '</small>') +
+    '</div>' +
+    '<div class="learn-sub">오늘 <b>' +
+    sg +
+    '개</b> 완료 · 문법 팩 선택</div>' +
+    '</div>' +
+    '<div class="ring" aria-label="오늘 전체 학습 진행률">' +
+    ringSVG(pct, 'var(--blue)', 60, 7) +
+    '<span>' +
+    pct +
+    '%</span></div>' +
+    '</div>' +
+    packChips('g') +
+    '<button class="btn-main blue" onclick="startGram()">' +
+    ic('pen', 18) +
+    ' ' +
+    label +
+    '</button>' +
+    '</section>'
+  );
+}
