@@ -1,0 +1,89 @@
+.lesson-search,
+.lesson-match,
+.lesson-more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  padding: 0 14px;
+}
+.lesson-search {
+  margin-bottom: 14px;
+  color: var(--ink2);
+}
+.lesson-search:focus-within {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-soft);
+}
+.lesson-search input {
+  min-width: 0;
+  flex: 1;
+  appearance: none;
+  color: var(--ink);
+  background: none;
+  font-size: 16px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: none;
+}
+.lesson-search input::placeholder {
+  color: var(--ink2);
+}
+.lesson-search input::-webkit-search-cancel-button {
+  display: none;
+}
+#lesson-clear {
+  margin-right: -10px;
+  width: 44px;
+  height: 44px;
+  text-align: center;
+}
+#lesson-clear svg {
+  vertical-align: middle;
+}
+#lesson-status {
+  color: var(--ink2);
+  font-weight: 650;
+  font-size: 14px;
+}
+.lesson-match,
+.lesson-more {
+  margin-top: 10px;
+  padding: 13px 16px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.lesson-match > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.lesson-match small {
+  font-weight: 680;
+  font-size: 13px;
+}
+.lesson-match strong {
+  display: block;
+  margin: 2px 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+.lesson-match:is(:hover, :focus-visible),
+.lesson-more:is(:hover, :focus-visible) {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+}
+.lesson-more {
+  justify-content: center;
+  font-weight: 700;
+}
+.lesson-excerpt {
+  display: block;
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--purple);
+}

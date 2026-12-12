@@ -21,15 +21,27 @@ beforeEach(() => {
     vm.runInContext(fs.readFileSync(name, 'utf8'), app, { filename: name });
   }
   app.S.localDate = app.todayStr();
+  app.sbRpc = async () => ({ ok: false });
   for (const name of ['render', 'sfxCorrect', 'sfxWrong', 'sfxComplete', 'postScore', 'speak'])
     app[name] = () => {};
 });
-test('catalog and all new tips are present', () => {
-  assert.deepEqual(
-    [app.VOCAB.length, app.GRAMMAR.length, app.EXPR.length, app.SPEAK.length],
-    [155, 100, 14, 36]
-  );
-  for (let i = 45; i <= 155; i++) assert.ok(app.tipOf(app.findQ('v', 'v' + i)));
+test('catalog retains every legacy ID and adds independent content with vocabulary tips', () => {
+  for (const [items, prefix, legacy, minimum] of [
+    [app.VOCAB, 'v', 155, 300],
+    [app.GRAMMAR, 'g', 100, 150],
+    [app.EXPR, 'e', 14, 60],
+    [app.SPEAK, 's', 36, 100],
+  ]) {
+    const ids = new Set(items.map((q) => q.id));
+    assert.equal(ids.size, items.length, prefix + ' duplicate ID');
+    for (const id of ids) assert.match(id, new RegExp('^' + prefix + '[0-9]+$'));
+    for (let i = 1; i <= legacy; i++) {
+      const id = prefix + String(i).padStart(prefix === 's' ? 2 : 1, '0');
+      assert.ok(ids.has(id), 'missing legacy ID ' + id);
+    }
+    assert.ok(ids.size >= minimum, prefix + ' independent entries ' + ids.size + '/' + minimum);
+  }
+  for (const q of app.VOCAB) assert.ok(app.tipOf(q), q.id);
 });
 test('goal mixes with no repeats and valid question references', () => {
   for (const goal of [5, 10, 20]) {
@@ -42,27 +54,33 @@ test('goal mixes with no repeats and valid question references', () => {
   }
 });
 test('oldest due first, removed questions excluded, surplus saved for extra review', () => {
-  for (let i = 1; i <= 6; i++) {
-    app.LS.set('vl.srs.v.v' + i, JSON.stringify({ stage: 0, due: app.dateKeyOffset(-i) }));
+  function seed(end) {
+    for (let i = 1; i <= end; i++)
+      app.LS.set('vl.srs.v.v' + i, JSON.stringify({ stage: 0, due: app.dateKeyOffset(-i) }));
   }
+  seed(6);
   app.LS.set('vl.srs.g.g301', JSON.stringify({ due: app.todayStr() }));
   const lesson = app.buildDaily();
-  assert.equal(
-    lesson
-      .filter((q) => q.srs)
-      .map((q) => q.id)
-      .join(','),
-    'v6,v5,v4,v3'
-  );
-  assert.equal(
-    lesson
-      .slice(4)
-      .map((q) => q.type)
-      .join(''),
-    'vgvgev'
-  );
+  assert.equal(lesson.length, app.goalV());
+  const reviews = lesson.filter((q) => q.srs);
+  assert.equal(reviews.length, app.srsDueCount());
+  assert.ok(reviews.every((row, i) => row.id === 'v' + (reviews.length - i)));
+  const fresh = lesson.slice(reviews.length);
+  const mix = vm.runInContext('LEARNING.mix[goalV()]', app);
+  assert.ok(fresh.every((row, i) => !row.rep && row.type === mix[i]));
   assert.equal(app.buildSet('v')[0].id, 'v6');
   assert.equal(app.srsDueCount(), 6);
+  for (let i = 1; i <= app.goalV(); i++) {
+    app.LS.set('vl.srs.v.v' + i, JSON.stringify({ stage: 2, due: app.todayStr() }));
+  }
+  const moderate = app.buildDaily().filter((row) => row.srs);
+  assert.ok(moderate.length >= app.goalV() * 0.8 && moderate.length < app.goalV());
+  seed(14);
+  const heavy = app.buildDaily();
+  assert.equal(heavy.length, app.goalV());
+  assert.ok(heavy.every((row, i) => row.srs && row.id === 'v' + (14 - i)));
+  assert.equal(app.srsDueCount(), 14);
+  assert.ok(app.reviewCard().includes('추가로 복습할 문제 ' + (14 - app.goalV()) + '개'));
 });
 test('personal preferences affect selection', () => {
   const ids = () =>
@@ -172,16 +190,23 @@ test('migrations preserve old storage and only seed missing rows', () => {
   assert.equal(app.dayCount('e', yesterday), 1);
   assert.equal(app.goalV(), 20);
 });
-test('all expression links have a usable model and topic groups cover the 36 original items', () => {
+test('all expression links have a usable model and topics cover every independent speaking ID', () => {
   for (const q of app.VOCAB.concat(app.EXPR)) {
     app.LS.set('vl.lastWords', JSON.stringify([q.id]));
     const rows = app.linkedSpeaking();
     assert.ok(rows.length && rows.length === q.speakingIds.length, q.id);
     for (const row of rows) assert.ok(row.ko && row.native && row.keys.length, q.id);
   }
-  const ids = vm.runInContext('Object.keys(SPEECH_TOPICS)', app);
-  assert.equal(vm.runInContext('new Set(Object.values(SPEECH_TOPICS).flatMap(t=>t.ids)).size', app), 36);
-  for (const id of ids) assert.ok(app.spkItems(id).every((row) => row.native));
+  const topics = vm.runInContext('SPEECH_TOPICS', app);
+  const covered = new Set();
+  for (const [id, topic] of Object.entries(topics)) {
+    const ids = new Set(topic.ids.map((n) => 's' + String(n).padStart(2, '0')));
+    assert.equal(ids.size, topic.ids.length, id + ' duplicate topic entry');
+    for (const item of ids) covered.add(item);
+    const practice = app.spkItems(id);
+    assert.ok(practice.length && practice.every((row) => row.native && ids.has(row.id)), id);
+  }
+  assert.deepEqual(covered, new Set(app.SPEAK.map((q) => q.id)));
   app.LS.set('vl.lastWords', '["missing"]');
   app.startSpeak('linked');
   assert.equal(app.S.spk.label, '일반 말하기 연습');

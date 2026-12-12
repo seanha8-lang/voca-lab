@@ -592,7 +592,7 @@ function curQ() {
       ...q,
       ...part,
       tag: q.title,
-      level: q.day,
+      level: q.level || q.day,
       explain: q.nuance,
       src: q.sit,
       mean: part.mean || q.ko,
@@ -610,7 +610,13 @@ function curQ() {
     if (typeof VCAT !== 'undefined' && typeof VPACK !== 'undefined') {
       for (var id in VPACK) if (!VCAT[id]) VCAT[id] = VPACK[id];
     }
-    if (typeof VCAT_NAME !== 'undefined') VCAT_NAME.adv = '고급 어휘';
+    if (typeof VCAT_NAME !== 'undefined')
+      Object.assign(VCAT_NAME, {
+        adv: '고급 어휘',
+        people: '사람과 관계',
+        emotion: '감정과 마음',
+        nuance: '헷갈리는 어휘',
+      });
   } catch (e) {}
 })();
 
@@ -625,6 +631,9 @@ var PACKS = {
     ['biz', '직장·비즈니스'],
     ['travel', '여행·식당'],
     ['adv', '고급·시험 어휘'],
+    ['people', '사람과 관계'],
+    ['emotion', '감정과 마음'],
+    ['nuance', '헷갈리는 어휘'],
   ],
   g: [
     ['tense', '시제·조동사'],
@@ -638,6 +647,9 @@ var PACK_LABEL = {
   biz: '직장·비즈니스',
   travel: '여행·식당',
   adv: '고급·시험 어휘',
+  people: '사람과 관계',
+  emotion: '감정과 마음',
+  nuance: '헷갈리는 어휘',
   tense: '시제·조동사',
   prep: '전치사·접속사',
   order: '어순·관계사',

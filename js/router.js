@@ -30,6 +30,13 @@ function render() {
   if (focusId === 'buy-cancel' || focusId === 'buy-confirm') focusId = 'fit-action';
   app.innerHTML = view() + sheetHTML() + dictHTML();
   if (shop) restoreShop(tabScroll, focusId);
+  if (S.screen === 'learn') {
+    for (const active of app.querySelectorAll('.packs .pk.on')) {
+      const strip = active.parentElement;
+      const right = active.getBoundingClientRect().right - strip.getBoundingClientRect().right;
+      if (right > 0) strip.scrollLeft = right + 12;
+    }
+  }
   afterRender();
   saveLesson();
 }
@@ -92,19 +99,151 @@ function menuRow(icon, title, action, detail = '') {
 function hub(screen, title, content) {
   return `<main class="wrap hub"><h1>${title}</h1>${content}</main>${tabBar(screen)}`;
 }
+// Keep search local to the Learn tab. Build the index only when first used.
+let lessonIndex;
+function makeLessonIndex() {
+  const rows = [];
+  function add(q, label, title, subtitle, fields) {
+    const main = [title, subtitle].map(answerKey);
+    const extra = fields
+      .flat()
+      .filter(Boolean)
+      .map((text) => ({ text, key: answerKey(text) }));
+    rows.push({ id: q.id, label, title, subtitle, main, extra });
+  }
+  for (const q of VOCAB) {
+    add(q, '어휘', q.expression || q.target || q.answer, q.mean, [
+      q.answer,
+      q.acceptedAnswers || [],
+      q.ko,
+      modelSentence(q),
+      q.ex,
+      q.exKo,
+      q.situation || q.src?.replace('[어휘 출처] ', ''),
+      q.review?.situation,
+      PACK_LABEL[qPack('v', q)],
+      q.review?.ko,
+      q.review && modelSentence({ ...q, ...q.review }),
+    ]);
+  }
+  for (const q of GRAMMAR) add(q, '문법', q.tag, q.ko, [q.model, PACK_LABEL[qPack('g', q)]]);
+  for (const q of EXPR)
+    add(q, '실전 표현', q.expr, q.ko, [
+      q.title,
+      q.sit,
+      q.ex,
+      q.exKo,
+      q.keys.flatMap((key) => [key.w, key.m]),
+    ]);
+  for (const q of Object.values(SPEECH_BY_ID))
+    add(q, q.sourceId ? '연계 말하기' : '말하기', q.native, q.ko, [
+      q.w,
+      q.sit,
+      q.alts,
+      q.keys.flat(),
+      SPEECH_TOPICS[q.topic]?.name,
+    ]);
+  return rows;
+}
+function searchLessons(query) {
+  const key = answerKey(query);
+  if (!key) return [];
+  lessonIndex ??= makeLessonIndex();
+  const exact = [],
+    prefix = [],
+    contains = [],
+    related = [];
+  for (const row of lessonIndex) {
+    if (row.main.includes(key)) exact.push(row);
+    else if (row.main.some((s) => s.startsWith(key))) prefix.push(row);
+    else if (row.main.some((s) => s.includes(key))) contains.push(row);
+    else {
+      const hit = row.extra.find((s) => s.key.includes(key));
+      if (hit) related.push({ ...row, excerpt: hit.text });
+    }
+  }
+  return exact.concat(prefix, contains, related);
+}
+function openSearchResult(id) {
+  if (Object.hasOwn(SPEECH_BY_ID, id)) return startSpeak(id);
+  const type = id[0];
+  if (!findQ(type, id)) return;
+  if (type === 'e') return startExpr(id);
+  const due = srsDueIds(type).find((row) => row.id === id);
+  startQueue(type, [due || { type, id }], { kind: 'search' });
+}
+function showLessonResults(limit = 15) {
+  const query = document.getElementById('lesson-query').value.trim();
+  document.getElementById('lesson-cards').hidden = !!query;
+  document.getElementById('lesson-clear').hidden = !query;
+  const status = document.getElementById('lesson-status');
+  const list = document.getElementById('lesson-results');
+  if (!query) {
+    status.textContent = '';
+    list.replaceChildren();
+    return;
+  }
+  const rows = searchLessons(query);
+  status.textContent = rows.length
+    ? '검색 결과 ' + rows.length + '개'
+    : '검색 결과가 없어요. 다른 단어나 뜻으로 찾아보세요.';
+  const cards = rows
+    .slice(0, limit)
+    .map(
+      (row) =>
+        `<button class="lesson-match" data-lesson="${esc(row.id)}" onclick="openSearchResult(this.dataset.lesson)">
+      <span><small>${esc(row.label)}</small><strong>${esc(row.title)}</strong>${esc(row.subtitle)}
+        ${row.excerpt ? `<span class="lesson-excerpt">${esc(row.excerpt)}</span>` : ''}</span>
+      ${ic('chev', 18)}</button>`
+    )
+    .join('');
+  list.innerHTML =
+    cards +
+    (rows.length > limit
+      ? `<button class="lesson-more" onclick="showLessonResults(${limit + 15})">더 보기 · ${limit} / ${rows.length}</button>`
+      : '');
+  if (limit > 15) list.children[limit - 15]?.focus({ preventScroll: true });
+}
+function clearLessonSearch() {
+  const input = document.getElementById('lesson-query');
+  input.value = '';
+  showLessonResults();
+  input.focus();
+}
+function lessonSearchKeyDown(event) {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') clearLessonSearch();
+  if (event.key === 'Enter') document.querySelector('.lesson-match')?.focus();
+}
+function lessonSearch() {
+  return `<section role="search" aria-label="학습 검색">
+    <div class="lesson-search">
+      ${ic('search', 20)}
+      <input id="lesson-query" type="search" placeholder="영어 또는 한국어로 검색" autocomplete="off"
+        aria-label="어휘, 문법, 실전 표현, 말하기 검색" aria-controls="lesson-results" maxlength="160"
+        oninput="showLessonResults()" onkeydown="lessonSearchKeyDown(event)">
+      <button id="lesson-clear" hidden aria-label="검색어 지우기" onclick="clearLessonSearch()">${ic('reset', 20)}</button>
+    </div>
+    <div id="lesson-status" role="status"></div>
+    <div id="lesson-results"></div>
+  </section>`;
+}
 function viewLearn() {
   const saved = savedLesson();
   return hub(
     'learn',
     '학습',
-    (saved
-      ? menuRow('play', '이어서 학습하기', 'openDaily()', saved.qi + 1 + ' / ' + saved.q.length)
-      : '') +
+    lessonSearch() +
+      '<div id="lesson-cards">' +
+      (saved
+        ? menuRow('play', '이어서 학습하기', 'openDaily()', saved.qi + 1 + ' / ' + saved.q.length)
+        : '') +
       vocabCard() +
       gramCard() +
       exprCard() +
       '<h2>빈칸부터 말하기까지</h2>' +
-      menuRow('mic', 'run out of', 'startExample()', '다 써 버리다')
+      menuRow('mic', 'run out of', 'startExample()', '다 써 버리다') +
+      '</div>'
   );
 }
 function viewReview() {

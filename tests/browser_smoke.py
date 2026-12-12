@@ -117,6 +117,51 @@ class Browser(unittest.TestCase):
         self.assertEqual(names.count('question_answered'),5)
         self.assertTrue(self.ev('linkedSpeaking().length>0'))
 
+    def test_new_user_to_next_day_review(self):
+        self.page.clock.install(time='2026-03-01T03:00:00Z')
+        self.start(new=True)
+        self.assertEqual(self.ev('[S.kind,curQ().id]'),['trial','v45'])
+        self.answer()
+        for option in ['초중급','해외여행','5문제']:
+            self.page.get_by_role('button',name=option,exact=True).click()
+        self.action('obFinish')
+        self.assertEqual(self.ev('[S.kind,prefLevel(),prefPurpose(),goalV(),dailyCount()]'),
+                         ['daily','inter','travel',5,0])
+        session=self.ev('S.q.map(q=>q.id)')
+        self.answer()
+        self.page.reload()
+        self.assertIn('이어서 학습하기',self.page.inner_text('.daily-start'))
+        self.click('.daily-start')
+        self.assertEqual(self.ev('S.q.map(q=>q.id)'),session)
+        self.assertEqual(self.ev('[S.qi,curQ().id,dailyCount()]'),[1,session[1],1])
+        self.page.locator('.tt').first.click()
+        self.action('checkGram')
+        self.assertFalse(self.ev('S.gramFb.ok'))
+        self.action('nextQuestion')
+        for _ in range(3):
+            self.answer()
+        self.assertEqual(self.ev('[S.screen,S.run.ok,S.run.no,dailyCount()]'),['result',4,1,5])
+        gold=self.ev('getGems()')
+        self.click('.results .primary')
+        linked=self.ev('S.spk.items.map(item=>item.id)')
+        self.assertEqual(linked,self.ev('linkedSpeaking().slice(0,3).map(item=>item.id)'))
+        for item in linked:
+            self.action('spkBegin')
+            self.page.clock.fast_forward(7100)
+            self.assertEqual(self.ev('S.spk.phase'),'reveal')
+            self.action('spkConfirmSelf')
+            self.click('[onclick="assessSpeech(2)"]')
+            self.action('spkNextItem')
+            self.assertEqual(self.ev("id=>readJSON('vl.spk.last.'+id).mode",item),'self')
+        self.assertEqual(self.ev('[S.screen,getGems(),dailyCount(),dayCount("s",todayStr())]'),
+                         ['home',gold+5,5,1])
+        self.page.clock.fast_forward(86400000)
+        self.assertIn('어제 틀린 표현 다시 풀기',self.page.inner_text('.daily-start'))
+        self.click('.daily-start')
+        self.assertEqual(self.ev('[curQ().id,dailyCount(),goalV()]'),[session[1],0,5])
+        self.answer()
+        self.assertEqual(self.ev('[streak(),dailyCount(),S.run.recovered.length]'),[2,1,1])
+
     def test_skip_resume(self):
         self.start(new=True)
         self.click('.skip-intro')
@@ -180,6 +225,7 @@ class Browser(unittest.TestCase):
             for _ in range(self.ev('S.spk.items.length')):
                 self.action('spkBegin')
                 self.action('spkStop')
+                self.action('spkConfirmSelf')
                 self.click('[onclick="assessSpeech(1)"]')
                 self.action('spkNextItem')
         self.assertEqual(self.ev('[dailyCount(),streak(),getGems()]'),[0,1,original+5])
@@ -268,6 +314,8 @@ class Browser(unittest.TestCase):
         self.action('spkBegin')
         self.assertTrue(self.ev('S.spk.micDenied'))
         self.action('spkStop')
+        self.assertEqual(self.ev('S.spk.grade.kind'),'ungraded')
+        self.action('spkConfirmSelf')
         self.click('[onclick="assessSpeech(2)"]')
         self.assertEqual(self.ev('S.spk.rating'),2)
 
@@ -277,19 +325,23 @@ class Browser(unittest.TestCase):
         issues=self.ev("""()=>{
           const errors=[];
           S.kind='daily';
-          S.q=Object.values(BY_ID).flatMap(q=>q.qs
-            ? q.qs.map((_,part)=>({type:'e',id:q.id,part}))
-            : [{type:q.id[0],id:q.id}]);
+          S.q=Object.values(BY_ID).flatMap(q=>{
+            if(q.qs) return q.qs.map((_,part)=>({type:'e',id:q.id,part}));
+            const item={type:q.id[0],id:q.id};
+            return q.review ? [item,{...item,srs:true}] : [item];
+          });
           for(S.qi=0; S.qi<S.q.length; S.qi++){
             const q=curQ();
+            S.repeat=!!S.q[S.qi].srs;
+            const label=q.id+(S.repeat?' review':'');
             S.mode=q.id[0]; S.screen=q.tiles?'gram':'vocab'; S.hint=1;
             S.fb=null; S.gramFb=null; S.picked=[];
             for(const graded of [false,true]){
               if(graded) S[q.tiles?'gramFb':'fb']={ok:false,val:'incorrect'};
               const html=view();
-              if(html.includes('undefined') || html.includes('NaN')) errors.push(q.id+' text');
+              if(html.includes('undefined') || html.includes('NaN')) errors.push(label+' text');
               document.getElementById('app').innerHTML=html;
-              if(document.documentElement.scrollWidth>321) errors.push(q.id+' width');
+              if(document.documentElement.scrollWidth>321) errors.push(label+' width');
             }
           }
           goHome();
@@ -333,16 +385,19 @@ class Browser(unittest.TestCase):
           caches.open('unrelated-app');
         }''')
         self.start()
-        self.ev('navigator.serviceWorker.ready.then(()=>true)')
-        self.page.wait_for_function('!!navigator.serviceWorker.controller')
+        self.page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"',timeout=15000)
         caches=self.ev('caches.keys()')
         self.assertIn('unrelated-app',caches)
         self.assertNotIn('vocalab:'+self.url+':old',caches)
         urls=self.ev('caches.keys().then(async keys=>(await (await caches.open(keys.find(k=>k.startsWith("vocalab:")))).keys()).map(r=>r.url))')
         self.assertGreater(len(urls),30)
         self.assertTrue(all(u.startswith(self.url) and '/clips/' not in u and '/audio/' not in u for u in urls))
+        self.assertTrue(set(self.ev('Array.from(document.scripts, s=>s.src).filter(Boolean)')).issubset(urls))
+        ids='[VOCAB,GRAMMAR,EXPR,SPEAK].map(bank=>bank.map(q=>q.id))'
+        online=self.ev(ids)
         self.ctx.set_offline(True)
         self.page.reload()
+        self.assertEqual(self.ev(ids),online)
         self.click('.daily-start')
         self.assertTrue(self.ev('inLesson()'))
 
