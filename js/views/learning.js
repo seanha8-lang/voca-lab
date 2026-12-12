@@ -24,12 +24,13 @@ function enHTML(q) {
     after = tapWords(parts[1] || '');
   var mid;
   if (S.fb) {
+    const filled = submittedModel(q, S.fb);
     mid =
       '<span class="blankdone w-tap" data-w="' +
-      esc(q.answer) +
+      esc(filled) +
       '" tabindex="0" onclick="tapWord(event,this)" ' +
       'onkeydown="tapKey(event,this)">' +
-      esc(q.answer) +
+      esc(filled) +
       '</span>';
   } else {
     mid =
@@ -60,8 +61,8 @@ function choiceHTML(q) {
       dis = '';
     if (S.fb) {
       dis = ' disabled';
-      if (norm(q.options[i]) === norm(q.answer)) cls += ' ok';
-      else if (S.fb.val && norm(q.options[i]) === norm(S.fb.val)) cls += ' no';
+      if (answerMatches(q, q.options[i])) cls += ' ok';
+      else if (S.fb.val && answerKey(q.options[i]) === answerKey(S.fb.val)) cls += ' no';
     }
     s +=
       '<button class="' +
@@ -124,9 +125,48 @@ function lessonHeader(q) {
     <div class="qmeta"><span>${S.repeat ? '복습 · ' : ''}${type}${S.mode === 'e' ? '' : ' · Lv. ' + esc(q.level)}</span>${esc(context)}</div>`;
 }
 
-function modelSentence(q) {
-  if (q.tiles) return q.model.split(' / ')[0];
-  return q.en.replace('{}', q.answer).replace(/\{@([^}]+)\}/g, '$1');
+function submittedModel(q, feedback) {
+  return (feedback?.ok && classifyAnswer(q, feedback.val).match) || q.answer;
+}
+
+function modelSentence(q, feedback) {
+  if (q.tiles) {
+    const models = q.model.split(' / ');
+    return (feedback?.ok && models.find((s) => answerKey(s) === answerKey(feedback.val))) || models[0];
+  }
+  return q.en.replace('{}', submittedModel(q, feedback)).replace(/\{@([^}]+)\}/g, '$1');
+}
+
+function targetCue(q) {
+  if (q.cue) return `<div class="target-cue">${esc(q.cue)}</div>`;
+  if (!Object.keys(q.alternatives || {}).length) return '';
+  if (q.answer && (!q.expression || answerMatches(q, q.expression))) {
+    const initials = q.answer.split(/\s+/).map(word => word[0] + '…').join(' ');
+    return `<div class="target-cue">목표 표현의 첫 글자 <b lang="en">${esc(initials)}</b></div>`;
+  }
+  if (!q.expression) return '';
+  return `<div class="target-cue">연습할 표현 <b lang="en">${esc(q.expression)}</b></div>`;
+}
+
+function alternativeHint() {
+  if (!S.retryHint) return '';
+  return `<section class="retry-hint" id="fb" role="status">
+    <div><b>자연스러운 표현이에요</b>
+      <button type="button" onclick="retryAnswer()">${ic('refresh', 17)} 다시 쓰기</button>
+    </div>
+    <p>${esc(S.retryHint)}</p>
+  </section>`;
+}
+
+function retryAnswer() {
+  if (!inLesson() || S.fb || S.gramFb || !S.retryHint) return;
+  S.retryHint = '';
+  S.typed = '';
+  S.picked = [];
+  render();
+  const field = document.getElementById('ansInput');
+  if (field) field.focus();
+  else document.querySelector('.tt')?.focus();
 }
 
 function feedbackPanel(q) {
@@ -134,22 +174,15 @@ function feedbackPanel(q) {
   const mood = !fb.ok ? 'wrong' : fb.goal ? 'goal' : S.combo >= 3 ? 'combo' : 'correct';
   const heading = fb.skipped ? '다음에 다시 도전해요' : fb.ok ? '정답이에요!' : '한 번 더 살펴봐요';
   const noteSaved = !fb.ok && LS.get('vl.note.' + q.id);
-  const sentence = modelSentence(q);
-  const comparisons = q.cmp || [];
-  const mismatch = comparisons.find((c) => !c.ok && norm(c.w) === norm(fb.val));
-  const correct = comparisons.find((c) => c.ok);
-  const trap = mismatch || comparisons.find((c) => !c.ok);
+  const sentence = modelSentence(q, fb);
+  const verdict = classifyAnswer(q, fb.val);
+  const correct = q.cmp?.find((c) => c.ok);
   const reason = q.explain || q.nuance || correct?.d || q.mean;
   const tip = tipOf(q) || q.tip;
-  const mistake = trap
-    ? `${trap.w} · ${trap.d}`
-    : q.dict?.points?.[0]?.replace(/<[^>]+>/g, '') || q.nuance || tip;
-  const errorHint =
-    mistake && mistake !== reason
-      ? mistake
-      : q.tiles
-        ? '한국어 어순을 그대로 옮기기 쉬워요. 모범 답안에서 첫 단어와 동사의 위치를 확인해 보세요.'
-        : '한 단어로 직역하기보다 빈칸 앞뒤에 어떤 표현이 함께 쓰이는지 확인해 보세요.';
+  let errorHint = '입력한 답의 뜻을 정확히 판단하기 어려워요. 모범 답안과 비교해 보세요.';
+  if (q.tiles) errorHint = '고른 단어와 순서를 모범 답안과 비교해 보세요.';
+  if (q.type === 'choice') errorHint = '고른 뜻을 문장에 넣고 앞뒤 상황과 어울리는지 살펴보세요.';
+  if (verdict.kind === 'mistake') errorHint = `<b>내 답과의 차이</b> ${esc(verdict.reason)}`;
   const headline =
     fb.goal && fb.ok ? '오늘 목표 달성!' : S.combo >= 3 ? S.combo + '문제 연속 정답!' : heading;
   const detail = q.tiles ? q.tag : fb.ok && q.expression ? q.expression : q.answer;
@@ -164,12 +197,11 @@ function feedbackPanel(q) {
       <div class="pair"><b>${tapWords(sentence)}</b><button class="iconbtn" data-text="${esc(sentence)}" onclick="speakText(this)" aria-label="정답 발음 듣기">${ic('speaker', 21)}</button></div>
       ${q.type === 'choice' ? `<p>${esc(qWord(q))} · ${esc(q.mean)}</p>` : ''}
       <p>${esc(reason)}</p>
-      ${!fb.ok ? `<p><b>자주 하는 실수</b> ${esc(errorHint)}</p>` : ''}
+      ${!fb.ok && !fb.skipped ? `<p class="answer-reason">${errorHint}</p>` : ''}
       <details><summary>더보기 · 실전 팁과 예문</summary>
         ${tip ? `<p>${esc(tip)}</p>` : ''}
         ${q.ex ? `<button class="example" data-text="${esc(q.ex)}" onclick="speakText(this)">${ic('speaker', 17)} ${esc(q.ex)}</button><p>${esc(q.exKo)}</p>` : ''}
         ${q.dict ? q.dict.points.map((point) => `<p>${tapHTML(point)}</p>`).join('') : ''}
-        ${comparisons.map((c) => `<p><b>${esc(c.w)}</b> ${esc(c.d)}</p>`).join('')}
       </details>
     </div></section>`;
 }
@@ -207,7 +239,9 @@ function viewVocab() {
     lessonHeader(q) +
     `<section class="qcard">
     <div class="qask">${choice ? '밑줄 친 표현과 뜻이 가장 가까운 것을 고르세요' : '빈칸에 알맞은 영어 표현을 입력하세요'}</div>
+    ${targetCue(q)}
     <div class="qko">${koHTML(q)}</div><div class="qen">${enHTML(q)}</div>
+    ${alternativeHint()}
     ${choice ? choiceHTML(q) : ''}
     ${
       !S.chMode && !S.fb
@@ -237,12 +271,33 @@ function viewVocab() {
   return body + (S.fb ? feedbackPanel(q) : '') + lessonActions(q);
 }
 
+// Preserve original tile indices in saved lessons. Shuffling the display only
+// keeps the same positions on each tap and after reload.
+function tileOrder(q) {
+  const indices = q.tiles.map((_, i) => i);
+  let seed = 1;
+  for (const c of q.id) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
+  for (let i = indices.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor(((i + 1) * seed) / 4294967296);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  // A shuffled prefix should not spell out a complete solution.
+  for (let turn = 0; turn < indices.length; turn++) {
+    if (!q.answers.some((answer) => answer.every((token, i) =>
+      answerKey(token) === answerKey(q.tiles[indices[i]])))) break;
+    indices.push(indices.shift());
+  }
+  return indices;
+}
+
 function viewGram() {
   const q = curQ();
   const picked = S.picked.map(
     (i) => `<button class="pchip" data-i="${i}" onclick="unpickTile(this)">${esc(q.tiles[i])}</button>`
   );
-  const tiles = q.tiles.map((word, i) => {
+  const tiles = tileOrder(q).map((i) => {
+    const word = q.tiles[i];
     const used = S.picked.includes(i);
     return `<button class="tt${used ? ' used' : ''}" data-i="${i}" onclick="pickTile(this)" ${used || S.gramFb ? 'disabled' : ''}>${esc(word)}</button>`;
   });
@@ -250,9 +305,11 @@ function viewGram() {
     lessonHeader(q) +
     `<section class="qcard">
     <div class="qask">${q.wrong ? '틀린 부분을 고쳐 문장을 완성하세요' : '단어를 순서대로 눌러 문장을 만드세요'}</div>
+    ${targetCue(q)}
     <div class="qko">${esc(q.ko)}</div>
     ${q.wrong ? `<div class="qen"><span class="wrongline">${tapWords(q.wrong)}</span></div>` : ''}
     <div class="answer-area">${picked.join('') || '<span class="ph">여기에 문장이 만들어져요</span>'}</div>
+    ${alternativeHint()}
     ${
       !S.gramFb && !S.chMode
         ? `<div class="assist">

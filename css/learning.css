@@ -924,3 +924,43 @@ html[data-mode='dark'] .fbres.no {
     font-size: 17px;
   }
 }
+.target-cue {
+  padding: 7px 20px 0;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.target-cue b {
+  margin-left: 6px;
+  color: var(--purple);
+}
+.retry-hint {
+  scroll-margin-top: 180px;
+  margin: 0 12px 14px;
+  border-radius: 16px;
+  padding: 8px 14px 14px;
+  background: var(--purple-soft);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.retry-hint div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.retry-hint button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--purple);
+}
+.retry-hint p {
+  margin: 0;
+  font-size: 15px;
+}

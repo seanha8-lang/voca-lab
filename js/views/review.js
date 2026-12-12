@@ -276,16 +276,23 @@ function reviewCard(schedule = reviewSchedule(), due = srsDueIds(null, schedule)
   if (n > 0) {
     const left = Math.max(0, goalV() - dailyCount());
     const saved = savedLesson();
-    const planned = saved ? saved.q.slice(saved.qi) : buildDaily(left, due);
+    const planned = saved ? saved.q.slice(saved.qi) : buildDaily(left, due, schedule);
     const scheduled = new Set(planned.map((item) => item.id));
-    const extra = due.filter((item) => !scheduled.has(item.id)).length;
+    const extra = due.filter((item) => !scheduled.has(item.id));
+    const mistakes = extra.filter((item) => item.stage === 0).length;
     return (
       '<section class="rvc">' +
       '<div class="rvc-top"><span>🔁</span>오늘 복습할 문제 <span class="num">' +
       n +
       '</span>개</div>' +
-      '<div class="rvc-sub">1일 → 3일 → 7일 → 30일 간격으로 다시 만나요. 기한이 지난 문제부터 나와요.</div>' +
-      (extra ? '<div class="rvc-sub">추가로 복습할 문제 ' + extra + '개</div>' : '') +
+      '<div class="rvc-sub">어제 틀린 문제와 오래 밀린 복습부터 나와요.</div>' +
+      (extra.length
+        ? '<div class="rvc-sub">추가로 복습할 문제 ' +
+          extra.length +
+          '개' +
+          (mistakes ? ' · 오답 ' + mistakes + '개 포함' : '') +
+          '</div>'
+        : '') +
       '<div class="rvc-row"><span class="chip">어휘 ' +
       dv +
       '</span><span class="chip">문법 ' +

@@ -43,9 +43,21 @@ function dailyCard(reviews) {
   }
   if (saved) {
     cta = '이어서 학습하기';
-    line = '멈춘 곳부터 이어가 볼까요?';
+    const labels = {
+      daily: '맞춤 학습',
+      review: '복습',
+      mistakes: '오답 복습',
+      weak: '약점 연습',
+      expression: '표현 퀴즈',
+      example: '표현 연습',
+      v: '어휘',
+      g: '문법',
+    };
+    const section = labels[saved.kind] || '학습';
+    const progress = saved.qi + 1 + '/' + saved.q.length;
+    line = section + ' ' + progress + (saved.fb || saved.gramFb ? ' 해설을 확인해요.' : '부터 이어가요!');
   }
-  if (S.welcome) line = '다시 만나서 반가워요!';
+  if (S.welcome && !saved) line = '다시 만나서 반가워요!';
   const mood = S.welcome ? 'welcome' : left ? 'idle' : 'goal';
   return `<div class="sky">${landscape()}
     <div class="hero-bubble" aria-live="polite">${line}</div>
@@ -76,8 +88,10 @@ function viewHome() {
   const q = exprNext();
   const schedule = reviewSchedule(),
     due = srsDueIds(null, schedule);
+  const mistakes = due.filter((row) => row.stage === 0).length;
   return `<main class="wrap dashboard">${topHome()}${dailyCard(due)}
     ${homeChallengeBanner()}
+    ${mistakes ? menuRow('refresh', '남은 오답 복습하기', 'startMistakeReview()', mistakes + '개') : ''}
     <button class="surface shortcut" onclick="startSpeak()"><i>${ic('mic', 26)}</i>
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
     <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>

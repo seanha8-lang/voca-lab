@@ -22,6 +22,7 @@ function recommendation(type, q, profile) {
       : 0.5 * wrongRate + 0.25 * Math.min(1, attempts.n / 4) + 0.25 * Math.min(1, age / 30);
   const level = Math.max(0, 1 - Math.abs((parseInt(q.level, 10) || 5) - profile.target) / 8);
   const tags = [q.id, type, type === 'e' ? 'expression' : qPack(type, q)];
+  if (q.pack) tags.push(q.pack);
   const purpose = Number(tags.some((tag) => profile.purposes.has(tag)));
   const topic = Number(tags.some((tag) => profile.topics.has(tag)));
   const w = LEARNING.weights;
@@ -50,38 +51,45 @@ function rankedItems(type, pack = 'all') {
 function buildSet(type, review = false) {
   const pack = packOf(type);
   const due = srsDueIds(type).filter((r) => pack === 'all' || qPack(type, findQ(type, r.id)) === pack);
-  if (review) return due.slice(0, goalV());
+  const reviews = prioritizeReviews(due, goalV());
+  if (review || reviews.length === goalV()) return reviews;
   const used = new Set(due.map((r) => r.id));
-  return due.concat(rankedItems(type, pack).filter((q) => !used.has(q.id))).slice(0, goalV());
+  return reviews.concat(rankedItems(type, pack).filter((q) => !used.has(q.id))).slice(0, goalV());
 }
 
-function buildDaily(limit = goalV(), due = srsDueIds()) {
+function buildDaily(limit = goalV(), due, schedule = reviewSchedule()) {
   if (limit <= 0) return [];
-  const goal = goalV(),
-    mix = LEARNING.mix[goal];
+  due ??= srsDueIds(null, schedule);
+  const mix = LEARNING.mix[goalV()];
   const reserved = new Set(due.map((r) => r.id));
-  const queue = due.slice(0, Math.min(limit, goal - mix.length));
+  const queue = prioritizeReviews(due, reviewSlots(limit, due, schedule));
   if (queue.length >= limit) return queue;
-  const included = queue.length;
+  const chosen = new Set(queue.map((item) => item.id));
+  const extra = due.filter((item) => !chosen.has(item.id));
   const pools = {};
   for (const type of Object.keys(BANKS)) {
     pools[type] = rankedItems(type).filter(
       (r) => !reserved.has(r.id) && !isDoneToday(type, r.id) && srsGet(type, r.id)?.d !== todayStr()
     );
   }
-  // When reviews are scarce fill their slots with fresh questions.
-  const order = mix + 'vgvv'.repeat(5);
+  // Resume the mix when only one fresh slot fits, so it isn't always vocabulary.
+  const offset = schedule.length % mix.length;
+  const order = mix.slice(offset) + mix.slice(0, offset) + 'vgvv'.repeat(5);
   for (const type of order) {
     if (queue.length >= limit) break;
     const pool = pools[type];
     const fresh = Object.values(pools).find((items) => items.length && !items[0].rep);
+    if (!fresh && extra.length) {
+      queue.push(extra.shift());
+      continue;
+    }
     const next =
       pool.length && !pool[0].rep
         ? pool
         : fresh || (pool.length ? pool : Object.values(pools).find((items) => items.length));
     if (next) queue.push(next.shift());
   }
-  return queue.concat(due.slice(included)).slice(0, limit);
+  return queue;
 }
 
 function openDaily() {
@@ -108,7 +116,11 @@ function startGram() {
   dictTip();
 }
 function startSrsReview() {
-  startQueue('review', srsDueIds().slice(0, goalV()), { kind: 'review', bonus: reviewBonusToday() });
+  startQueue('review', prioritizeReviews(srsDueIds(), goalV()), { kind: 'review', bonus: reviewBonusToday() });
+}
+function startMistakeReview() {
+  const mistakes = srsDueIds().filter((row) => row.stage === 0);
+  startQueue('review', prioritizeReviews(mistakes, goalV()), { kind: 'mistakes', bonus: reviewBonusToday() });
 }
 function startNextSet() {
   if (S.resultType === 'e') return startExpr();
@@ -156,6 +168,7 @@ function showQuestion() {
   S.repeat = !!item.rep;
   S.hint = 0;
   S.typed = '';
+  S.retryHint = '';
   S.fb = null;
   S.gramFb = null;
   S.showInfo = false;
@@ -196,6 +209,7 @@ const savedFields = [
   'reviewRun',
   'hint',
   'typed',
+  'retryHint',
   'fb',
   'gramFb',
   'picked',
@@ -276,10 +290,36 @@ function updateDay() {
   } else if (['home', 'my', 'review', 'study', 'learn', 'summary', 'quests'].includes(S.screen)) render();
   return true;
 }
-function answerMatches(q, value) {
-  if (!norm(value)) return false;
+// Keep word boundaries and contractions. Removing all punctuation would turn
+// "can.t" into "cant" and make very different answers appear to match.
+function answerKey(value) {
+  return String(value ?? '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\u0060\u00b4\u2018\u2019\u201b\u02bc\uff07]/g, "'")
+    .replace(/[\u2010\u2011]/g, '-')
+    .replace(/[.,!?;:"“”()…。！？、，]/g, ' ')
+    .trim()
+    .replace(/^'(.+)'$/, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function classifyAnswer(q, value) {
+  const key = answerKey(value);
+  if (!key) return { kind: 'unknown' };
   const models = q.answers ? q.answers.map((tokens) => tokens.join(' ')) : [q.answer];
-  return models.concat(q.acceptedAnswers || []).some((model) => norm(model) === norm(value));
+  const match = models.concat(q.acceptedAnswers || []).find((model) => answerKey(model) === key);
+  if (match) return { kind: 'correct', match };
+  const lookup = (entries) => Object.entries(entries || {}).find(([form]) => answerKey(form) === key)?.[1];
+  const alternative = lookup(q.alternatives);
+  if (alternative) return { kind: 'alternative', reason: alternative };
+  const reason = lookup(q.mistakes) || q.cmp?.find((c) => !c.ok && answerKey(c.w) === key)?.d;
+  return reason ? { kind: 'mistake', reason } : { kind: 'unknown' };
+}
+
+function answerMatches(q, value) {
+  return classifyAnswer(q, value).kind === 'correct';
 }
 
 function questionLabel(q) {
@@ -355,8 +395,18 @@ function recordAnswer(q, feedback) {
 function submitAnswer(value, skipped = false) {
   if (!inLesson() || S.fb || S.gramFb) return;
   if (updateDay() && !inLesson()) return;
-  const q = curQ(),
-    ok = !skipped && answerMatches(q, value);
+  const q = curQ();
+  const verdict = skipped ? { kind: 'skipped' } : classifyAnswer(q, value);
+  // An alternative is formative feedback. Finish the attempt only on a
+  // target answer, an incorrect response, or an explicit skip/reveal.
+  if (verdict.kind === 'alternative') {
+    S.retryHint = verdict.reason;
+    render();
+    scrollFB();
+    return;
+  }
+  S.retryHint = '';
+  const ok = verdict.kind === 'correct';
   const feedback = { ok, val: value, skipped, gold: 0 };
   if (q.tiles) S.gramFb = feedback;
   else S.fb = feedback;
@@ -390,5 +440,5 @@ function submitAnswer(value, skipped = false) {
   else sfxWrong();
   render();
   scrollFB();
-  if (ok && autoSpeak()) speak(q.tiles ? q.model.split(' / ')[0] : qWord(q));
+  if (ok && autoSpeak()) speak(q.tiles ? modelSentence(q, feedback) : q.target || verdict.match);
 }
