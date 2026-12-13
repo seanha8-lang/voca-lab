@@ -318,13 +318,14 @@ function mascotSVG(size = 150, opt = {}, noAnim = false, mood = 'idle') {
     const whiskers = mirror(line('M104 1Q140-10 165 1M104 20Q145 26 165 47', '#fff4d9', 6));
     const custom = opt.mouth && !['mouth_default', 'mouth_blush'].includes(opt.mouth);
     const kitty = opt.mouth === 'mouth_nyang';
-    const base = !kitty
-      ? ''
-      : duck || penguin
+    // 상점 표정을 골라도 캐릭터 고유의 부리·주둥이·코·수염은 그대로 남깁니다.
+    // (drawMouth가 입 모양만 덧그리고, 받쳐 주는 얼굴 부분은 여기서 깔아 줍니다.)
+    const base =
+      duck || penguin
         ? oval(0, 28, duck ? 73 : 52, 31, 'bill') + oval(-18, 12, 18, 5, 'shine')
-        : muzzle + whiskers;
+        : muzzle + (opt.mouth === 'mouth_whisker' ? '' : whiskers);
     const smile = custom
-      ? base + group('expression', drawMouth(opt.mouth), fit(0, kitty ? 24 : 31, 5, 5, 60, 82))
+      ? base + group('expression', drawMouth(opt.mouth), fit(0, kitty ? 24 : 26, 5, 5, 60, 82))
       : duck || penguin
         ? bill
         : group('laugh', mouth, 'translate(0 5) scale(.86 .92)') + muzzle + whiskers;
