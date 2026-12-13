@@ -4,7 +4,7 @@ const { join } = require('node:path');
 const vm = require('node:vm');
 const root = process.argv[2] || join(__dirname, '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
-const app = vm.createContext({ crypto, console });
+const app = vm.createContext({ crypto, console, window: {}, isSecureContext: false });
 for (const [, file] of read('index.html').matchAll(/<script src="([^"]+)"/g))
   vm.runInContext(read(file), app, { filename: file });
 const rows = Object.values(vm.runInContext('SPEECH_BY_ID', app)).map((item) => {
