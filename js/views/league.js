@@ -729,6 +729,24 @@ function chFinish() {
   S.screen = 'chfin';
   render();
   scrollTop();
+  if (!res.accept && !res.linkOpp) {
+    // 링크로 보낼 수 있도록 서버에 링크 도전장을 미리 만들어 둡니다.
+    // (링크를 연 친구가 풀면 결과가 내 리그의 '완료된 대결'에 남습니다.)
+    apiPost('api/challenge', {
+      qtype: res.type,
+      ids: res.ids,
+      marks: marks,
+      correct: res.correct,
+      secs: res.secs,
+    })
+      .then(function (d) {
+        if (d && d.ok && d.id) {
+          res.linkId = d.id;
+          if (S.chRes === res) S.chRes.linkId = d.id;
+        }
+      })
+      .catch(function () {});
+  }
   if (res.accept) {
     apiPost('api/challenge/' + encodeURIComponent(res.accept) + '/result', {
       correct: res.correct,
@@ -778,7 +796,7 @@ function copyChallengeLink() {
     c: myCode,
   });
   var base = window.location.origin + window.location.pathname;
-  var url = base + '?ch=' + token;
+  var url = base + '?ch=' + token + (r.linkId ? '&ch_id=' + encodeURIComponent(r.linkId) : '');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard
       .writeText(url)
@@ -824,10 +842,25 @@ function startLinkChallenge() {
   }
   S.pendingCh = null;
   S.sheet = '';
-  S.chMode = { type: pc.t, ids: pc.ids, accept: '', linkOpp: pc };
-  S.chStart = Date.now();
-  startQueue(pc.t, ids, {});
-  toast((pc.n || '친구') + '님의 도전장 · 같은 5문제');
+  var open = function (accept) {
+    S.chMode = { type: pc.t, ids: pc.ids, accept: accept || '', linkOpp: pc, linkId: pc.id || '' };
+    S.chStart = Date.now();
+    startQueue(pc.t, ids, {});
+    toast((pc.n || '친구') + '님의 도전장 · 같은 5문제');
+  };
+  // 서버에 만들어진 링크 도전장이면 상대(accept)를 받아 두어야 결과가 서버에 저장됩니다.
+  if (pc.id) {
+    apiGet('api/challenge/' + encodeURIComponent(pc.id))
+      .then(function (d) {
+        if (d && d.ok && d.challenge && d.challenge.can_play) open(d.challenge.id);
+        else open('');
+      })
+      .catch(function () {
+        open('');
+      });
+    return;
+  }
+  open('');
 }
 function chFriends() {
   var L = S.lg;
@@ -1019,9 +1052,51 @@ function openChallenge(id) {
 function displaySafe(s) {
   return String(s || '').replace(/[<>]/g, '');
 }
+function chSeenIds() {
+  try {
+    var v = JSON.parse(LS.get('vl.chSeen') || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+function chMarkSeen(id) {
+  var list = chSeenIds();
+  if (list.indexOf(id) < 0) {
+    list.push(id);
+    LS.set('vl.chSeen', JSON.stringify(list.slice(-80)));
+  }
+}
+function homeChallengeOpen(id) {
+  chMarkSeen(id);
+  openChallengeReview(id);
+}
+function homeDoneBanner() {
+  var done = S.lg && S.lg.challenges && S.lg.challenges.done ? S.lg.challenges.done : [];
+  var seen = chSeenIds();
+  for (var i = 0; i < done.length; i++) {
+    var c = done[i];
+    if (!c.mine || c.o_correct == null || seen.indexOf(c.id) >= 0) continue;
+    return (
+      '<div class="ch-home-ban" onclick="homeChallengeOpen(\'' +
+      esc(c.id) +
+      '\')">' +
+      '<div><b>⚔️ ' +
+      esc(c.opponent || '친구') +
+      '님이 도전장을 풀었어요</b>' +
+      '<small>' +
+      (c.qtype === 'v' ? '어휘' : '문법') +
+      ' 5문제 · ' +
+      esc(chWinnerTitle(c, '무승부')) +
+      '</small></div>' +
+      '<button class="chgo" type="button">결과 보기</button></div>'
+    );
+  }
+  return '';
+}
 function homeChallengeBanner() {
   var inc = S.lg && S.lg.challenges && S.lg.challenges.incoming ? S.lg.challenges.incoming : [];
-  if (!inc.length) return '';
+  if (!inc.length) return homeDoneBanner();
   var c = inc[0];
   var extra = inc.length > 1 ? ' 외 ' + (inc.length - 1) + '건' : '';
   return (

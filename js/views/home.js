@@ -25,6 +25,34 @@ function dailyCount(date = todayStr()) {
   return ['v', 'g', 'e'].reduce((n, t) => n + dayCount(t, date), 0);
 }
 
+// 마지막 글자의 받침에 따라 '이/가'를 고릅니다. (영어 표현은 끝소리 기준으로 처리)
+function afterParticle(word) {
+  const text = String(word || '').trim().replace(/[.!?,"'”’)\]]+$/, '');
+  const last = text.slice(-1);
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? '이' : '가';
+  if (!last) return '가';
+  return /[aoiuewylrnmhkgbpdjtcsfxzv]/i.test(last) ? '가' : '이';
+}
+
+// 홈에서만 쓰는 '오늘의 원어민 표현' 호기심 훅 카드.
+function exprHookCard() {
+  const q = exprNext();
+  return `<section class="rvc" style="background:#F3F0FF;border:1px solid #E0D5FF">
+    <div class="rvc-top" style="color:#5B21B6"><span style="background:#7C3AED;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">오늘의 원어민 표현</span></div>
+    <div class="rvc-sub" style="color:#3F1D8A;font-weight:700;font-size:15.5px;margin-top:7px">💬 "${esc(q.expr)}"${afterParticle(q.expr)} 무슨 뜻일까요?</div>
+    <div class="rvc-sub" style="color:#6D5AA8">원어민이 매일 쓰는 표현 1개만 보고 가세요</div>
+    <div class="rvc-row"><span class="chip" style="background:#EDE6FF;color:#5B21B6">${esc(q.title)}</span>
+      <button class="go" style="background:#7C3AED" onclick="startExpr('${esc(q.id)}')">뜻 보기 →</button></div>
+  </section>`;
+}
+
+// 복습 탭(reviewCard)은 그대로 두고, 홈에서는 복습을 다 마친 자리에만 호기심 훅 카드를 씁니다.
+function homeReviewCard(schedule = reviewSchedule(), due = srsDueIds(null, schedule)) {
+  if (!due.length && schedule.length) return exprHookCard();
+  return reviewCard(schedule, due);
+}
+
 function dailyCard(reviews, queue) {
   const goal = goalV(),
     count = dailyCount(),
@@ -95,5 +123,5 @@ function viewHome() {
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
     <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>
       <span><em>오늘의 표현 · ${esc(q.title)}</em><b>${esc(q.expr)}</b><small>${esc(q.ko)}</small></span>${ic('chev', 20)}</button>
-    ${weeklyCard()}${reviewCard(schedule, due)}${pwaBanner()}</main>${tabBar('home')}`;
+    ${weeklyCard()}${homeReviewCard(schedule, due)}${pwaBanner()}</main>${tabBar('home')}`;
 }

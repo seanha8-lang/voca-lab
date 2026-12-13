@@ -11,6 +11,9 @@ mp3가 끝난 뒤 한국어 차례에서 소리가 나지 않았습니다. 이 �
     python3 tests/generate_ko_audio.py --verify        # 등록된 모든 mp3 디코딩 검사
     python3 tests/generate_ko_audio.py --limit 40 --generate
     python3 tests/generate_ko_audio.py --voice injoon --generate
+    python3 tests/generate_ko_audio.py --voice hyunsu --force --generate   # 기존 음원도 새 톤으로 다시
+    python3 tests/generate_ko_audio.py --voice hyunsu --force --stamp /tmp/h.stamp --generate  # 끊긴 작업 이어 하기
+    python3 tests/generate_ko_audio.py --rate=-5% --pitch=-10Hz --force --generate
 
 음원은 `clips/ko/<해시>.mp3`(22.05 kHz mono 32 kbps, 앞뒤 무음 정리)이고,
 대응표는 `data/ko-audio.js`의 `KO_AUDIO_MAP`(키는 `js/audio.js`의 `vlKey`)입니다.
@@ -38,14 +41,15 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MAP = ROOT / 'data' / 'ko-audio.js'
-# 성우 이름 → (edge-tts 음성, clips/ 아래 폴더)
+# 성우 이름 → (edge-tts 음성, clips/ 아래 폴더, 말 속도, 음 높이)
 VOICES = {
-    'sunhi': ('ko-KR-SunHiNeural', 'ko'),
-    'injoon': ('ko-KR-InJoonNeural', 'ko-injoon'),
-    'hyunsu': ('ko-KR-HyunsuMultilingualNeural', 'ko-hyunsu'),
+    'sunhi': ('ko-KR-SunHiNeural', 'ko', '-3%', '-8Hz'),
+    'injoon': ('ko-KR-InJoonNeural', 'ko-injoon', '+3%', '-6Hz'),
+    'hyunsu': ('ko-KR-HyunsuMultilingualNeural', 'ko-hyunsu', '+4%', '-4Hz'),
 }
 RATE = '-3%'
-CONCURRENCY = 14
+PITCH = '+0Hz'
+CONCURRENCY = 16
 
 EXTRACT = r"""() => {
   const out = new Map();
@@ -154,22 +158,28 @@ def probe(path):
 
 
 def convert(raw, out):
-    subprocess.run(
-        ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw,
-         '-af', 'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08,'
-                'areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.15,areverse',
-         '-ar', '22050', '-ac', '1', '-b:a', '32k', str(out)],
-        check=True,
+    trim = (
+        'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08,'
+        'areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.15,areverse'
     )
+    base = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw]
+    tail = ['-ar', '22050', '-ac', '1', '-b:a', '32k', str(out)]
+    if subprocess.run(base + ['-af', trim] + tail, capture_output=True, text=True).returncode == 0:
+        return True
+    # 앞뒤 무음을 지우면 소리가 모두 사라지는 아주 짧은 문장은 그냥 인코딩합니다.
+    return subprocess.run(base + tail, capture_output=True, text=True).returncode == 0
 
 
-def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CONCURRENCY):
+def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CONCURRENCY,
+             rate=None, pitch=None, force=False, stamp=None):
     try:
         import edge_tts
     except ImportError:
         print('edge-tts가 없습니다: pip install edge-tts')
         return {}
-    voice_name, folder = VOICES[voice]
+    voice_name, folder, default_rate, default_pitch = VOICES[voice]
+    rate = rate or default_rate
+    pitch = pitch or default_pitch
     folder = 'clips/' + folder
     default = pathlib.Path(folder) == pathlib.Path('clips/ko')
 
@@ -181,12 +191,16 @@ def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CO
     todo = []
     for key, text in rows:
         path = path_for(key)
-        if (ROOT / path).exists() and (ROOT / path).stat().st_size > 1000:
-            if default:
-                mapping.setdefault(key, path)
-            continue
+        file = ROOT / path
+        if file.exists() and file.stat().st_size > 1000:
+            # --force는 모든 음원을 다시 만들지만, --stamp 이후에 만든 음원은
+            # 이미 새 톤이므로 끊긴 작업을 이어서 할 때는 건너뜁니다.
+            if not force or (stamp and file.stat().st_mtime >= stamp):
+                if default:
+                    mapping.setdefault(key, path)
+                continue
         todo.append((key, text))
-    print(f'{voice} 한국어 문장 {len(rows)}개 · 이미 만든 음원 {len(rows) - len(todo)}개 · 남은 문장 {len(todo)}개')
+    print(f'{voice} ({voice_name}, rate={rate}, pitch={pitch}, force={force}) 한국어 문장 {len(rows)}개 · 이미 만든 음원 {len(rows) - len(todo)}개 · 남은 문장 {len(todo)}개')
     if limit:
         todo = todo[:limit]
     if dry or not todo:
@@ -202,15 +216,21 @@ def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CO
         target = clips / name
         with tempfile.TemporaryDirectory() as tmp:
             raw = pathlib.Path(tmp) / 'raw.mp3'
-            for attempt in range(3):
+            for attempt in range(4):
                 try:
-                    await edge_tts.Communicate(text, voice_name, rate=RATE).save(str(raw))
-                    break
+                    await edge_tts.Communicate(text, voice_name, rate=rate, pitch=pitch).save(str(raw))
+                    if raw.stat().st_size > 500:
+                        break
+                    raise RuntimeError('empty audio')
                 except Exception as exc:  # 일시적인 네트워크 오류
-                    if attempt == 2:
+                    if attempt == 3:
                         return key, text, str(exc)
-                    await asyncio.sleep(1.5 * (attempt + 1))
-            convert(raw, target)
+                    await asyncio.sleep(1.5 * (attempt + 1) + random.random())
+            part = clips / (key_of(key) + '.part.mp3')
+            if not convert(raw, part):
+                part.unlink(missing_ok=True)
+                return key, text, 'convert failed'
+            os.replace(part, target)
         info = probe(target)
         if not info or info['seconds'] < 0.2 or (info['mean_db'] is not None and info['mean_db'] < -50):
             target.unlink(missing_ok=True)
@@ -225,7 +245,10 @@ def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CO
 
         async def limited(key, text):
             async with sem:
-                return await one(key, text)
+                try:
+                    return await one(key, text)
+                except Exception as exc:  # 한 문장의 오류로 전체 작업이 멈추지 않게
+                    return key, text, repr(exc)
 
         return await asyncio.gather(*[limited(key, text) for key, text in todo])
 
@@ -243,7 +266,7 @@ def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CO
 
 def verify_voice(rows, voice):
     """추가 성우 폴더의 음원을 모두 검사합니다."""
-    _, folder = VOICES[voice]
+    _, folder, _, _ = VOICES[voice]
     bad = []
     sound = 0
     for key, _ in rows:
@@ -292,7 +315,18 @@ def main():
     ap.add_argument('--list')
     ap.add_argument('--voice', choices=sorted(VOICES), default='sunhi')
     ap.add_argument('--concurrency', type=int, default=CONCURRENCY)
+    ap.add_argument('--rate', help='말 속도(예: -3%%, +4%%). 기본값은 성우별 설정')
+    ap.add_argument('--pitch', help='음 높이(예: -8Hz, +2Hz). 기본값은 성우별 설정')
+    ap.add_argument('--force', action='store_true', help='이미 있는 음원도 새 설정으로 다시 만듭니다')
+    ap.add_argument('--stamp', help='이 파일보다 나중에 만든 음원은 --force에서도 건너뜁니다(끊긴 작업 이어 하기)')
     args = ap.parse_args()
+    stamp = None
+    if args.stamp:
+        marker = pathlib.Path(args.stamp)
+        if not marker.exists():
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.touch()
+        stamp = marker.stat().st_mtime
 
     rows = collect()
     if args.list:
@@ -302,8 +336,10 @@ def main():
         print(f'문장 목록: {args.list} ({len(rows)}개)')
 
     if args.voice != 'sunhi':
-        made = generate(rows, {}, voice=args.voice, limit=args.limit, dry=not args.generate, concurrency=args.concurrency)
-        _, folder = VOICES[args.voice]
+        made = generate(rows, {}, voice=args.voice, limit=args.limit, dry=not args.generate,
+                        concurrency=args.concurrency, rate=args.rate, pitch=args.pitch,
+                        force=args.force, stamp=stamp)
+        _, folder, _, _ = VOICES[args.voice]
         missing = [key for key, _ in rows if not (ROOT / ('clips/' + folder + '/' + key_of(key) + '.mp3')).exists()]
         print(f'{args.voice} 음원 {len(rows) - len(missing)}개 · 남은 문장 {len(missing)}개')
         for key in missing[:5]:
@@ -314,7 +350,9 @@ def main():
         return 0 if not missing and (ok is None or ok == len(rows)) else 1
 
     mapping = read_map()
-    made = generate(rows, mapping, limit=args.limit, dry=not args.generate)
+    made = generate(rows, mapping, limit=args.limit, dry=not args.generate,
+                    concurrency=args.concurrency, rate=args.rate, pitch=args.pitch,
+                    force=args.force, stamp=stamp)
     if made or args.generate:
         mapping.update(made)
         write_map(mapping)

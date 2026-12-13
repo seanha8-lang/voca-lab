@@ -71,6 +71,8 @@
     if (chTok) {
       var pc = chDecode(chTok);
       if (pc && pc.ids && pc.ids.length) {
+        var chId = usp.get('ch_id');
+        if (chId) pc.id = chId;
         S.pendingCh = pc;
         if (pc.c) {
           try {
