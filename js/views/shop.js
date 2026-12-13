@@ -1,5 +1,7 @@
 /* ---------------- 상점 공통 ---------------- */
 function prepShop() {
+  S.shopTab = 'char';
+  S.cat = 'animal';
   S.buyId = S.buyKind = '';
   S.preview = equipSet();
   S.lastFit = '';
@@ -147,9 +149,7 @@ function shopChar() {
   const chosen = choice() || catById(S.lastFit) || setById(S.lastFit);
   const preview = !sameLook(look, equipSet());
   const caption = chosen ? chosen.name : animalNameOf(look);
-  // Left-to-right order follows the wardrobe layers: 동물 → 피부 → 눈 → 표정 → 모자
-  // → 의상 → 등 장식 → 소품 → 배경, and 세트 stays at the far right. DOM order is
-  // the display order, so keyboard and screen-reader order match it.
+  // Keep the catalog's order for both the visible strip and keyboard traversal.
   const tabs = [...SLOTS, { id: 'set', name: '세트', icon: 'gift' }];
   const cats = tabs
     .map(
@@ -284,17 +284,36 @@ function syncFitting() {
   dock.style.setProperty('--lift', shift + 'px');
   dock.classList.toggle('compact', shift > cut * 0.58);
 }
+function revealCategory(bar) {
+  const tab = bar?.querySelector('[aria-pressed=true]');
+  if (!tab) return;
+  const edge = tab.getBoundingClientRect(),
+    box = bar.getBoundingClientRect();
+  if (edge.left < box.left || edge.right > box.right)
+    bar.scrollLeft += edge.left - box.left - (box.width - edge.width) / 2;
+}
+function navigateCategory(event) {
+  const tab = event.target;
+  if (!tab.matches?.('.fit-tabs button') || event.altKey || event.ctrlKey || event.metaKey) return;
+  const bar = tab.parentElement;
+  let next;
+  if (event.key === 'ArrowLeft') next = tab.previousElementSibling;
+  else if (event.key === 'ArrowRight') next = tab.nextElementSibling;
+  else if (event.key === 'Home') next = bar.firstElementChild;
+  else if (event.key === 'End') next = bar.lastElementChild;
+  else return;
+  event.preventDefault();
+  if (!next) return;
+  // render() restores the focused button by id when it replaces the strip.
+  next.focus({ preventScroll: true });
+  if (next.getAttribute('aria-pressed') === 'true') revealCategory(bar);
+  else next.click();
+}
 function restoreShop(tabScroll, focusId) {
   const bar = document.querySelector('.fit-tabs');
   if (!bar) return;
   bar.scrollLeft = tabScroll;
-  const tab = bar.querySelector('[aria-pressed=true]');
-  if (tab) {
-    const edge = tab.getBoundingClientRect(),
-      box = bar.getBoundingClientRect();
-    if (edge.left < box.left || edge.right > box.right)
-      bar.scrollLeft += edge.left - box.left - (box.width - edge.width) / 2;
-  }
+  revealCategory(bar);
   syncFitting();
   const buy = S.sheet === 'buy';
   for (const el of document.querySelectorAll('.shopwrap,.ctabar')) el.inert = buy;
@@ -303,9 +322,13 @@ function restoreShop(tabScroll, focusId) {
 }
 if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('scroll', syncFitting, { passive: true });
-  window.addEventListener('resize', syncFitting);
+  window.addEventListener('resize', () => {
+    syncFitting();
+    revealCategory(document.querySelector('.fit-tabs'));
+  });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && S.sheet === 'buy') closeSheet();
+    else if (S.screen === 'shop' && !S.sheet) navigateCategory(event);
   });
 }
 

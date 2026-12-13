@@ -1,4 +1,6 @@
 """Chromium wardrobe and checkout regression tests with local RPC fixtures."""
+import os
+from pathlib import Path
 import unittest
 import browser_smoke
 
@@ -22,6 +24,82 @@ class Shop(unittest.TestCase):
         self.click = self.page.click
         self.ev("go('shop')")
         self.ev("document.fonts.ready")
+
+    def assert_category_visible(self, slot):
+        tab = self.page.locator('#slot-' + slot)
+        self.assertTrue(tab.evaluate("""tab => {
+            const box = tab.parentElement.getBoundingClientRect();
+            const rect = tab.getBoundingClientRect();
+            return rect.left >= box.left - 1 && rect.right <= box.right + 1;
+        }"""), slot)
+
+    def test_mobile_category_order_and_set_cancel(self):
+        labels = ['동물', '피부', '눈', '표정', '모자', '의상', '등 장식', '소품', '배경', '세트']
+        saved = """[getGems(), equipSet(), owned('animal_cat'), owned('set_cafe'),
+                    setById('set_cafe').pieces.map(owned)]"""
+        for width, height in [(320, 568), (390, 844)]:
+            with self.subTest(width=width):
+                self.page.set_viewport_size(dict(width=width, height=height))
+                self.page.reload()
+                self.ev('setGems(1000);render()')
+                self.click('.balance[aria-label$="상점"]')
+                self.ev('document.fonts.ready')
+                bar = self.page.locator('.fit-tabs')
+                self.assertEqual(bar.locator('button').all_inner_texts(), labels)
+                self.assertEqual(bar.locator('[aria-pressed=true]').inner_text(), '동물')
+                for slot in ['animal', 'body', 'eyes']:
+                    self.assert_category_visible(slot)
+
+                if out:=os.getenv('V23_SCREENS'):
+                    self.page.screenshot(path=Path(out)/f'shop-{width}-entry.png')
+                    bar.screenshot(path=Path(out)/f'shop-{width}-start.png')
+                self.page.focus('#slot-animal')
+                for label in labels[1:]:
+                    self.page.keyboard.press('Tab')
+                    self.assertEqual(self.ev('document.activeElement.innerText'), label)
+                for key, slot in [('Home', 'animal'), ('ArrowRight', 'body'), ('ArrowRight', 'eyes'),
+                                  ('ArrowLeft', 'body'), ('End', 'set'), ('Home', 'animal')]:
+                    self.page.keyboard.press(key)
+                    self.assertEqual(self.ev('[S.cat,document.activeElement.id]'), [slot, 'slot-' + slot])
+                    self.assert_category_visible(slot)
+
+                if out:
+                    self.click('#slot-hat')
+                    bar.screenshot(path=Path(out)/f'shop-{width}-middle.png')
+                    self.click('#slot-animal')
+                before = self.ev(saved)
+                self.click('#fit-animal_cat')
+                bar.hover()
+                self.page.mouse.wheel(1000, 0)
+                self.page.wait_for_function("""() => {
+                    const bar = document.querySelector('.fit-tabs');
+                    return bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1;
+                }""")
+                self.assert_category_visible('set')
+                self.click('#slot-set')
+                self.click('#fit-set_cafe')
+                self.assertEqual(self.ev("""[S.preview.animal, S.preview.hat, S.preview.cloth, S.preview.hand,
+                                              S.preview.mouth, S.selSet, choice().price]"""),
+                                 ['animal_cat', 'hat_beret', 'cloth_apron', 'hand_coffee',
+                                  'mouth_nyang', 'set_cafe', 220])
+                self.assertEqual(self.page.locator('.fit-pet .species-cat').count(), 1)
+                self.assertIn('미리보기', self.page.inner_text('.fit-title'))
+                if out:
+                    self.page.screenshot(path=Path(out)/f'shop-{width}-preview.png')
+                    bar.screenshot(path=Path(out)/f'shop-{width}-end.png')
+                self.click('#fit-action')
+                self.assertTrue(self.page.is_enabled('#buy-confirm'))
+                self.click('#buy-cancel')
+                self.assertEqual(self.ev(saved), before)
+                if out:
+                    self.page.screenshot(path=Path(out)/f'shop-{width}-cancel.png')
+                self.assertEqual(self.ev('[S.preview.animal,S.selSet]'), ['animal_cat', 'set_cafe'])
+                self.assertEqual(bar.locator('[aria-pressed=true]').inner_text(), '세트')
+                self.assert_category_visible('set')
+                self.ev("goHome()")
+                self.click('.balance[aria-label$="상점"]')
+                self.assertEqual(bar.locator('[aria-pressed=true]').inner_text(), '동물')
+                self.assertEqual(self.ev(saved), before)
 
     def test_preview_and_checkout(self):
         self.ev("setGems(1000); LS.set('vl.item.hand_coffee','1'); setEquip('back','aura_star'); prepShop(); render()")
