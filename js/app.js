@@ -218,6 +218,16 @@ if (typeof window !== 'undefined') {
   }
   if (isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
+      // A new bundle calls skipWaiting and claims this page. Reload once, and
+      // only when this page was already controlled, so a first install does
+      // not restart the app under the learner.
+      const hadController = !!navigator.serviceWorker.controller;
+      let renewed = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || renewed) return;
+        renewed = true;
+        location.reload();
+      });
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {
         // Static hosting without worker support still runs online.
       });

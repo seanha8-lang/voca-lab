@@ -2,7 +2,7 @@
 if (typeof importScripts === 'function') importScripts('./push-worker.js');
 const scope = self.registration.scope;
 const prefix = 'vocalab:' + scope + ':';
-const cacheName = prefix + 'v2.4.0';
+const cacheName = prefix + 'v2.5.0';
 const assets = [
   'index.html',
   'icon-512.png',
@@ -24,6 +24,7 @@ const assets = [
   'data/dictionary.js',
   'data/speech-audio.js',
   'data/term-audio.js',
+  'data/explain-audio.js',
   'data/ko-audio.js',
   'data/vocabulary.js',
   'data/vocabulary-extra.js',
@@ -84,6 +85,9 @@ const assets = [
 ];
 const shell = new Set(assets.map((path) => new URL(path, scope).href));
 self.addEventListener('install', (event) => {
+  // Take over from the old bundle on the next load instead of waiting for
+  // every tab to close, which on iOS could be days.
+  self.skipWaiting();
   event.waitUntil(
     (async () => {
       const cache = await caches.open(cacheName);

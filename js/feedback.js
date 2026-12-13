@@ -181,8 +181,18 @@ function feedbackPronounce(text, caption) {
 }
 
 function termClip(text) {
-  const file = TERM_AUDIO[vlKey(text)];
-  return clipOf(text) || (typeof file === 'string' ? file : null);
+  if (typeof AUDIO_MAP !== 'undefined') {
+    const direct = clipOf(text);
+    if (direct) return direct;
+  }
+  if (typeof TERM_AUDIO === 'undefined' && typeof EXPLAIN_AUDIO === 'undefined') return null;
+  for (const key of clipKeys(text)) {
+    const term = typeof TERM_AUDIO === 'undefined' ? null : TERM_AUDIO[key];
+    if (typeof term === 'string') return term;
+    const extra = typeof EXPLAIN_AUDIO === 'undefined' ? null : EXPLAIN_AUDIO[key];
+    if (typeof extra === 'string') return extra;
+  }
+  return null;
 }
 
 function playTerm(button) {

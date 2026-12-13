@@ -182,11 +182,30 @@ function narrationSettings() {
       ['brief', '핵심 해설만'], ['full', '전체 해설'], ['english', '영어 예문만'],
     ]) +
     voiceSelect('koreanRate', '한국어 해설 속도', koreanRates) +
+    narrationVoiceSelect() +
     voiceSelect('englishRate', '영어 발음 속도', rates([0.5, 0.75, 0.9, 1, 1.25])) +
     voiceSelect('repeats', '영어 예문 반복', VOICE_OPTIONS.repeats.map(n => [n, n + '회'])) +
-    `<label class="vp-field"><span>한국어 기기 음성</span><select id="vp-voice" onchange="selectKoreanVoice(this.value)">${voiceChoices()}</select></label>
+    `<label class="vp-field"><span>한국어 기기 음성(녹음이 없을 때)</span><select id="vp-voice" onchange="selectKoreanVoice(this.value)">${voiceChoices()}</select></label>
     <button type="button" class="voice-link" onclick="previewKoreanVoice(this)">${ic('speaker',17)} 한국어 음성 미리 듣기</button>`
   );
+}
+
+// 녹음된 해설 성우를 고릅니다. 고른 성우의 파일이 없으면 기본 성우로 돌아가지
+// 않고, 파일 목록이 같으므로 세 성우 모두 같은 문장을 같은 이름으로 갖습니다.
+function narrationVoiceSelect() {
+  const selected = voicePrefs().koreanVoice;
+  return `<label class="vp-field"><span>한국어 내레이션 성우</span>
+    <select id="vp-koreanVoice" onchange="changeNarrationVoice(this.value)">
+    ${VOICE_OPTIONS.koreanVoice.map(key => `<option value="${key}" ${key === selected ? 'selected' : ''}>${KO_VOICE_LABEL[key]}</option>`).join('')}
+    </select></label>`;
+}
+function changeNarrationVoice(value) {
+  const voice = VOICE_OPTIONS.koreanVoice.includes(value) ? value : 'sunhi';
+  stopNarration();
+  LS.set('vl.voice.v23', JSON.stringify({ ...voicePrefs(), koreanVoice: voice }));
+  render();
+  document.getElementById('vp-koreanVoice')?.focus({ preventScroll: true });
+  toast(KO_VOICE_LABEL[voice] + ' 성우로 바꿨어요');
 }
 
 // Retain all four V2.3 preference keys, including a user's previous automatic

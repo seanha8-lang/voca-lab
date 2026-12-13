@@ -9,6 +9,7 @@ const VOICE_OPTIONS = {
   echo: [1, 0, 2, 3],
   englishRate: [1, 0.5, 0.75, 0.9, 1.25],
   koreanRate: [1, 0.5, 0.75, 0.8, 0.9, 1.1, 1.2, 1.25, 1.5],
+  koreanVoice: ['sunhi', 'injoon', 'hyunsu'],
   explain: [true, false],
   narrate: ['manual', 'wrong', 'all'],
   korean: [true, false],
@@ -24,6 +25,12 @@ function voicePrefs() {
     ])
   );
 }
+// 선희는 기본값이므로 저장된 이름이 없을 때도 이 성우를 씁니다.
+const KO_VOICE_LABEL = {
+  sunhi: '선희 · 여성 (기본)',
+  injoon: '인준 · 남성',
+  hyunsu: '현수 · 남성',
+};
 function setVoicePref(key, value) {
   if (!Object.hasOwn(VOICE_OPTIONS, key)) return;
   const normalized = VOICE_OPTIONS[key].find((x) => String(x) === String(value));

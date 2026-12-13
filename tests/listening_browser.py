@@ -70,8 +70,8 @@ class Listening(unittest.TestCase):
         self.assertEqual(self.ev('[voicePrefs().autoGrade,voicePrefs().handsFree,voicePrefs().narrate]'),
                          [False,False,'manual'])
         settings=dict(input='voice',autoGrade=True,handsFree=True,seconds=15,advance=False,answerAudio=False,
-                      echo=3,englishRate=.75,koreanRate=.9,repeats=3,narrate='wrong',korean=False,detail='brief',
-                      explain=False)
+                      echo=3,englishRate=.75,koreanRate=.9,koreanVoice='sunhi',repeats=3,narrate='wrong',
+                      korean=False,detail='brief',explain=False)
         for key,val in settings.items():
             if key not in ('korean','explain'):
                 self.p.select_option('#vp-'+key,str(val).lower())

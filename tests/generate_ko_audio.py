@@ -10,10 +10,16 @@ mp3가 끝난 뒤 한국어 차례에서 소리가 나지 않았습니다. 이 �
     python3 tests/generate_ko_audio.py --generate      # 없는 음원 생성 + 대응표 기록
     python3 tests/generate_ko_audio.py --verify        # 등록된 모든 mp3 디코딩 검사
     python3 tests/generate_ko_audio.py --limit 40 --generate
+    python3 tests/generate_ko_audio.py --voice injoon --generate
 
 음원은 `clips/ko/<해시>.mp3`(22.05 kHz mono 32 kbps, 앞뒤 무음 정리)이고,
 대응표는 `data/ko-audio.js`의 `KO_AUDIO_MAP`(키는 `js/audio.js`의 `vlKey`)입니다.
 같은 키의 음원이 이미 있으면 건너뛰므로 중간에 끊겨도 이어서 만들 수 있습니다.
+
+성우는 `--voice`로 고릅니다. 기본 `sunhi`(선희 여성)만 대응표를 쓰고, 추가 성우
+`injoon`(인준 남성)·`hyunsu`(현수 남성)는 같은 해시 파일 이름을 `clips/ko-injoon/`,
+`clips/ko-hyunsu/`에 두므로 앱은 `KO_AUDIO_MAP` 하나로 세 성우의 파일 경로를
+만듭니다. 같은 키 집합이므로 성우를 바꿔도 목록이 달라지지 않습니다.
 """
 import argparse
 import asyncio
@@ -31,9 +37,13 @@ import tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CLIPS = ROOT / 'clips' / 'ko'
 MAP = ROOT / 'data' / 'ko-audio.js'
-VOICE = 'ko-KR-SunHiNeural'
+# 성우 이름 → (edge-tts 음성, clips/ 아래 폴더)
+VOICES = {
+    'sunhi': ('ko-KR-SunHiNeural', 'ko'),
+    'injoon': ('ko-KR-InJoonNeural', 'ko-injoon'),
+    'hyunsu': ('ko-KR-HyunsuMultilingualNeural', 'ko-hyunsu'),
+}
 RATE = '-3%'
 CONCURRENCY = 14
 
@@ -153,37 +163,48 @@ def convert(raw, out):
     )
 
 
-def generate(rows, mapping, limit=None, dry=False):
+def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CONCURRENCY):
     try:
         import edge_tts
     except ImportError:
         print('edge-tts가 없습니다: pip install edge-tts')
         return {}
+    voice_name, folder = VOICES[voice]
+    folder = 'clips/' + folder
+    default = pathlib.Path(folder) == pathlib.Path('clips/ko')
+
+    def path_for(key):
+        if default:
+            return mapping.get(key) or folder + '/' + key_of(key) + '.mp3'
+        return folder + '/' + key_of(key) + '.mp3'
+
     todo = []
     for key, text in rows:
-        path = mapping.get(key) or 'clips/ko/' + key_of(key) + '.mp3'
+        path = path_for(key)
         if (ROOT / path).exists() and (ROOT / path).stat().st_size > 1000:
-            mapping.setdefault(key, path)
+            if default:
+                mapping.setdefault(key, path)
             continue
         todo.append((key, text))
-    print(f'한국어 문장 {len(rows)}개 · 이미 만든 음원 {len(rows) - len(todo)}개 · 남은 문장 {len(todo)}개')
+    print(f'{voice} 한국어 문장 {len(rows)}개 · 이미 만든 음원 {len(rows) - len(todo)}개 · 남은 문장 {len(todo)}개')
     if limit:
         todo = todo[:limit]
     if dry or not todo:
         return {}
-    CLIPS.mkdir(parents=True, exist_ok=True)
+    clips = ROOT / folder
+    clips.mkdir(parents=True, exist_ok=True)
     made = {}
     failures = []
     done = [0]
 
     async def one(key, text):
         name = key_of(key) + '.mp3'
-        target = CLIPS / name
+        target = clips / name
         with tempfile.TemporaryDirectory() as tmp:
             raw = pathlib.Path(tmp) / 'raw.mp3'
             for attempt in range(3):
                 try:
-                    await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(raw))
+                    await edge_tts.Communicate(text, voice_name, rate=RATE).save(str(raw))
                     break
                 except Exception as exc:  # 일시적인 네트워크 오류
                     if attempt == 2:
@@ -200,7 +221,7 @@ def generate(rows, mapping, limit=None, dry=False):
         return key, text, None
 
     async def run():
-        sem = asyncio.Semaphore(CONCURRENCY)
+        sem = asyncio.Semaphore(concurrency)
 
         async def limited(key, text):
             async with sem:
@@ -213,11 +234,33 @@ def generate(rows, mapping, limit=None, dry=False):
         if err:
             failures.append((text, err))
         else:
-            made[key] = 'clips/ko/' + key_of(key) + '.mp3'
+            made[key] = folder + '/' + key_of(key) + '.mp3'
     for text, err in failures[:10]:
         print('생성 실패:', text, '·', err)
     print(f'새 음원 {len(made)}개 · 실패 {len(failures)}개')
     return made
+
+
+def verify_voice(rows, voice):
+    """추가 성우 폴더의 음원을 모두 검사합니다."""
+    _, folder = VOICES[voice]
+    bad = []
+    sound = 0
+    for key, _ in rows:
+        path = 'clips/' + folder + '/' + key_of(key) + '.mp3'
+        file = ROOT / path
+        if not file.exists() or file.stat().st_size < 1000:
+            bad.append((key, path, 'missing or empty'))
+            continue
+        info = probe(file)
+        if not info or info['seconds'] < 0.2:
+            bad.append((key, path, 'decode'))
+            continue
+        sound += file.stat().st_size
+    print(f'{voice} 검증: 음원 {len(rows)}개 · 재생 가능 {len(rows) - len(bad)}개 · 문제 {len(bad)}개 · 용량 {sound / 1048576:.1f}MB')
+    for key, path, why in bad[:10]:
+        print('  문제:', path, why, key)
+    return len(rows) - len(bad)
 
 
 def verify(mapping):
@@ -247,6 +290,8 @@ def main():
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--limit', type=int)
     ap.add_argument('--list')
+    ap.add_argument('--voice', choices=sorted(VOICES), default='sunhi')
+    ap.add_argument('--concurrency', type=int, default=CONCURRENCY)
     args = ap.parse_args()
 
     rows = collect()
@@ -255,6 +300,18 @@ def main():
             json.dumps(rows, ensure_ascii=False, indent=0), encoding='utf-8'
         )
         print(f'문장 목록: {args.list} ({len(rows)}개)')
+
+    if args.voice != 'sunhi':
+        made = generate(rows, {}, voice=args.voice, limit=args.limit, dry=not args.generate, concurrency=args.concurrency)
+        _, folder = VOICES[args.voice]
+        missing = [key for key, _ in rows if not (ROOT / ('clips/' + folder + '/' + key_of(key) + '.mp3')).exists()]
+        print(f'{args.voice} 음원 {len(rows) - len(missing)}개 · 남은 문장 {len(missing)}개')
+        for key in missing[:5]:
+            print('  누락:', key)
+        ok = None
+        if args.verify:
+            ok = verify_voice(rows, args.voice)
+        return 0 if not missing and (ok is None or ok == len(rows)) else 1
 
     mapping = read_map()
     made = generate(rows, mapping, limit=args.limit, dry=not args.generate)

@@ -301,7 +301,6 @@ function viewVocab() {
     ${
       !S.chMode && !S.fb
         ? `<div class="assist">
-      ${q.say || q.format === 'meaning' ? '' : `<button onclick="speakWord(this)">${ic('speaker', 18)} 듣기</button>`}
       <button onclick="hintVocab()">${ic('sparkle', 18)} 힌트</button>
       ${!choice ? '<button onclick="giveUpVocab()">정답 보기</button>' : ''}</div>`
         : ''
@@ -381,7 +380,6 @@ function viewGram() {
     ${
       !S.gramFb && !S.chMode
         ? `<div class="assist">
-      <button onclick="speakGram(this)">${ic('speaker', 18)} 듣기</button>
       <button onclick="S.hint=1;render()">${ic('sparkle', 18)} 힌트</button>
       <button onclick="revealGram()">정답 보기</button></div>`
         : ''

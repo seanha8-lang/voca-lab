@@ -1,4 +1,4 @@
-# 보카랩 V2.4.0
+# 보카랩 V2.5.0
 
 빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서도 HTML, 스타일, 스크립트, 음원을 상대 경로로 읽습니다.
 
@@ -15,6 +15,15 @@ python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v23/site
 - [처음부터 학습](http://127.0.0.1:3721/)과 [상점 체험](http://127.0.0.1:3721/#shop)은 각각 새 탭에서 여세요. 같은 탭에서 주소 뒤의 `#shop`만 바꾼 경우 새로고침하세요. 상점은 처음에 데모용 3,000골드를 지급하고 ‘동물’에서 시작합니다. 일반 학습, 상점 체험, 기존 사용자의 저장 키를 서로 분리했습니다.
 - 내보낸 파일에서는 Supabase 통신을 차단합니다. 실제 친구·대결·리그 서버는 연결되지 않습니다. 원본 저장소를 직접 서비스하면 기존 `js/api.js` 설정으로 프로필과 점수가 동기화되므로 격리 테스트에는 위 미리보기를 사용하세요.
 - 함께 생성된 `preview.html`은 미디어와 글꼴을 내장한 단일 HTML입니다. 서비스 워커 없이 브라우저에서 열 수 있습니다. 파일 주소의 마이크·저장소 제한이 있으면 위 로컬 서버를 사용하세요. 주소 끝에 `#home`, `#talk`, `#commute`, `#shadow`, `#review`, `#voice`를 붙여 새 탭에서 해당 화면으로 바로 갈 수 있습니다.
+
+## V2.5.0 영어 해설 음원·성우 선택·스포일러 제거
+
+- **해설의 영어 문장이 모두 녹음으로 재생됩니다.** 더보기의 비교·추가 예문·실전 팁에 나오는 영어 3,635개가 `data/term-audio.js`·`data/dictionary.js`에 없어 기기 음성으로 넘어가던 문제를 고쳤습니다. `en-US-JennyNeural`(rate -6%, 22.05 kHz mono 32 kbps)로 `clips/explain/`에 만들고 `data/explain-audio.js`에 대응표를 두었습니다. 이제 `explanationSteps()`가 만드는 영어·한국어 문장 중 음원이 없는 문장은 0개입니다. iOS 사파리·홈화면 앱에서 영어 mp3 뒤에 기기 음성이 막히거나 2~6초를 기다리던 끊김이 사라집니다.
+- **한영 전환을 다듬었습니다.** `js/audio.js`는 다음 문장의 mp3를 미리 받아 두고(최대 6개), 구두점·공백만 다른 문장도 같은 녹음을 찾도록 `clipKeys()`로 후보 키를 넓혔습니다. `termClip()`은 사전 음원 → 해설 음원 순서로 찾습니다.
+- **답을 고르기 전에는 정답 음성을 들려주지 않습니다.** 어휘 학습과 문법 학습의 문제 화면에서 `듣기` 버튼을 없앴습니다. 받아쓰기(`dictation`)의 `문장 듣기`는 문제를 푸는 데 필요하므로 그대로 두었고, 답을 고른 뒤의 `해설 듣기`·`영어 문장 듣기`도 그대로입니다.
+- **한국어 내레이션 성우를 고릅니다.** 마이 → 음성 학습 · 해설 → `한국어 내레이션 성우`에서 선희(여성, 기본)·인준(남성)·현수(남성)를 선택합니다. 세 성우는 같은 문장 목록과 같은 파일 이름을 쓰고 폴더만 달라(`clips/ko/`, `clips/ko-injoon/`, `clips/ko-hyunsu/`) `data/ko-audio.js` 하나로 경로를 만듭니다. 성우당 9,286문장입니다.
+- **새 버전이 바로 적용됩니다.** `sw.js`에 `self.skipWaiting()`을 넣고 캐시 버전을 `v2.5.0`으로 올렸습니다. `js/app.js`는 이미 워커가 있던 탭에서 `controllerchange`가 오면 한 번 새로고침합니다.
+- 새 검사: `node --test tests/*.test.cjs`, `python3 tests/voices_browser.py`, `python3 tests/audit_explanation_audio.py`, `python3 tests/ko_audio_browser.py`. 음원 생성기는 `tests/generate_explain_audio.py`(영어 해설)와 `tests/generate_ko_audio.py --voice injoon|hyunsu`(추가 성우)입니다.
 
 ## V2.4.0 어휘 빈칸과 한국어 내레이션
 

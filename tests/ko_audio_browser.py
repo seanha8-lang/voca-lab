@@ -38,7 +38,8 @@ class KoreanNarration(unittest.TestCase):
 
     def listen(self):
         self.page.locator('.narration').get_by_role('button', name='해설 듣기', exact=True).click()
-        self.page.wait_for_function('() => !narrationActive()', timeout=120000)
+        # 모든 해설 문장이 실제 MP3로 재생되므로 전체 해설은 2분을 넘을 수 있습니다.
+        self.page.wait_for_function('() => !narrationActive()', timeout=240000)
         return self.ev('played')
 
     def assert_korean_clips(self, played):

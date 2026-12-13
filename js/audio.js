@@ -36,25 +36,74 @@ function vlKey(t) {
     .trim()
     .toLowerCase();
 }
+// Several recordings were indexed with a space before punctuation or with a
+// closing period the learner's sentence does not have. Try the exact key
+// first, then those recorded variants, so a near-identical sentence still
+// finds its clip instead of dropping to device speech.
+function clipKeys(t) {
+  var k = vlKey(t);
+  var keys = [k];
+  var variants = [
+    k.replace(/(\S)([.!?])$/, '$1 $2'),
+    k.replace(/(\S), /g, '$1 , '),
+    k.replace(/[\.!?,;:\u2026]+$/, ''),
+  ];
+  for (var i = 0; i < variants.length; i++) {
+    if (variants[i] && keys.indexOf(variants[i]) < 0) keys.push(variants[i]);
+  }
+  return keys;
+}
 function clipOf(t) {
   if (typeof AUDIO_MAP === 'undefined') return null;
-  var k = vlKey(t);
-  var c = AUDIO_MAP[k];
-  // Several recordings were indexed with a space before punctuation.
-  if (!c) c = AUDIO_MAP[k.replace(/(\S)([.!?])$/, '$1 $2')];
-  if (!c) c = AUDIO_MAP[k.replace(/(\S), /g, '$1 , ')];
-  if (!c) c = AUDIO_MAP[k.replace(/[\.!?,;:\u2026]+$/, '')];
-  return typeof c === 'string' ? c : null;
+  var keys = clipKeys(t);
+  for (var i = 0; i < keys.length; i++) {
+    var c = AUDIO_MAP[keys[i]];
+    if (typeof c === 'string') return c;
+  }
+  return null;
 }
 function audioSrcOf(t) {
   return clipOf(t) || '';
 }
 // 한국어 해설도 미리 녹음한 음원으로 재생합니다. 등록되지 않은 문장만 기기 음성을
 // 씁니다(iOS 사파리·홈화면 앱에서 영어 mp3 뒤에 기기 음성이 막히는 문제).
+// 세 성우는 같은 문장 목록·같은 파일 이름을 쓰고 폴더만 다릅니다.
+var KO_VOICE_DIR = { sunhi: 'clips/ko/', injoon: 'clips/ko-injoon/', hyunsu: 'clips/ko-hyunsu/' };
+function koreanVoiceKey() {
+  var voice = typeof voicePrefs === 'function' ? voicePrefs().koreanVoice : 'sunhi';
+  return KO_VOICE_DIR[voice] ? voice : 'sunhi';
+}
 function koClip(t) {
   if (typeof KO_AUDIO_MAP === 'undefined') return null;
-  var c = KO_AUDIO_MAP[vlKey(t)];
-  return typeof c === 'string' ? c : null;
+  var keys = clipKeys(t),
+    file = null;
+  for (var i = 0; i < keys.length; i++) {
+    var c = KO_AUDIO_MAP[keys[i]];
+    if (typeof c === 'string') {
+      file = c;
+      break;
+    }
+  }
+  if (!file) return null;
+  var voice = koreanVoiceKey();
+  return voice === 'sunhi' ? file : file.replace(/^clips\/ko\//, KO_VOICE_DIR[voice]);
+}
+// Cache the next sentence in the queue while the current one plays. iOS then
+// starts the following Korean or English clip without a network stall, which
+// used to read as a long pause at a language switch.
+var _vlPreload = [];
+function preloadClip(src) {
+  if (!src || typeof Audio === 'undefined' || String(src).startsWith('data:')) return;
+  for (var i = 0; i < _vlPreload.length; i++) if (_vlPreload[i].key === src) return;
+  try {
+    var audio = new Audio();
+    audio.preload = 'auto';
+    audio.setAttribute('playsinline', '');
+    audio.src = src;
+    if (audio.load) audio.load();
+    _vlPreload.push({ key: src, audio: audio });
+    if (_vlPreload.length > 6) _vlPreload.shift();
+  } catch (e) {}
 }
 // A single owner covers clips, Web Speech, and silent intervals. Starting the
 // first step synchronously inside the tap matters on browsers with autoplay
@@ -175,6 +224,11 @@ function beginNarration(steps, options) {
     if (warned.has(lang)) return;
     warned.add(lang);
     if (typeof toast === 'function') toast(message);
+  }
+  // One place decides which recording a step plays, for playback and preload.
+  function stepSource(step, text, ko) {
+    if (ko) return koClip(text);
+    return step.clip || (job.feedback ? termClip(text) : clipOf(text));
   }
   function advance() {
     release();
@@ -297,7 +351,9 @@ function beginNarration(steps, options) {
         fail('synthesis-failed');
       }
     }
-    const src = ko ? koClip(text) : step.clip || (job.feedback ? termClip(text) : clipOf(text));
+    const src = stepSource(step, text, ko);
+    const ahead = steps[index];
+    if (ahead && ahead.text) preloadClip(stepSource(ahead, String(ahead.text || '').replace(/\s+/g, ' ').trim(), ahead.lang === 'ko'));
     if (!src || typeof navigator === 'undefined' || (navigator.onLine === false && !src.startsWith('data:'))) return synthesize();
     const token = id;
     const fallback = () => {
