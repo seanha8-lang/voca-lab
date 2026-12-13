@@ -47,11 +47,8 @@ function exprHookCard() {
   </section>`;
 }
 
-// 복습 탭(reviewCard)은 그대로 두고, 홈에서는 복습을 다 마친 자리에만 호기심 훅 카드를 씁니다.
-function homeReviewCard(schedule = reviewSchedule(), due = srsDueIds(null, schedule)) {
-  if (!due.length && schedule.length) return exprHookCard();
-  return reviewCard(schedule, due);
-}
+// 복습 탭(reviewCard)은 그대로 두고, 홈 하단은 복습 유무와 상관없이 항상 호기심 훅 카드를 씁니다.
+// (복습은 복습 탭에서 안내)
 
 function dailyCard(reviews, queue) {
   const goal = goalV(),
@@ -123,5 +120,5 @@ function viewHome() {
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
     <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>
       <span><em>오늘의 표현 · ${esc(q.title)}</em><b>${esc(q.expr)}</b><small>${esc(q.ko)}</small></span>${ic('chev', 20)}</button>
-    ${weeklyCard()}${homeReviewCard(schedule, due)}${pwaBanner()}</main>${tabBar('home')}`;
+    ${weeklyCard()}${exprHookCard()}${pwaBanner()}</main>${tabBar('home')}`;
 }
