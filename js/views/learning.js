@@ -36,7 +36,6 @@ function enHTML(q) {
   }
   // 말하기 변형: 덮개 문장 없이 입력칸만 보여 주고, 한국어를 보고 문장 전체를 쓰게 합니다.
   if (q.say || q.en == null) {
-    var width = Math.min(30, Math.max(8, String(q.answer || '').length));
     if (S.fb) {
       const filled = submittedModel(q, S.fb);
       return `<span class="blankdone w-tap" data-w="${esc(filled)}" tabindex="0" onclick="tapWord(event,this)" onkeydown="tapKey(event,this)">${esc(filled)}</span>`;
@@ -44,9 +43,7 @@ function enHTML(q) {
     return (
       '<span class="blank long"><input id="ansInput" class="ansinp" value="' +
       esc(S.typed) +
-      '" style="width:' +
-      width +
-      'ch" placeholder="영어 문장" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="영어 문장" onkeydown="if(!event.isComposing && event.key===\'Enter\'){checkVocab()}" oninput="S.typed=this.value;saveLesson()"></span>'
+      '" placeholder="영어 문장" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="영어 문장" onkeydown="if(!event.isComposing && event.key===\'Enter\'){checkVocab()}" oninput="S.typed=this.value;saveLesson()"></span>'
     );
   }
   var parts = q.en.split('{}');
@@ -231,56 +228,14 @@ function feedbackPanel(q) {
   const mood = !fb.ok ? 'wrong' : fb.goal ? 'goal' : S.combo >= 3 ? 'combo' : 'correct';
   const heading = fb.skipped ? '다음에 다시 도전해요' : fb.ok ? '정답이에요!' : '한 번 더 살펴봐요';
   const noteSaved = !fb.ok && LS.get('vl.note.' + q.id);
-  const sentence = modelSentence(q, fb);
-  const verdict = classifyAnswer(q, fb.val);
-  const correct = q.cmp?.find((c) => c.ok);
-  const reason = q.explain || q.nuance || correct?.d || q.mean;
-  const tip = q.reviewContext ? q.tip : tipOf(q) || q.tip;
-  let errorHint = '입력한 답의 뜻을 정확히 판단하기 어려워요. 모범 답안과 비교해 보세요.';
-  if (q.tiles) errorHint = '고른 단어와 순서를 모범 답안과 비교해 보세요.';
-  if (q.format === 'contrast') errorHint = '두 표현이 쓰이는 상황을 비교해 보세요.';
-  else if (q.type === 'choice') errorHint = '고른 뜻을 문장에 넣고 앞뒤 상황과 어울리는지 살펴보세요.';
-  if (verdict.kind === 'mistake' && verdict.reason !== reason)
-    errorHint = `<b>내 답과의 차이</b> ${esc(verdict.reason)}`;
   const headline =
     fb.goal && fb.ok ? '오늘 목표 달성!' : S.combo >= 3 ? S.combo + '문제 연속 정답!' : heading;
-  const detail =
-    q.format === 'meaning'
-      ? q.ko
-      : q.tiles
-        ? q.tag || qWord(q)
-        : fb.ok && q.expression
-          ? q.expression
-          : q.answer;
-  const more = tip || q.ex || q.dict;
   return `<section class="fb ${fb.ok ? 'positive' : 'encourage'}" id="fb" aria-live="polite">
     <div class="fbres ${fb.ok ? 'ok' : 'no'}">${mascotSVG(82, equipSet(), false, mood)}
       <div><b>${headline}</b>
       <small>${fb.ok ? (fb.gold ? '골드 코인 +' + fb.gold : '잘했어요!') : noteSaved ? '오답노트에 저장했어요' : '천천히 다시 읽어 봐요.'}</small></div>
     </div>
-    <div class="solution">
-      ${!fb.ok && fb.val ? `<p>내 답 <del>${esc(fb.val)}</del></p>` : ''}
-      ${
-        q.tiles && fb.ok && answerKey(fb.val) !== answerKey(sentence)
-          ? '<p>고른 문장도 정답이에요. 아래 모범 답안과 비교해 보세요.</p>'
-          : ''
-      }
-      <strong>${fb.ok ? '핵심 표현' : '정답'} · ${esc(detail)}</strong>
-      <div class="pair"><b>${tapWords(sentence)}</b><button class="iconbtn" data-text="${esc(sentence)}" onclick="speakText(this)" aria-label="정답 발음 듣기">${ic('speaker', 21)}</button></div>
-      ${q.type === 'choice' && !q.en?.includes('{}') && q.format !== 'meaning' ? `<p>${esc(qWord(q))} · ${esc(q.mean)}</p>` : ''}
-      <p>${esc(reason)}</p>
-      ${!fb.ok && !fb.skipped ? `<p class="answer-reason">${errorHint}</p>` : ''}
-      ${typeof narrationControls === 'function' ? narrationControls() : ''}
-      ${
-        more
-          ? `<details><summary>더보기 · 실전 팁과 예문</summary>
-        ${tip ? `<p>${esc(tip)}</p>` : ''}
-        ${q.ex ? `<button class="example" data-text="${esc(q.ex)}" onclick="speakText(this)">${ic('speaker', 17)} ${esc(q.ex)}</button><p>${esc(q.exKo)}</p>` : ''}
-        ${q.dict ? q.dict.points.map((point) => `<p>${tapHTML(point)}</p>`).join('') : ''}
-      </details>`
-          : ''
-      }
-    </div></section>`;
+    ${renderExplanation(q, fb)}</section>`;
 }
 
 function lessonActions(q) {
@@ -494,6 +449,7 @@ function saveVocabNote(q, myAnswer) {
     key,
     JSON.stringify({
       id: q.id,
+      exercise: noteExercise(q),
       type: 'vocab',
       word: q.format === 'meaning' ? modelSentence(q) : q.target || q.answer,
       ko: q.ko,
@@ -641,6 +597,7 @@ function saveGramNote(q, mineText) {
     key,
     JSON.stringify({
       id: q.id,
+      exercise: noteExercise(q),
       type: 'gram',
       word: q.tag || qWord(q),
       ko: q.ko,

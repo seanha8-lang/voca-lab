@@ -67,6 +67,31 @@ class VoiceAnswer(unittest.TestCase):
         self.p.wait_for_function('voiceActive() && window.mic && !mic.aborted && !mic.stopped')
         self.ev('([text,cf])=>mic.finish(text,cf)', [text,confidence])
 
+    def test_single_voice_button_and_input_layout(self):
+        for width, height, mode in [(320, 568, 'dark'), (390, 844, 'light')]:
+            self.p.set_viewport_size(dict(width=width, height=height))
+            self.ev('mode=>setMode(mode)', mode)
+            for item, form in [('v45', 'blank'), ('g1', 'order'), ('v39', 'contrast'),
+                               ('v45', 'writing'), ('v45', 'dictation'), ('e1', 'blank')]:
+                with self.subTest(screen=width, item=item, form=form):
+                    self.ev("""([id,format])=>startQueue('daily',
+                        [{type:id[0],id,rev:0,format}],{kind:'daily'})""", [item, form])
+                    self.assertEqual(self.p.locator('#ansInput').count(), 1)
+                    self.assertTrue(self.p.locator('#ansInput').is_editable())
+                    self.assertEqual(self.p.get_by_role('button', name='음성 답변', exact=True).count(), 1)
+                    self.assertEqual(self.p.locator('[aria-label="마이크로 입력"], .blank button, .voice-entry button:has(svg)').count(), 0)
+                    self.assertGreaterEqual(self.p.locator('.voice-main').bounding_box()['height'], 44)
+                    if form in ['writing', 'dictation', 'order']:
+                        # The input occupies the entire row, including the former mic area.
+                        field = self.p.locator('#ansInput').bounding_box()
+                        row = self.p.locator('.blank.long, .voice-entry').bounding_box()
+                        self.assertAlmostEqual(field['width'], row['width'], delta=1)
+                    self.p.fill('#ansInput', 'We have run out of milk.')
+                    self.assertLessEqual(self.ev('document.documentElement.scrollWidth'), width)
+        self.assertEqual(self.ev('mockMics.length'), 0)
+        self.assertFalse(self.ev('voiceActive()'))
+        self.assertEqual(self.ev('[dailyCount(),getGems(),noteCount()]'), self.initial)
+
     def test_permission_interim_retry_live_edit_reload(self):
         # Synthetic audio source exercises the real Web Audio analyser and release path.
         self.ev('''() => {
@@ -78,7 +103,7 @@ class VoiceAnswer(unittest.TestCase):
           navigator.permissions.query=async()=>({state:'granted'});
           navigator.mediaDevices.getUserMedia=async()=>testStream;
         }''')
-        self.click('.voice-answer-field button')
+        self.click('.voice-main')
         self.assertEqual(self.ev('mockMics.length'),0)
         self.assertIn('외부', self.p.inner_text('#voice-permission'))
         self.capture('consent')

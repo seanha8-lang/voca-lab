@@ -73,7 +73,11 @@ class Listening(unittest.TestCase):
                       echo=3,englishRate=.75,koreanRate=.9,repeats=3,narrate='wrong',korean=False,detail='brief',
                       explain=False)
         for key,val in settings.items():
-            self.p.select_option('#vp-'+key,str(val).lower())
+            if key not in ('korean','explain'):
+                self.p.select_option('#vp-'+key,str(val).lower())
+        # The two unified selects map to the same four persisted V2.3 settings.
+        self.p.select_option('#vp-detail','english')
+        self.p.select_option('#vp-narrate','off')
         self.p.reload()
         self.assertEqual(self.ev('voicePrefs()'),settings)
         self.assertFalse(self.ev('voiceConsented()'))

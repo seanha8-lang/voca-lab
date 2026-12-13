@@ -1,4 +1,4 @@
-# 보카랩 V2.3
+# 보카랩 V2.3.1
 
 빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서도 HTML, 스타일, 스크립트, 음원을 상대 경로로 읽습니다.
 
@@ -15,6 +15,12 @@ python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v23/site
 - [처음부터 학습](http://127.0.0.1:3721/)과 [상점 체험](http://127.0.0.1:3721/#shop)은 각각 새 탭에서 여세요. 같은 탭에서 주소 뒤의 `#shop`만 바꾼 경우 새로고침하세요. 상점은 처음에 데모용 3,000골드를 지급하고 ‘동물’에서 시작합니다. 일반 학습, 상점 체험, 기존 사용자의 저장 키를 서로 분리했습니다.
 - 내보낸 파일에서는 Supabase 통신을 차단합니다. 실제 친구·대결·리그 서버는 연결되지 않습니다. 원본 저장소를 직접 서비스하면 기존 `js/api.js` 설정으로 프로필과 점수가 동기화되므로 격리 테스트에는 위 미리보기를 사용하세요.
 - 함께 생성된 `preview.html`은 미디어와 글꼴을 내장한 단일 HTML입니다. 서비스 워커 없이 브라우저에서 열 수 있습니다. 파일 주소의 마이크·저장소 제한이 있으면 위 로컬 서버를 사용하세요. 주소 끝에 `#home`, `#talk`, `#commute`, `#shadow`, `#review`, `#voice`를 붙여 새 탭에서 해당 화면으로 바로 갈 수 있습니다.
+
+## V2.3.1 해설과 음성 답변
+
+- 문제 입력란 옆의 중복 마이크를 제거했습니다. 음성 답변으로 인식한 내용도 제출 전에 고쳐 쓸 수 있습니다.
+- 정답 문장과 해석, 핵심 표현과 뉘앙스는 바로 보여 줍니다. 더보기를 열면 비교와 추가 예문, 원래 문항의 실전 팁을 볼 수 있습니다. [이전 버전 비교](docs/feedback-audit.md)에 복습에서 누락된 항목과 검사 방법을 정리했습니다.
+- [해설 플레이어](docs/narration.md)는 같은 설명을 문장별로 읽습니다. 한국어는 기기 음성을 고르거나 자동 선택할 수 있습니다. [한국어 합성 서비스 검토](docs/tts-options.md)에 비용 계산 예시와 도입 조건이 있습니다.
 
 ## V2.3에서 시작하기
 
@@ -54,6 +60,7 @@ python3 tests/morning_browser.py
 python3 tests/insights_browser.py
 python3 tests/practice_browser.py
 python3 tests/narration_browser.py
+python3 tests/feedback_browser.py
 python3 tests/shadow_browser.py
 python3 tests/recognition_browser.py
 python3 tests/listening_browser.py

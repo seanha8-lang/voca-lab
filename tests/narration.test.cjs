@@ -35,7 +35,7 @@ test('every original question and review has a bilingual explanation and a diffe
         const steps = explanationSteps(q,{ok:false,val:'unknown'});
         const extra = narrationExample(q,expected);
         if (!narrationRule(q) || !q.ko || !extra || !expected || answerKey(extra[0])===answerKey(expected)
-          || steps[1]?.text!==expected || steps[1]?.lang!=='en' || !steps.some(s=>s.text===extra[0])
+          || steps[0]?.text!==spokenText(expected) || steps[0]?.lang!=='en' || !steps.some(s=>s.text===spokenText(extra[0]))
           || steps.some(s=>!s.text || s.lang==='ko' && /[a-z]/i.test(s.text)
             || s.lang==='en' && /[가-힣{}]/.test(s.text))) {
           issues.push(base.id + '/' + row.rev + ' ' + format);

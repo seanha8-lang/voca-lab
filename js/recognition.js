@@ -481,9 +481,8 @@ function voiceStatus(message, transcript = '') {
 }
 // A grammatically correct alternative may be longer than the original blank.
 function fitVoiceDraft(field) {
-  const wrap = field.closest('.voice-compact');
-  if (!wrap) return;
-  wrap.classList.toggle('voice-longer', field.value.length > 10);
+  if (!field.closest('.blank:not(.long)')) return;
+  field.style.width = Math.max(5, curQ().answer.length + 1, field.value.length + 2) + 'ch';
 }
 function voiceMounted() {
   const panel = document.getElementById('voice-answer');
@@ -492,16 +491,6 @@ function voiceMounted() {
   if (!field) return;
   panel.dataset.ready = '1';
   const shadow = panel.dataset.field !== 'ansInput';
-  const frame = document.createElement('span');
-  frame.className = 'voice-answer-field';
-  if (field.closest('.blank:not(.long)') && curQ().answer?.length <= 10)
-    frame.classList.add('voice-compact');
-  const inline = document.createElement('button');
-  inline.type = 'button';
-  inline.setAttribute('aria-label', '마이크로 입력');
-  inline.innerHTML = ic('mic', 19);
-  field.before(frame);
-  frame.append(field, inline);
   fitVoiceDraft(field);
   const main = panel.querySelector('.voice-main');
   const again = panel.querySelector('.voice-again');
@@ -515,7 +504,6 @@ function voiceMounted() {
   function showActive(on) {
     listening = on;
     panel.classList.toggle('listening', on);
-    inline.setAttribute('aria-pressed', String(on));
     main.setAttribute('aria-pressed', String(on));
     panel.querySelector('.voice-label').textContent = on ? '녹음 중지' : '음성 답변';
   }
@@ -581,7 +569,6 @@ function voiceMounted() {
     });
   }
   bind(main);
-  bind(inline);
   again.onclick = () => voiceConsent(begin);
   undo.onclick = () => {
     if (listening) voiceAbort();

@@ -106,12 +106,30 @@ function exprDayChips() {
   }
   return s + '</div>';
 }
+// Match the introduction's existing cards to the same player as the
+// two exercises. The keys and their translations share one highlighted chip.
+function expressionReading(q) {
+  const line = (id, role, text) => ({ id, role, text });
+  return [
+    { rows: [
+      line('expression', 'sentence', q.expr),
+      line('translation', 'translation', q.ko),
+      ...q.keys.flatMap((k, i) => [line('key' + i, 'term', k.w), line('key' + i, 'meaning', k.m)]),
+      line('nuance', 'note', q.nuance),
+    ] },
+    { extra: true, rows: [
+      line('example', 'example', q.ex),
+      line('meaning', 'translation', q.exKo),
+      line('tip', 'note', q.tip),
+    ] },
+  ];
+}
 function exprKeysHTML(q) {
   var s = '<div class="keychips">',
     i;
   for (i = 0; i < q.keys.length; i++) {
     s +=
-      '<button class="keychip" data-w="' +
+      '<button class="keychip" data-reading="key' + i + '" data-w="' +
       esc(q.keys[i].w) +
       '" onclick="tapWord(event,this)">' +
       esc(q.keys[i].w) +
@@ -147,30 +165,26 @@ function viewExpr() {
     esc(q.sit) +
     '</p></section>';
   h +=
-    '<section class="exprcard">' +
+    '<div class="expression-reading"><section class="exprcard">' +
     '<div class="exlabel">핵심 표현</div>' +
-    '<div class="exline">' +
+    '<div class="exline" data-reading="expression">' +
     tapWords(q.expr) +
     '</div>' +
     '<div class="exipa">' +
     esc(q.ipa) +
     '</div>' +
-    '<div class="exko">' +
+    '<div class="exko" data-reading="translation">' +
     esc(q.ko) +
     '</div>' +
-    '<button class="explay" data-text="' +
-    esc(q.expr) +
-    '" onclick="speakText(this)">' +
-    ic('speaker', 18) +
-    ' 발음 듣기</button>' +
+    narrationControls() +
     '</section>';
   h += exprKeysHTML(q);
-  h += '<div class="fbcard fbtip"><h4>표현의 뉘앙스</h4><p>' + esc(q.nuance) + '</p></div>';
+  h += '<div class="fbcard fbtip"><h4>표현의 뉘앙스</h4><p data-reading="nuance">' + esc(q.nuance) + '</p></div>';
   h +=
-    '<div class="fbcard"><h4>이렇게 써요</h4><div class="exline2">' +
+    '<div class="fbcard"><h4>이렇게 써요</h4><div class="exline2" data-reading="example">' +
     tapWords(q.ex) +
     '</div>' +
-    '<div class="exko2">' +
+    '<div class="exko2" data-reading="meaning">' +
     esc(q.exKo) +
     '</div>' +
     '<button class="inlinebtn" data-text="' +
@@ -178,7 +192,7 @@ function viewExpr() {
     '" onclick="speakText(this)">' +
     ic('speaker', 14) +
     ' 예문 듣기</button></div>';
-  h += '<div class="fbcard"><h4>한 번 더 짚어요</h4><p class="exptip">' + esc(q.tip) + '</p></div>';
+  h += '<div class="fbcard"><h4>한 번 더 짚어요</h4><p class="exptip" data-reading="tip">' + esc(q.tip) + '</p></div></div>';
   h +=
     '<button class="btn-main" onclick="exprQuizStart()" style="margin-top:4px">' +
     ic('bolt', 18) +

@@ -74,18 +74,22 @@ class Narration(unittest.TestCase):
         self.page.wait_for_function('!narrationActive()')
         spoken = self.ev('synthLog.queue')
         self.assertEqual([row[:2] for row in spoken[:3]],
-                         [['ko-KR', '정답과 달라요.'], ['en-US', 'We ran out of milk.'], ['ko-KR', '우유가 다 떨어졌어.']])
+                         [['en-US', 'We ran out of milk.'], ['ko-KR', '우유가 다 떨어졌어.'], ['en-US', 'run out of']])
         self.assertIn(['en-US', 'of', 1], spoken)
         self.assertIn(['en-US', 'We ran out of time.', 1], spoken)
-        self.assertEqual(spoken[-1], ['ko-KR', '시간이 다 됐어.', 1])
+        self.assertIn(['ko-KR', '시간이 다 됐어.', 1], spoken)
+        self.assertIn('붙여요', spoken[-1][1])
+        self.assertIn('잘못된 표현', [s[1] for s in spoken])
+        self.assertIn('올바른 표현', [s[1] for s in spoken])
         for lang, text, _ in spoken:
             self.assertNotRegex(text, '[a-zA-Z]' if lang == 'ko-KR' else '[가-힣]')
         self.assertFalse(self.ev('synthLog.overlap'))
-        self.button('다시 듣기').click()
+        self.button('해설 듣기').click()
+        self.page.wait_for_function('!narrationActive()')
         self.assertEqual(self.ev('synthLog.queue'), spoken*2)
         self.assertEqual(self.ev('S.run.no'), 1)
         self.assertEqual(self.ev("narrationDifference(curQ(), {val:'nonsense'})"),
-                         '어떤 점이 다른지 확실하지 않아요. 모범 답안과 내 답을 비교해 보세요.')
+                         '어떤 점이 다른지 확실하지 않아요. 모범 답안과 비교해 보세요.')
         self.capture('milk')
 
     def test_preferences_reload_automatic_only_for_errors(self):
@@ -99,9 +103,10 @@ class Narration(unittest.TestCase):
         self.ev(SYNTH)
         self.emulate_speech(fast=True)
         self.wrong_milk()
+        self.page.wait_for_function('!narrationActive()')
         spoken = self.ev('synthLog.queue')
         self.assertEqual(spoken.count(['en-US','We ran out of milk.',0.75]),3)
-        self.assertEqual(spoken[0],['ko-KR','정답과 달라요.',0.9])
+        self.assertEqual(spoken[3],['ko-KR','우유가 다 떨어졌어.',0.9])
         self.assertFalse(any('time.' in row[1] for row in spoken))
         self.click('[onclick="nextQuestion()"]')
         self.ev("submitAnswer(curQ().answer)")
@@ -110,12 +115,16 @@ class Narration(unittest.TestCase):
         self.ev("startQueue('g',[{id:'g1',type:'g'}]); submitAnswer(curQ().answers[0].join(' '))")
         self.assertTrue(self.ev("S.gramFb.ok"))
         model = self.ev("modelSentence(curQ(),S.gramFb)")
-        self.assertEqual(self.ev('synthLog.queue'),[['en-US',model,0.75]]*3)
+        self.page.wait_for_function('!narrationActive()')
+        english = self.ev('synthLog.queue')
+        self.assertEqual(english[:3], [['en-US',model,0.75]]*3)
+        self.assertTrue(all(lang=='en-US' and rate==.75 for lang,_,rate in english))
+        self.assertTrue(all(english.count(row)%3 == 0 for row in english))
         self.ev("setVoicePref('explain',false); synthLog.queue=[]")
         self.wrong_milk()
         self.assertEqual(self.ev('synthLog.queue'),[])
         self.assertTrue(self.button('해설 듣기').is_disabled())
-        self.button('정답 듣기').click()
+        self.button('영어 문장 듣기').click()
         self.assertEqual(self.ev('synthLog.queue'),[['en-US','We ran out of milk.',0.75]])
 
     def test_play_pause_cancel_and_stale_event_are_exclusive(self):
@@ -125,10 +134,10 @@ class Narration(unittest.TestCase):
         self.ev('() => { window.oldEnd=synthLog.active.onend; }')
         self.button('일시정지').click()
         self.assertTrue(self.ev('narrationPaused()&&!synthLog.active'))
-        self.button('계속 듣기').click()
+        self.button('이어 듣기').click()
         self.ev('oldEnd()')
-        self.assertEqual(self.ev('synthLog.active.text'),'정답과 달라요.')
-        self.button('정답 듣기').click()
+        self.assertEqual(self.ev('synthLog.active.text'),'We ran out of milk.')
+        self.button('영어 문장 듣기').click()
         self.assertEqual(self.ev('synthLog.active.text'),'We ran out of milk.')
         self.assertFalse(self.ev('synthLog.overlap'))
         self.button('재생 중지').click()
@@ -149,14 +158,14 @@ class Narration(unittest.TestCase):
             document.querySelector('[data-narration-pause]').click();
           }
         },true)""")
-        self.button('정답 듣기').click()
+        self.button('영어 문장 듣기').click()
         self.page.wait_for_function('_vlAudio && _vlAudio.currentTime > 0 && narrationPaused()')
         self.assertEqual(self.ev('_vlAudio.playbackRate'),0.5)
         self.assertEqual(self.ev('synthLog.queue'),[])
         self.assertTrue(self.ev('_vlAudio.paused'))
         self.assertTrue(self.ev('document.documentElement.scrollWidth <= innerWidth'))
         self.capture('pause-dark-320')
-        self.button('계속 듣기').click()
+        self.button('이어 듣기').click()
         self.assertTrue(self.ev("""() => {
           const playing=!_vlAudio.paused;
           leaveLesson();

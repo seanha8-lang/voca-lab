@@ -6,7 +6,7 @@ import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = '<title>보카랩 V2.3 · 로컬 미리보기</title>'
+TITLE = '<title>보카랩 V2.3.1 · 로컬 미리보기</title>'
 CONNECT = '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\' data:; object-src \'none\'">'
 # #shop is optional. Its demonstration balance belongs only to the shop sandbox.
 DEMO = """
@@ -51,9 +51,9 @@ def offline_script(name, code, single=False):
     elif name == 'profile.js' and single:
         code = re.sub(r'function pwaBanner\(\)[\s\S]*?function openPwaGuide',
                       'function pwaBanner(){return ""}\nfunction openPwaGuide', code)
-    elif name in ('dictionary.js', 'speech-audio.js') and single:
+    elif name in ('dictionary.js', 'speech-audio.js', 'term-audio.js') and single:
         # Inline the original audio data for local A-B playback and dictation.
-        code = re.sub(r'"((?:audio|clips)/(?:speech/)?[\w.-]+\.mp3)"',
+        code = re.sub(r'"((?:audio|clips)/(?:(?:speech|terms)/)?[\w.-]+\.mp3)"',
                       lambda match: '"' + data_uri(match[1], 'audio/mpeg') + '"', code)
     elif name == 'shadow.js' and single:
         code = code.replace('clips/shadow-call.mp3', data_uri('clips/shadow-call.mp3','audio/mpeg'))

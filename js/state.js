@@ -583,7 +583,9 @@ function scrollTop() {
   } catch (e) {}
 }
 function curQ() {
-  const item = S.q[S.qi];
+  return questionForItem(S.q[S.qi]);
+}
+function questionForItem(item) {
   if (!item) return null;
   const q = findQ(item.type, item.id);
   if (!q) return null;

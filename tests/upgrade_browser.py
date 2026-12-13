@@ -74,7 +74,7 @@ class Upgrade(unittest.TestCase):
         return set(hashes)
 
     def test_upgrade(self):
-        old_version = 'v2.2.0' if (self.baseline / 'data/review-variants.js').exists() else 'v2.1.0' if (self.baseline / 'data/vocabulary-extra.js').exists() else 'v2.0.0'
+        old_version = 'v2.3.0' if (self.baseline / 'js/practice.js').exists() else 'v2.2.0' if (self.baseline / 'data/review-variants.js').exists() else 'v2.1.0' if (self.baseline / 'data/vocabulary-extra.js').exists() else 'v2.0.0'
         old_counts = [300, 150, 60, 100] if old_version != 'v2.0.0' else [155, 100, 14, 36]
         server = ThreadingHTTPServer(('127.0.0.1', 0), Files)
         server.bundle = self.baseline
@@ -154,8 +154,8 @@ class Upgrade(unittest.TestCase):
             self.assertEqual(self.observer.evaluate('candidate.state'), 'installed')
             old.close()
             self.observer.wait_for_function("candidate.state === 'activated' && registration.active === candidate")
-            self.assertCountEqual(self.observer.evaluate('caches.keys()'), ['other-project', self.prefix + 'v2.3.0'])
-            bundle = self.verify_cache('v2.3.0', CURRENT)
+            self.assertCountEqual(self.observer.evaluate('caches.keys()'), ['other-project', self.prefix + 'v2.3.1'])
+            bundle = self.verify_cache('v2.3.1', CURRENT)
             before = self.observer.evaluate(PERSISTED)
             events = self.observer.evaluate("JSON.parse(localStorage.getItem('vl.analytics.v2'))")
             self.assertTrue(events)

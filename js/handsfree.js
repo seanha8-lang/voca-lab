@@ -192,12 +192,11 @@ function hfFeedback(slow = false, details = false) {
   const q = curQ(),
     fb = S.fb || S.gramFb;
   const pref = voicePrefs();
-  const steps = explanationSteps(q, fb, {
-    korean: pref.korean && pref.explain,
-    detail: details ? 'full' : pref.detail,
-  });
   const result = fb.skipped ? '정답을 확인해 볼게요.' : fb.ok ? '정답이에요.' : '오답이에요.';
-  if (!pref.korean || !pref.explain) steps.unshift(...koSteps(result));
+  const steps = pref.explain
+    ? explanationSteps(q, fb, { detail: details ? 'full' : pref.detail })
+    : [{ lang: 'en', text: modelSentence(q, fb) }];
+  steps.unshift(...koSteps(result));
   const parts = pref.answerAudio ? steps : koSteps(result);
   hfPlay(slow ? parts.map((s) => ({ ...s, rate: 0.75 })) : parts, result, () => hfEcho());
 }

@@ -105,14 +105,16 @@ test('notes and explanation match only the actual mistake', () => {
   app.startExample();
   app.submitAnswer('other');
   let html = app.feedbackPanel(app.curQ());
-  assert.doesNotMatch(html, /ran off|도망쳤다/);
+  // Other forms now appear in the shared reference, never as a guessed diagnosis.
+  assert.doesNotMatch(html.split('<details')[0], /ran off|도망쳤다/);
+  assert.match(html.split('<details')[1], /도망쳤다/);
   assert.match(html, /모범 답안과 비교해 보세요/);
   assert.equal(app.readJSON('vl.note.v45').my, 'other');
   app.startExample();
   app.submitAnswer('ran off!');
   html = app.feedbackPanel(app.curQ());
   assert.match(html, /도망/);
-  assert.doesNotMatch(html, /gave out/);
+  assert.doesNotMatch(html.split('<details')[0], /gave out/);
 });
 
 test('tile order stays stable and does not disclose a solution', () => {

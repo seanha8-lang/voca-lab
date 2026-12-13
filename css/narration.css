@@ -1,52 +1,197 @@
-.narration {
-  margin-top: 14px;
-  border: 1px solid var(--line);
-  background: var(--card2);
-  border-radius: 16px;
-  padding: 6px;
+.solution {
+  padding: 16px;
+  margin: 10px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
 }
-.narration > div {
+.solution .fb-topic {
+  padding: 14px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink2);
+  word-break: keep-all;
+}
+.fb-topic + .fb-topic {
+  border-top: 1px solid var(--line);
+}
+.fb-topic h4 {
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 780;
+  margin: 0 0 6px;
+}
+.fb-line {
+  transition: background 180ms, box-shadow 180ms;
+  margin: 5px 0;
+  border-radius: 7px;
+}
+.fb-line:last-child { margin-bottom: 0; }
+.fb-line:first-child { margin-top: 0; }
+.fb-line.is-reading {
+  background: var(--purple-soft);
+  box-shadow: 0 0 0 4px var(--purple-soft);
+  color: var(--ink);
+}
+.fb-sentence, .fb-concept, .fb-term, .fb-meaning, .fb-example, .fb-correct, .fb-incorrect {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.fb-sentence { font-size: 21px; letter-spacing: -.025em; }
+.fb-concept, .fb-term { font-size: 18px; }
+.fb-term + .fb-meaning { margin-top: 0; }
+.fb-meaning { margin-bottom: 8px; }
+.fb-pos, .fb-ipa, .fb-line small {
+  font-size: 13px;
+  color: var(--ink3);
+  font-weight: 550;
+  display: inline-block;
+  vertical-align: middle;
+}
+.fb-pos { border: 1px solid var(--line); padding: 1px 6px; margin-right: 5px; border-radius: 6px; }
+.fb-ipa { font-family: system-ui, sans-serif; }
+.fb-structure { font-weight: 650; }
+.fb-topic.topic-difference {
+  background: var(--red-soft);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.topic-difference h4, .fb-incorrect small { color: #b43640; }
+.fb-correct small { color: #087858; }
+html[data-mode='dark'] :is(.topic-difference h4,.fb-incorrect small) {color:var(--red)}
+html[data-mode='dark'] .fb-correct small {color:var(--green)}
+.fb-line .fb-sound {
+  background: var(--purple-soft);
+  color: var(--purple);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  display: inline-grid;
+  place-items: center;
+  margin: 0 5px;
+  position: relative;
+}
+.fb-sound::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.fb-line .fb-sound.speaking { background: var(--purple); color: white; }
+.fb-details .fb-example, .fb-details .fb-term { margin-top: 13px; font-size: 16px; }
+.fb-details .fb-translation { margin-top: 0; }
+.fb-details summary {
+  cursor: pointer;
+  padding-top: 13px;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.fb-details .topic-tip {
+  padding: 13px;
+  border: 0;
+  background: var(--card2);
+  border-radius: 12px;
+}
+.narration {
+  background: var(--card);
+  border-radius: 14px;
+  position: relative;
+  z-index: 2;
+}
+.narration:has(.narration-player:not([hidden])) {
+  position: sticky;
+  top: 4px;
+  box-shadow: 0 0 0 5px var(--card), var(--shadow);
+}
+.narration-actions, .narration-tools, .reader-progress {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 .narration button {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
   flex: 1;
-  text-align: center;
-  min-height: 44px;
   gap: 5px;
-  color: var(--ink);
+  color: var(--purple);
   background: var(--purple-soft);
-  border-radius: 11px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 700;
+  min-height: 44px;
+  padding: 0;
 }
-.narration > div:first-child > button:last-child {
-  color: #fff;
+.narration-actions button:first-child, .narration-tools button[data-narration-pause] {
   background: var(--purple);
+  color: white;
 }
-.narration small:not([hidden]) {
+.narration small { display: block; margin-top: 7px; color: var(--ink2); }
+.narration-player {
+  margin-top: 8px;
+  padding: 10px 8px 6px;
+  background: var(--card2);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.readout {
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0 4px;
+  max-height: 4.35em;
+  overflow-y: auto;
+}
+.reader-progress { margin: 0 4px 3px; color: var(--ink2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.reader-progress progress { flex: 1; min-width: 20px; width: 0; height: 6px; border: none; accent-color: var(--purple); }
+.reader-progress progress::-webkit-progress-bar { background: var(--line); border-radius: 4px; }
+.reader-progress progress::-webkit-progress-value { background: var(--purple); border-radius: 4px; }
+.reader-progress select {
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--purple);
+  padding: 0;
+  min-height: 36px;
+  background: var(--card2);
+}
+.narration-tools { gap: 0; }
+.narration-tools button { min-width: 0; background: transparent; color: var(--ink2); }
+.narration-tools button[aria-pressed="true"] { background: var(--purple-soft); color: var(--purple); }
+.narration button:enabled:active { transform: scale(.97); }
+.narration button:disabled { opacity: .46; cursor: default; }
+@media (max-width: 360px) {
+  .solution { padding: 12px; }
+  .narration button { font-size: 13px; gap: 3px; }
+  .narration-player { padding-inline: 2px; }
+  .narration-actions { gap: 5px; }
+}
+@media (max-height: 490px) {
+  .narration:has(.narration-player:not([hidden])) { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-line { transition: none; }
+}
+.expression-reading .narration { margin-top: 14px; }
+.expression-reading .is-reading {
+  background: var(--purple-soft);
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px var(--purple-soft);
+}
+.fb-situation { font-weight: 700; color: var(--ink); }
+
+.fb-form-sound {
+  padding: 2px 0;
+  min-height: 32px;
   display: block;
-  padding: 12px 8px 4px;
-  color: var(--ink2);
-  font-size: 14px;
-  text-align: center;
+  text-decoration: underline dotted var(--ink3);
+  text-underline-offset: 4px;
 }
-.narration .narration-tools {
-  margin: 4px 0 -3px;
-  gap: 0;
-}
-.narration-tools button {
-  background: transparent;
-  color: var(--ink2);
-  font-size: 13px;
-}
-.narration button:enabled:active {
-  transform: scale(0.96);
-}
-.narration button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
+.fb-form-sound.speaking .fb-ipa { color: var(--purple); }
+.notecard:has(.solution) .rowbtns button { justify-content: center; text-align: center; }
+.notecard .solution { margin: 0; border: none; border-top: 1px solid var(--line); border-radius: 0; }

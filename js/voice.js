@@ -84,7 +84,7 @@ function voiceSettings() {
     ${pref.handsFree ? '<button class="voice-link" onclick="startHandsFree()">오늘의 음성 학습 시작 ' + ic('chev', 18) + '</button>' : ''}
    </section>
    <section class="surface"><h2>${ic('speaker', 20)} 음성 해설</h2>${narrationSettings()}
-   <p>음성 전용 학습에서는 자동 해설이 수동이어도 해설을 들려줘요. 한국어 설명을 끄면 영어 예문만 재생해요.</p>
+   <p>음성 전용 학습에서는 자동 해설이 수동이어도 해설을 들려줘요. 기기 음성은 브라우저와 설치된 언어에 따라 달라져요.</p>
    </section>
    <section class="surface"><h2>내 목소리와 개인정보</h2>
    <p>영어 답변은 브라우저가 인식하며 기기 설정에 따라 외부 서버에서 처리될 수 있어요. 보카랩은 답변 음성 원본을 저장하지 않아요. 쉐도잉 녹음은 직접 저장한 경우에만 이 기기에 남아요.</p>${privacy}</section>

@@ -47,6 +47,7 @@ function render() {
     }
   }
   afterRender();
+  if (narrationJob?.feedback) updateNarrationUI();
   saveLesson();
   morningRendered();
   voiceMounted();

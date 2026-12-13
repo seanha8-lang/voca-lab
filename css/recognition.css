@@ -30,43 +30,11 @@
   background: var(--card2);
   font-size: 16px;
 }
-.voice-answer-field {
-  display: inline-flex;
-  max-width: 100%;
-  min-width: 0;
-  align-items: center;
-  gap: 3px;
-  vertical-align: middle;
-}
-.voice-entry .voice-answer-field,
-.sh-plus .voice-answer-field {
-  width: 100%;
-}
-.voice-answer-field input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.voice-answer-field > button {
-  flex: 0 0 44px;
-  height: 44px;
-  color: var(--purple);
-  display: grid;
-  place-items: center;
-  background: var(--purple-soft);
-  border-radius: 15px;
-}
-.voice-answer-field > button[aria-pressed='true'] {
-  color: var(--red);
-  background: var(--red-soft);
-}
-.voice-answer-field > button,
 .voice-main {
   touch-action: none;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-}
-.voice-main {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,17 +196,6 @@
   margin: 12px 0 0;
 }
 
-@media (max-width: 360px) {
-  .qen .voice-compact .ansinp {
-    width: 102px !important;
-    font-size: 16px;
-    padding-inline: 3px;
-  }
-}
-.qen .voice-compact.voice-longer .ansinp {
-  width: min(46vw, 166px) !important;
-  font-size: 16px;
-}
 .voice-live-marker:not([hidden]) {
   display: inline-flex;
   gap: 4px;

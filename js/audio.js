@@ -90,6 +90,25 @@ function playNarration(steps, options = {}) {
   return beginNarration(steps, options).promise;
 }
 
+// Prefer the user's own Korean voice, then an appropriate high-quality
+// local or platform voice. Never substitute an English reader for Korean.
+function narrationVoice(voices, korean, selected) {
+  const pattern = korean ? /^ko(?:[-_]|$)/i : /^en(?:[-_]|$)/i;
+  const candidates = voices.filter(v => pattern.test(v.lang));
+  if (!korean) return candidates.find(v => /^en[-_]US/i.test(v.lang)) || candidates[0];
+  if (selected === undefined && typeof LS !== 'undefined') selected = LS.get('vl.voice.ko');
+  const preferred = candidates.find(v => selected && (v.voiceURI || v.name) === selected);
+  if (preferred) return preferred;
+  function quality(v) {
+    const name = v.name || '';
+    return (/ko[-_]KR/i.test(v.lang) ? 10 : 0) +
+      (/natural|neural|enhanced|premium|고급|자연스러운/i.test(name) ? 8 : 0) +
+      (/yuna|sunhi|heami|jiyoung|유나|선히|혜미|지영|여성|female/i.test(name) ? 5 : 0) +
+      (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+  }
+  return candidates.sort((a, b) => quality(b) - quality(a))[0];
+}
+
 function beginNarration(steps, options) {
   if (typeof voiceAbort === 'function') voiceAbort();
   if (typeof pauseShadow === 'function' && S.screen === 'shadow') pauseShadow();
@@ -108,6 +127,15 @@ function beginNarration(steps, options) {
     index = 0;
   const job = {
     promise,
+    feedback: options.feedback,
+    seek(to) {
+      if (narrationJob !== job || !steps[to]) return;
+      index = to;
+      if (!job.paused) return advance();
+      release();
+      options.onStep?.(steps[to], to);
+      job.resume = advance;
+    },
     paused: false,
     started: false,
     pause: noop,
@@ -174,10 +202,25 @@ function beginNarration(steps, options) {
       .trim();
     if (!text) return advance();
     const ko = step.lang === 'ko';
-    const rate = Number(step.rate || (ko ? pref.koreanRate : pref.englishRate)) || 1;
+    const rate = Number(job.feedback?.rate || step.rate || (ko ? pref.koreanRate : pref.englishRate)) || 1;
     function done() {
       job.played = true;
-      advance();
+      if (!job.feedback || typeof setTimeout === 'undefined') return advance();
+      const next = steps[index];
+      if (next?.unit === step.unit) return advance();
+      if (job.feedback.repeat) index = job.feedback.starts[step.unit];
+      else if (!next) return advance();
+      // Leave a short breath between sentences, never between a word
+      // and the Korean particle after it. Seeking invalidates this timer.
+      release();
+      const cursor = id;
+      job.pause = () => {
+        clearTimeout(timer);
+        job.resume = advance;
+      };
+      timer = setTimeout(() => {
+        if (id === cursor && narrationJob === job && !job.paused) advance();
+      }, 165);
     }
     function synthesize() {
       release();
@@ -204,13 +247,12 @@ function beginNarration(steps, options) {
       try {
         const utterance = new SpeechSynthesisUtterance(text);
         const voices = syn.getVoices?.() || [];
-        const pattern = ko ? /^ko[-_]?KR/i : /^en[-_]?US/i;
-        const language = ko ? /^ko\b|^ko_/i : /^en\b|^en_/i;
-        const voice = voices.find((v) => pattern.test(v.lang)) || voices.find((v) => language.test(v.lang));
+        const voice = narrationVoice(voices, ko);
         if (voices.length && !voice) return fail('language-unavailable');
         if (voice) utterance.voice = voice;
         utterance.lang = voice?.lang.replace('_', '-') || (ko ? 'ko-KR' : 'en-US');
         utterance.rate = rate;
+        utterance.volume = 1;
         utterance.onend = () => {
           if (token === id) {
             job.clear = noop;
@@ -248,8 +290,8 @@ function beginNarration(steps, options) {
         fail('synthesis-failed');
       }
     }
-    const src = !ko && clipOf(text);
-    if (!src || typeof navigator === 'undefined' || navigator.onLine === false) return synthesize();
+    const src = !ko && (step.clip || (job.feedback ? termClip(text) : clipOf(text)));
+    if (!src || typeof navigator === 'undefined' || (navigator.onLine === false && !src.startsWith('data:'))) return synthesize();
     const token = id;
     const fallback = () => {
       if (token === id) synthesize();

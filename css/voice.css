@@ -89,8 +89,7 @@
   margin-bottom: 6px;
   overflow-wrap: anywhere;
 }
-.qbg:has(.hf-panel) .voice-answer > .voice-main,
-.qbg:has(.hf-panel) .voice-answer-field button {
+.qbg:has(.hf-panel) .voice-answer > .voice-main {
   display: none;
 }
 .hf-panel.live b svg {

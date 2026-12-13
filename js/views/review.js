@@ -78,6 +78,10 @@ function viewNotes() {
           '</div></div>';
       }
     }
+    if (open) {
+      const review = noteExplanation(n);
+      if (review) body += renderExplanation(review.q, review.fb);
+    }
     cards +=
       '<div class="notecard"' +
       (open ? ' style="border-color:var(--purple)"' : '') +

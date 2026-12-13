@@ -84,6 +84,45 @@ class ModelAudio(unittest.TestCase):
         self.assertEqual(self.ev('synthCalls'),[])
         print('MP3 playback started for',count,'prompts. First touch played through ended.')
 
+    def test_all_feedback_headwords(self):
+        self.ev("startQueue('v',[{type:'v',id:'v300'}]);submitAnswer('compliment')")
+        self.p.locator('.topic-focus .fb-sound').tap()
+        self.p.wait_for_function('ended.length===1',timeout=12000)
+        self.assertEqual(len(self.media), 1)
+        self.assertTrue(self.media[0].endswith(self.ev("TERM_AUDIO.compliment")))
+        results = self.ev("""async () => {
+          const ok=[];
+          for (const q of VOCAB) {
+            if (q.id === 'v300') continue;
+            startQueue('v',[{type:'v',id:q.id,rev:0}]);
+            submitAnswer(q.answer);
+            const buttons = document.querySelectorAll('.topic-focus button[data-text]');
+            for (const button of buttons) {
+              const text = button.dataset.text;
+              const file = termClip(text);
+              if (!file || ![qWord(q), q.expression].includes(text)) throw Error(q.id+' label '+text);
+              await new Promise((resolve,reject)=>{
+                const timeout=setTimeout(()=>reject(Error('timeout '+q.id)),5000);
+                _vlAudio.addEventListener('playing',()=>{
+                  clearTimeout(timeout);
+                  if(!(_vlAudio.duration>0 && _vlAudio.currentSrc.endsWith(file)))
+                    return reject(Error('audio '+q.id));
+                  ok.push(text);
+                  resolve();
+                },{once:true});
+                button.click();
+              });
+              stopSpeakClip();
+            }
+          }
+          return ok;
+        }""")
+        self.assertCountEqual(results+['compliment'], self.ev("VOCAB.map(qWord).concat('run out of')"))
+        self.assertEqual(self.ev('synthCalls'),[])
+        self.assertEqual(self.ev('started.length'),301)
+        print('Playback started for 300 vocabulary forms and run out of. First tap played to completion.')
+
+
     def test_offline(self):
         self.context.set_offline(True)
         self.listen.tap()
