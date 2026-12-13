@@ -1,0 +1,74 @@
+.insight-focus {
+  margin: 14px 2px 18px;
+  text-align: left;
+  color: var(--ink);
+  font-size: 14px;
+}
+.insight-focus div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.insight-focus span {
+  padding: 6px 10px;
+  border-radius: 15px;
+  background: var(--purple-soft);
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+.insight-speaking summary,
+.insight-details summary {
+  min-height: 46px;
+  cursor: pointer;
+  font-weight: 720;
+}
+.insight-speaking summary {
+  display: flex;
+  align-items: center;
+}
+.insight-speaking[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.insight-details {
+  padding-block: 8px;
+  text-align: left;
+}
+.insight-details summary {
+  line-height: 46px;
+}
+.insight-details ul {
+  margin: 0;
+  padding: 0;
+}
+.insight-details li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(62px, auto) 54px;
+  min-height: 42px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.insight-details li span:nth-child(2) {
+  text-align: right;
+  color: var(--ink2);
+}
+.insight-details b {
+  text-align: right;
+  color: var(--purple);
+}
+.insight-details p,
+.insight-details small {
+  display: block;
+  color: var(--ink2);
+  margin: 8px 0;
+  line-height: 1.55;
+  font-size: 14px;
+  word-break: keep-all;
+}
+.insight-details small {
+  color: var(--ink3);
+  font-size: 13px;
+}

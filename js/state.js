@@ -563,6 +563,7 @@ function wordKey(w) {
     .replace(/[^a-z]/g, '');
 }
 function qWord(q) {
+  if (q.entryWord) return q.entryWord;
   return q.type === 'choice' ? q.target : q.answer;
 }
 
@@ -587,23 +588,42 @@ function curQ() {
   const q = findQ(item.type, item.id);
   if (!q) return null;
   const variant = item.rev ? variantAt(q, item.rev) : null;
+  let question = variant || q;
+  // V2.2 saved tile indices for a different model at this one position.
+  // Only an old queue lacks a format. New reviews use the corrected progressive.
+  if (q.id === 'g37' && item.rev === 1 && !item.format) {
+    question = {
+      ...variant,
+      ko: '그녀는 지금 전화 통화 중이야.',
+      tiles: ['she', 'is', 'on', 'in', 'the', 'phone', 'now'],
+      answers: [['she', 'is', 'on', 'the', 'phone', 'now']],
+      model: 'She is on the phone now.',
+      explain: '통화 중인 상태는 on the phone으로 말해요. 통화하는 동작은 is talking on the phone이에요.',
+    };
+  }
   if (item.type === 'e') {
-    const part = q.qs[item.part || 0];
-    const merged = part ? (variant ? mergeVariant(part, variant) : { ...part }) : {};
-    return {
-      ...q,
+    const merged = variant || q.qs[item.part || 0] || q.qs[0];
+    question = {
+      ...(variant ? {} : q),
       ...merged,
       tag: q.title,
       level: q.level || q.day,
-      explain: q.nuance,
+      explain: merged.explain || q.nuance,
       src: merged.situation || q.sit,
-      mean: merged.mean || q.ko,
+      mean: merged.mean || q.keys[0].m,
       alt: variant ? '' : q.ex,
       altKo: variant ? '' : q.exKo,
       pos: '표현',
     };
   }
-  return variant || q;
+  const current = applyPracticeFormat(q, question, item);
+  if (item.type === 'v') current.entryWord = qWord(q);
+  if (item.type === 'e') current.entryWord = current.format === 'blank' ? current.answer : q.keys[0].w;
+  if (item.type === 'g') {
+    current.mean = q.tag;
+    current.pos = '문법';
+  }
+  return current;
 }
 
 /* 복습 변형: 원래 문항(0번) + reviews 배열. 변형이 답·힌트·보기를 모두
@@ -631,7 +651,12 @@ function baseQuestion(q) {
 function mergeVariant(base, variant) {
   const out = { ...base };
   for (const key of VARIANT_FIELDS) delete out[key];
-  const merged = { ...out, ...variant };
+  const merged = { ...out, ...variant, reviewContext: true };
+  if (variant.dialog && !variant.en) {
+    const reply = variant.dialog.find((line) => line.includes('{}'));
+    merged.en = reply?.replace(/^[AB]:\s*/, '');
+  }
+  if (!merged.explain) merged.explain = variant.cmp?.find((row) => row.ok)?.d || base.nuance || base.mean;
   // 화면과 입력 방식이 kind를 직접 보지 않아도 되도록 표시를 남깁니다.
   if (variant.kind === 'say') merged.say = true;
   if (variant.kind === 'dialog') merged.dialog = variant.dialog || [];
@@ -651,7 +676,14 @@ function assignVariant(item) {
   const count = variantCount(q);
   if (count < 2) return;
   const type = item.type;
+  if (S.chMode || S.kind === 'trial') return;
   item.rev = item.rep ? pickVariant(type, item.id, count) : noteOriginal(type, item.id);
+  const state = variantState(type, item.id);
+  item.format = choosePracticeFormat(q, item, state || {});
+  if (!state) return;
+  const formats = Array.isArray(state.formats) ? state.formats.slice(0, count) : [];
+  formats[item.rev] = item.format;
+  LS.set(variantKey(type, item.id), JSON.stringify({ ...state, format: item.format, formats }));
 }
 
 /* 주제 팩을 약점 진단(VCAT)에도 반영 */

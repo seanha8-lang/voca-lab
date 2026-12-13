@@ -1,10 +1,5 @@
-var _spkRec = null;
 function spkSR() {
-  try {
-    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  } catch {
-    return null;
-  }
+  return voiceEngine();
 }
 
 function spkSeen() {
@@ -101,6 +96,7 @@ function startSpeak(topic) {
     grade: null,
     micErr: '',
     restarts: 0,
+    spentMs: null,
     timer: null,
     rating: null,
     manual: false,
@@ -141,24 +137,19 @@ function spkExit() {
 }
 
 function spkRecAbort() {
-  try {
-    if (_spkRec) {
-      _spkRec.onresult = null;
-      _spkRec.onerror = null;
-      _spkRec.onend = null;
-      _spkRec.abort();
-    }
-  } catch (e) {}
-  _spkRec = null;
+  voiceAbort();
 }
 function spkBegin() {
   var st = S.spk;
-  if (!st || st.phase === 'listen') return;
+  if (!st || st.phase === 'listen' || S.screen !== 'speak') return;
+  if (spkSR() && !voiceConsented()) return voiceConsent(spkBegin);
   spkRecAbort();
-  // Do not let model playback from the previous prompt feed the microphone.
-  stopSpeakClip();
-  if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+  if (!spkSR()) stopSpeakClip();
   st.manual = false;
+  st.startedAt = Date.now();
+  st.micReady = !spkSR();
+  st.micLive = false;
+  st.spentMs = null;
   st.recognized = false;
   st.rating = null;
   st.phase = 'listen';
@@ -175,8 +166,7 @@ function spkBegin() {
   render();
   scrollTop();
   spkStartRec(token);
-  var started = Date.now(),
-    lastLeft = 7;
+  var lastLeft = 7;
   if (st.timer) {
     try {
       clearInterval(st.timer);
@@ -190,7 +180,9 @@ function spkBegin() {
       } catch (e) {}
       return;
     }
-    var left = Math.max(0, 7 - Math.floor((Date.now() - started) / 1000));
+    const elapsed = Date.now() - st.startedAt;
+    if (!st.micReady && !st.micErr && elapsed < 20000) return;
+    var left = Math.max(0, 7 - Math.floor(elapsed / 1000));
     if (left === lastLeft) return;
     lastLeft = left;
     cur.left = left;
@@ -213,93 +205,85 @@ function spkBegin() {
   }, 120);
 }
 function spkStartRec(token) {
-  var SR = spkSR();
-  if (!SR) return;
-  const session = S.spk;
-  if (!session || session.token !== token) return;
-  const prior = session.finals || '';
-  var rec;
-  try {
-    rec = new SR();
-  } catch (e) {
-    session.micErr = 'not-supported';
-    render();
-    return;
-  }
-  rec.lang = 'en-US';
-  rec.interimResults = true;
-  rec.continuous = true;
-  rec.maxAlternatives = 1;
-  rec.onresult = function (ev) {
-    var st = S.spk;
-    if (st !== session || st.token !== token || st.phase !== 'listen') return;
-    var txt = '',
-      fin = '',
-      i;
-    for (i = 0; i < ev.results.length; i++) {
-      var r = ev.results[i];
-      if (r.isFinal) fin += r[0].transcript + ' ';
-      else txt += r[0].transcript + ' ';
-    }
-    // Each result event contains the full cumulative result for this recognizer.
-    st.finals = (prior + ' ' + fin).replace(/\s+/g, ' ').trim();
-    st.trans = ((st.finals || '') + ' ' + txt).replace(/\s+/g, ' ').trim();
-    var el = document.getElementById('spkLive');
-    if (el) {
-      if (st.trans) {
-        el.textContent = st.trans;
-        el.className = 'sptrans live';
-      } else {
-        el.textContent = '듣고 있어요…';
-        el.className = 'sptrans live';
+  const st = S.spk;
+  if (!spkSR() || !st || st.token !== token) return;
+  const current = () => S.spk === st && st.token === token && st.phase === 'listen' && S.screen === 'speak';
+  const prior = st.finals;
+  const indicate = (active) => {
+    st.micLive = active;
+    const badge = document.getElementById('spkMic');
+    if (badge) badge.hidden = !active;
+  };
+  const show = (message) => {
+    const live = document.getElementById('spkLive');
+    if (live) live.textContent = message;
+  };
+  voiceListen({
+    seconds: 0, // The existing seven-second clock owns this deadline.
+    continuous: true,
+    started() {
+      if (!current()) return;
+      indicate(true);
+      if (st.micReady) return;
+      st.micReady = true;
+      st.startedAt = Date.now();
+      show('듣고 있어요…');
+    },
+    interim(text, final, confidence) {
+      if (!current()) return;
+      st.trans = (prior + ' ' + text).trim();
+      if (voiceTrusted({ text, final, confidence })) st.finals = st.trans;
+      show(st.trans || '듣고 있어요…');
+    },
+    cancel() {
+      if (!current()) return;
+      indicate(false);
+      st.micErr = 'aborted';
+      st.trans = st.finals = '';
+      show('마이크를 껐어요. 소리 내어 연습한 뒤 직접 평가해 주세요.');
+    },
+    done(result) {
+      if (!current()) return;
+      indicate(false);
+      if (result.error) {
+        st.micErr = result.error;
+        st.micDenied = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(st.micErr);
+        st.trans = st.finals = '';
+        show('음성을 확인하지 못했어요. 소리 내어 연습한 뒤 직접 평가해 주세요.');
+        return;
       }
-    }
-  };
-  rec.onerror = function (ev) {
-    var st = S.spk;
-    if (st !== session || st.token !== token || st.phase !== 'listen') return;
-    var code = ev && ev.error ? ev.error : 'error';
-    if (code === 'no-speech' || code === 'aborted') {
-      // A failed recognition invalidates any provisional text from it.
-      st.trans = st.finals || '';
-      const el = document.getElementById('spkLive');
-      if (el) el.textContent = st.trans || '듣고 있어요…';
-      return;
-    }
-    st.micErr = code;
-    if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture')
-      st.micDenied = true;
-    var el = document.getElementById('spkLive');
-    if (el && !st.trans) {
-      el.textContent = '마이크를 쓸 수 없어요. 소리 내어 말해 보세요.';
-      el.className = 'sptrans';
-    }
-  };
-  rec.onend = function () {
-    var st = S.spk;
-    if (st !== session || st.token !== token || st.phase !== 'listen') return;
-    if (st.micDenied) return;
-    if (st.left > 0 && (st.restarts || 0) < 4) {
-      st.restarts = (st.restarts || 0) + 1;
-      setTimeout(function () {
-        var s2 = S.spk;
-        if (s2 === session && s2.token === token && s2.phase === 'listen' && !s2.micDenied)
-          spkStartRec(token);
-      }, 120);
-    }
-  };
-  _spkRec = rec;
-  try {
-    rec.start();
-  } catch (e) {
-    session.micErr = 'unavailable';
+      // Some engines end continuous mode early. Allow the learner to finish
+      // within the original seven seconds. Never restart on errors or exit.
+      if (st.left > 0 && st.restarts < 4 && voiceTrusted(result)) {
+        st.restarts++;
+        setTimeout(() => {
+          if (current() && !document.hidden && !narrationActive()) spkStartRec(token);
+        }, 120);
+      }
+    },
+  });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener?.('visibilitychange', () => {
+    const st = S.spk;
+    if (!document.hidden || S.screen !== 'speak' || st?.phase !== 'listen') return;
+    // Revoking the session token also invalidates a pending mobile restart.
+    clearInterval(st.timer);
+    st.token++;
     spkRecAbort();
+    st.phase = 'ask';
     render();
-  }
+  });
 }
 
 function spkStop() {
-  if (S.spk?.phase === 'listen') revealSpeech(true);
+  if (S.spk?.phase !== 'listen') return;
+  if (S.spk.finals !== S.spk.trans) {
+    S.spk.micErr = 'uncertain';
+    S.spk.trans = '';
+  }
+  revealSpeech(true);
 }
 function spkRevealNow() {
   if (S.spk?.phase === 'ask') revealSpeech(false);
@@ -314,13 +298,18 @@ function revealSpeech(fromMic) {
   const it = st.items[st.i];
   const text = fromMic && !st.micErr ? st.trans : '';
   st.recognized = hasSpeech(text);
+  st.spentMs = st.recognized && st.startedAt ? Date.now() - st.startedAt : null;
   st.grade = spkGrade(text, it);
   render();
   scrollTop();
   if (st.grade.success) sfxCorrect();
   const token = st.token;
   setTimeout(() => {
-    if (S.spk === st && st.token === token && st.phase === 'reveal' && st.items[st.i] === it && autoSpeak())
+    if (
+      S.screen === 'speak' && !document.hidden && !narrationActive() &&
+      S.spk === st && st.token === token && st.phase === 'reveal' &&
+      st.items[st.i] === it && autoSpeak()
+    )
       speak(it.native);
   }, 350);
 }
@@ -353,6 +342,7 @@ function spkNextItem() {
   st.results[st.i] = result;
   // Retain only the outcome, never the transcript or the audio.
   LS.set('vl.spk.last.' + it.id, JSON.stringify(result));
+  if (typeof recordSpeechInsight === 'function') recordSpeechInsight(it, result, st.spentMs);
   if (result.attempted) {
     spkMarkSeen(it.id);
     const key = 'vl.spk.self.' + it.id;
@@ -475,7 +465,7 @@ function speechLine(input) {
     .replace(/[.,!?:;“”"…()]/g, ' ')
     .trim()
     .split(/\s+/)
-    .map((word) => SPEECH_CONTRACTIONS.get(word) || word)
+    .map((word) => SPEECH_CONTRACTIONS.get(word) || voiceToken(word))
     .join(' ');
 }
 function hasSpeech(text) {
@@ -522,12 +512,15 @@ function sameRequestFrame(targetWords, learnerWords) {
   const a = withoutSoft(targetWords);
   const b = withoutSoft(learnerWords);
   if (a.length !== b.length || !a.length) return false;
+  // Get/have are not interchangeable in statements such as 'I have a car.'
+  if (!SPEECH_MODALS.has(a[0]) || !SPEECH_MODALS.has(b[0]) || !['i', 'we', 'you'].includes(a[1]))
+    return false;
   let changed = false;
   for (let i = 0; i < a.length; i++) {
     if (a[i] === b[i]) continue;
     const pair = [a[i], b[i]];
     const modal = i === 0 && pair.every((word) => SPEECH_MODALS.has(word));
-    const verb = i <= 2 && pair.every((word) => SPEECH_GETS.has(word));
+    const verb = i === 2 && a[1] !== 'you' && pair.every((word) => SPEECH_GETS.has(word));
     if (!modal && !verb) return false;
     changed = true;
   }
@@ -633,6 +626,16 @@ function spkGrade(trans, it) {
       it.roleNote || '주어와 목적어가 모범 답안과 반대예요. 빌리는 사람과 빌려주는 사람을 바꿔 말해 보세요.'
     );
   }
+  // Fixed phrases like "no wonder" are not simple polarity flips.
+  for (const [part, forms] of Object.entries(it.omissions || {})) {
+    if (forms.some((form) => speechLine(form) === line)) {
+      return result(
+        'missing',
+        '필수 표현이 빠졌어요',
+        '목표 표현에서 ' + part + ' 부분이 빠졌어요. 단어를 연결해 다시 말해 보세요.'
+      );
+    }
+  }
   const flat = withoutNegatives(words).join(' ');
   const opposite = targets.some((model) => {
     const modelWords = speechWords(model);
@@ -644,15 +647,6 @@ function spkGrade(trans, it) {
       '긍정과 부정을 확인해 보세요',
       '부정 표현 때문에 목표 문장과 반대 의미가 돼요.'
     );
-  }
-  for (const [part, forms] of Object.entries(it.omissions || {})) {
-    if (forms.some((form) => speechLine(form) === line)) {
-      return result(
-        'missing',
-        '필수 표현이 빠졌어요',
-        '목표 표현에서 ' + part + ' 부분이 빠졌어요. 단어를 연결해 다시 말해 보세요.'
-      );
-    }
   }
   for (const model of targets) {
     const gap = missingParticles(speechWords(model), words);
@@ -687,7 +681,9 @@ function spkGrade(trans, it) {
 function spkRevealHTML(it, st) {
   const g = st.grade;
   const micMessage = st.micErr
-    ? '마이크에 연결할 수 없어요.'
+    ? st.micErr === 'uncertain'
+      ? '인식이 확실하지 않아 채점하지 않았어요.'
+      : '음성을 확인할 수 없어요.'
     : !spkSR()
       ? '이 브라우저는 음성 인식을 지원하지 않아요.'
       : st.heard
@@ -771,7 +767,8 @@ function viewSpeak() {
       situation +
       `<div class="spkcount" id="spkCount">${st.left}</div>
       <div class="spkbar run"><i></i></div>
-      <div class="sptrans live" id="spkLive" aria-live="polite">${st.trans ? esc(st.trans) : st.micErr || !spkSR() ? '소리 내어 말하고 답안에서 직접 평가해 주세요.' : '듣고 있어요…'}</div>`;
+      <div class="voice-live-marker" id="spkMic" ${st.micLive ? '' : 'hidden'}>${ic('mic',16)} 마이크 켜짐</div>
+      <div class="sptrans live" id="spkLive" aria-live="polite">${st.trans ? esc(st.trans) : st.micErr || !spkSR() ? '소리 내어 말하고 답안에서 직접 평가해 주세요.' : st.micLive ? '듣고 있어요…' : '마이크를 준비하고 있어요…'}</div>`;
     actions = `<button class="tile soft speech-action" onclick="spkStop()">${ic('check', 20)}말 끝났어요 · 답안 확인</button>`;
   } else {
     body =

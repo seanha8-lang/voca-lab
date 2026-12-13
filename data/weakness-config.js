@@ -1,0 +1,40 @@
+// Settings are relative. Weights are rescaled to sum to 1 at calculation time.
+const WEAKNESS = {
+  weights: { recent: 30, cumulative: 20, review: 20, assistance: 15, time: 10, speaking: 5 },
+  recentSize: 8,
+  minSamples: 3,
+  fullWrongCount: 4,
+  // Comfortable response time per format, in seconds. Longer questions allow more time.
+  seconds: {
+    meaning: 5,
+    blank: 10,
+    order: 20,
+    writing: 30,
+    dictation: 30,
+    dialog: 18,
+    speech: 7,
+    contrast: 8,
+  },
+  skills: {
+    phrasal: '구동사',
+    prep: '전치사',
+    tense: '시제',
+    article: '관사',
+    number: '단수와 복수',
+    order: '어순',
+    contrast: '유사 표현 구분',
+    expression: '실전 영어 표현',
+    vocabulary: '어휘',
+    grammar: '문법',
+  },
+  formats: {
+    meaning: '한국어 뜻 고르기',
+    blank: '영어 빈칸',
+    order: '문장 배열',
+    writing: '영작',
+    dictation: '받아쓰기',
+    dialog: '대화 완성',
+    speech: '7초 말하기',
+    contrast: '유사 표현 구분',
+  },
+};

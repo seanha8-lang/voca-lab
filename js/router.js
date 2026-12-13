@@ -1,5 +1,9 @@
 /* ---------------- 라우터 ---------------- */
 function view() {
+  if (S.screen === 'voice') return voiceSettings();
+  if (S.screen === 'shadow') return viewShadow();
+  if (S.screen === 'loops') return viewLoops();
+  if (S.screen === 'commute') return viewCommute();
   if (S.screen === 'learn') return viewLearn();
   if (S.screen === 'my') return viewMy();
   if (S.screen === 'talk') return viewTalk();
@@ -24,6 +28,11 @@ function view() {
 function render() {
   var app = document.getElementById('app');
   if (!app) return;
+  narrationRoute();
+  handsFreeRoute();
+  if (!(S.screen === 'speak' && S.spk?.phase === 'listen')) voiceAbort();
+  if (S.screen !== 'shadow') stopShadow();
+  if (S.screen !== 'commute') stopCommute();
   const shop = S.screen === 'shop' && S.shopTab === 'char';
   const tabScroll = shop ? app.querySelector('.fit-tabs')?.scrollLeft || 0 : 0;
   let focusId = shop ? document.activeElement?.id : '';
@@ -39,6 +48,11 @@ function render() {
   }
   afterRender();
   saveLesson();
+  morningRendered();
+  voiceMounted();
+  if (S.screen === 'shadow') shadowMounted();
+  if (S.screen === 'commute') commuteMounted();
+  if (inLesson()) handsFreeMounted();
 }
 function go(scr) {
   if (scr === 'shop') prepShop();
@@ -238,6 +252,7 @@ function viewLearn() {
       (saved
         ? menuRow('play', '이어서 학습하기', 'openDaily()', saved.qi + 1 + ' / ' + saved.q.length)
         : '') +
+      handsFreeEntry() +
       vocabCard() +
       gramCard() +
       exprCard() +
@@ -251,8 +266,11 @@ function viewReview() {
     'review',
     '복습',
     reviewCard() +
+      weakReviewHTML() +
       menuRow('note', '오답노트', 'openNotes("vocab")', noteCount() + '개') +
       menuRow('book', '내 단어장', 'go("wordbook")', wordCount() + '개') +
+      menuRow('refresh', '저장한 반복 구간', 'go("loops")', shadowLoops().length + '개') +
+      weakSpeechHTML() +
       weakPanel()
   );
 }
@@ -263,9 +281,11 @@ function viewTalk() {
     '말하기',
     `<div class="surface talk-intro">${ic('mic', 36)}<h2>7초 영어 말하기</h2>
     <p>${esc(spkFeatured().ko)}</p><button class="primary" onclick="startSpeak()">7초 말하기 시작</button></div>` +
+      menuRow('speaker', '쉐도잉 연습', 'startShadow()', '듣고 따라 말하기') +
+      menuRow('play', '자동 듣기', 'go("commute")', '5~30분') +
       (related.length
         ? menuRow('refresh', '방금 배운 표현 말하기', 'startSpeak("linked")', related.length + '개')
-        : menuRow('book', '학습한 어휘로 말하기', 'goTab("learn")', '어휘 먼저 배우기')) +
+        : menuRow('book', '방금 배운 표현 말하기', 'goTab("learn")', '어휘 먼저 배우기')) +
       '<h2>상황별 영어 말하기</h2>' +
       Object.entries(SPEECH_TOPICS)
         .map(([id, topic]) => menuRow('chat', topic.name, `startSpeak("${id}")`))
@@ -290,6 +310,7 @@ function viewMy() {
       menuRow('chart', '학습 통계', 'goTab("study")') +
       menuRow('level', '내 어휘력', 'goTab("level")') +
       menuRow('flag', '맞춤 학습 설정', 'obStart(true)', '하루 ' + goalV() + '문제') +
+      menuRow('mic', '음성 학습 · 해설 설정', 'go("voice")') +
       menuRow('gear', '화면 · 소리 · 알림 설정', 'openSettings()') +
       menuRow('book', '학습 가이드', 'tutorial()') +
       checkinCard() +

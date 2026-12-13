@@ -1,4 +1,4 @@
-# 보카랩 V2.2
+# 보카랩 V2.3
 
 빌드 과정이 없는 정적 웹 앱입니다. GitHub Pages의 하위 경로에서도 HTML, 스타일, 스크립트, 음원을 상대 경로로 읽습니다.
 
@@ -7,16 +7,25 @@
 저장소 루트에서 실행합니다. Python 3.12 표준 라이브러리만 사용합니다.
 
 ```sh
-python3 tests/export_preview.py /tmp/vocalab-v21
-python3 -m zipfile -e /tmp/vocalab-v21/vocalab-preview.zip /tmp/vocalab-v21/site
-python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v21/site
+python3 tests/export_preview.py /tmp/vocalab-v23
+python3 -m zipfile -e /tmp/vocalab-v23/vocalab-preview.zip /tmp/vocalab-v23/site
+python3 -m http.server 3721 --bind 127.0.0.1 --directory /tmp/vocalab-v23/site
 ```
 
-- [처음부터 학습](http://127.0.0.1:3721/)과 [상점 체험](http://127.0.0.1:3721/#shop)은 각각 새 탭에서 여세요. 같은 탭에서 주소 뒤의 `#shop`만 바꾼 경우 새로고침하세요. 상점은 처음에 데모용 3,000골드를 지급하고 마법사 세트를 보여 줍니다. 일반 학습, 상점 체험, 기존 사용자의 저장 키를 서로 분리했습니다.
+- [처음부터 학습](http://127.0.0.1:3721/)과 [상점 체험](http://127.0.0.1:3721/#shop)은 각각 새 탭에서 여세요. 같은 탭에서 주소 뒤의 `#shop`만 바꾼 경우 새로고침하세요. 상점은 처음에 데모용 3,000골드를 지급하고 ‘동물’에서 시작합니다. 일반 학습, 상점 체험, 기존 사용자의 저장 키를 서로 분리했습니다.
 - 내보낸 파일에서는 Supabase 통신을 차단합니다. 실제 친구·대결·리그 서버는 연결되지 않습니다. 원본 저장소를 직접 서비스하면 기존 `js/api.js` 설정으로 프로필과 점수가 동기화되므로 격리 테스트에는 위 미리보기를 사용하세요.
-- 함께 생성된 `preview.html`은 녹음 파일과 서비스 워커를 뺀 단일 파일입니다. 지원되는 경우 브라우저의 영어 음성 합성을 씁니다. 저장 제한이 있는 브라우저에서는 위 서버 방식으로 실행하세요.
+- 함께 생성된 `preview.html`은 미디어와 글꼴을 내장한 단일 HTML입니다. 서비스 워커 없이 브라우저에서 열 수 있습니다. 파일 주소의 마이크·저장소 제한이 있으면 위 로컬 서버를 사용하세요. 주소 끝에 `#home`, `#talk`, `#commute`, `#shadow`, `#review`, `#voice`를 붙여 새 탭에서 해당 화면으로 바로 갈 수 있습니다.
 
-## V2.2 변경
+## V2.3에서 시작하기
+
+- **홈**은 기기 날짜와 목표, 실제 복습 및 오답 기록을 이용합니다. [아침 학습과 선택형 알림](docs/morning.md)의 예약 서버는 기본으로 연결되지 않습니다. 서버 주소와 VAPID 키를 설정한 환경에서 사용자가 구독해야 앱이 닫혔을 때 알림을 보낼 수 있습니다.
+- **학습과 복습**은 510개 원래 ID 안에서 2,148개 상황과 8가지 연습 방식을 순환합니다. [상황별 문제](docs/practice.md)와 [취약도 기준](docs/insights.md)을 확인하세요. 처음에는 검토 후 채점하고 해설 버튼을 눌렀을 때만 설명을 읽습니다.
+- **말하기**에서 7초 영어, 파형 위의 구간 반복과 쉐도잉, 출퇴근 자동 듣기, 바로 배운 표현, 상황별 연습을 선택합니다. [쉐도잉과 로컬 녹음](docs/shadow.md), [음성 전용 학습과 자동 듣기](docs/voice-v23.md)에서 조작법과 지원 범위를 확인하세요.
+- **마이 → 음성 학습 · 해설 설정**에서 입력 방법과 속도, 자동 채점, 해설 언어, 반복과 진행 방식을 조절합니다. [음성 인식 동의와 처리](docs/recognition.md), [해설 규칙](docs/narration.md)을 참고하세요. 키보드가 대체 수단입니다.
+- **모범 발음**은 말하기 460문항과 쉐도잉 전용 예문에 한 화자의 사전 생성 음원을 사용합니다. V2.2의 원래 음원 파일은 유지했습니다. 대사와 경로는 [음원 대응표](docs/speech-audio.csv)에 있습니다. V2.3의 일괄 생성기는 `tools/build-speech.py`입니다.
+- [동일한 시드로 비교한 30일·90일 결과](docs/v23-verification.md)에는 일일 학습 수, 전날 오답, 대기 수와 실제로 본 서로 다른 문장 수를 기록했습니다.
+
+## V2.2 변경 이력
 
 - 복습은 같은 항목 ID를 유지한 채 상황·문장·문제 형식을 바꿔 냅니다. 어휘 300·문법 150·실전 표현 60 모두에 검토한 변형이 있고, 직전 상황을 피하고 아직 보지 않은 상황을 먼저 고릅니다. `data/review-variants.js`, `tests/variants_check.py`, `tests/variants_browser.py`.
 - 말하기 460문항 전부에 검토한 허용 답안이 있습니다. 조동사·get/have·please·축약형 차이는 같은 뜻으로 인정하고, 부정 반전·역할 교체·조사 누락은 따로 안내합니다. `data/speech-accepted.js`, `tests/speaking_grade_browser.py`.
@@ -40,19 +49,29 @@ python3 tests/variants_check.py
 python3 tests/variants_browser.py
 python3 tests/speaking_grade_browser.py
 python3 tests/audio_browser.py
+python3 tests/model_audio_browser.py
+python3 tests/morning_browser.py
+python3 tests/insights_browser.py
+python3 tests/practice_browser.py
+python3 tests/narration_browser.py
+python3 tests/shadow_browser.py
+python3 tests/recognition_browser.py
+python3 tests/listening_browser.py
 python3 tests/simulate_browser.py . --goals 10 --scenarios seed80 --days 90
 ```
+
+브라우저 검사는 순차 실행을 권장합니다. `V23_SCREENS`, `VOCA_CAPTURE`, `NARRATION_SCREENS`, `VOCA_SHOTS`를 출력 폴더로 설정하면 비교 스크린샷을 저장할 수 있습니다. 알림 서버 테스트는 `server/morning`에서 `npm ci --ignore-scripts` 후 `npm test`로 실행합니다. 실제 외부 발송은 하지 않습니다.
 
 아래 명령은 기존 파일이나 브랜치를 변경하지 않고 두 버전을 비교합니다. 서비스 워커 업데이트 검사는 구버전 탭을 닫고 새 워커가 활성화될 때까지 기다립니다.
 
 ```sh
 before=$(mktemp -d)
-git archive 421b0840d3f5ec0a799340b15373fdc78d7c73a2 | tar -x -C "$before"
+git archive 3e9b26c253db03cb46e111530febffaf3badf2d7 | tar -x -C "$before"
 python3 tests/upgrade_browser.py --baseline "$before"
-python3 tests/render_shop.py /tmp/vocalab-v21/screens --baseline "$before"
-node tests/validate-content.cjs --baseline "$before" --audio-list /tmp/vocalab-v21/audio-needed.csv
-TZ=Asia/Seoul node tests/simulate.cjs "$before" /tmp/vocalab-v21/baseline
-TZ=Asia/Seoul node tests/simulate.cjs . /tmp/vocalab-v21/adaptive
+python3 tests/render_shop.py /tmp/vocalab-v23/screens --baseline "$before"
+node tests/validate-content.cjs --baseline "$before" --audio-list /tmp/vocalab-v23/audio-needed.csv
+TZ=Asia/Seoul node tests/simulate.cjs "$before" /tmp/vocalab-v23/baseline
+TZ=Asia/Seoul node tests/simulate.cjs . /tmp/vocalab-v23/adaptive
 ```
 
 ## 학습 규칙

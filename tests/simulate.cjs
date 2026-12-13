@@ -40,6 +40,10 @@ function device(root = process.cwd(), values = new Map()) {
     },
   };
   const app = vm.createContext({ localStorage, Date: LocalDate, crypto, console });
+  // Archived V2.2 data published its coverage counts directly on window.
+  if (fs.existsSync(path.join(root,'data/review-variants.js')) && !fs.existsSync(path.join(root,'js/practice.js'))) {
+    Object.assign(app, {window:{}, isSecureContext:false});
+  }
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   for (const [, name] of html.matchAll(/script src="([^"]+)/g)) {
     vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), app, { filename: name });

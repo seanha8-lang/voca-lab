@@ -25,7 +25,7 @@ function dailyCount(date = todayStr()) {
   return ['v', 'g', 'e'].reduce((n, t) => n + dayCount(t, date), 0);
 }
 
-function dailyCard(reviews) {
+function dailyCard(reviews, queue) {
   const goal = goalV(),
     count = dailyCount(),
     left = Math.max(0, goal - count);
@@ -33,14 +33,11 @@ function dailyCard(reviews) {
   const saved = savedLesson();
   const first = !LS.keys('vl.done.').length && !exprDoneCount();
   let cta = first ? '첫 학습 시작하기' : '오늘의 학습 시작하기';
-  let line = '오늘도 한 걸음, 같이 가요!';
-  if (due) line = '기억이 흐려지기 전에 복습해요!';
-  if (due && hasYesterdayMistake(reviews) && left) cta = '어제 틀린 표현 다시 풀기';
-  if (count && left) line = `목표까지 ${left}문제 남았어요!`;
-  if (!left) {
-    cta = '오늘의 학습 완료';
-    line = '해냈어요! 오늘 목표 달성!';
-  }
+  let savedLine = '';
+  const wrong = yesterdayMistakes(reviews).some(morningMistake);
+  if (wrong && left) cta = '어제 틀린 표현 다시 풀기';
+  else if (due && left) cta = '복습부터 시작하기';
+  if (!left) cta = '오늘의 학습 완료';
   if (saved) {
     cta = '이어서 학습하기';
     const labels = {
@@ -55,9 +52,9 @@ function dailyCard(reviews) {
     };
     const section = labels[saved.kind] || '학습';
     const progress = saved.qi + 1 + '/' + saved.q.length;
-    line = section + ' ' + progress + (saved.fb || saved.gramFb ? ' 해설을 확인해요.' : '부터 이어가요!');
+    savedLine = section + ' ' + progress + (saved.fb || saved.gramFb ? ' 해설을 봐요.' : '부터 이어가요!');
   }
-  if (S.welcome && !saved) line = '다시 만나서 반가워요!';
+  const line = morningGreeting(reviews, queue, left, savedLine, wrong);
   const mood = S.welcome ? 'welcome' : left ? 'idle' : 'goal';
   return `<div class="sky">${landscape()}
     <div class="hero-bubble" aria-live="polite">${line}</div>
@@ -88,8 +85,10 @@ function viewHome() {
   const q = exprNext();
   const schedule = reviewSchedule(),
     due = srsDueIds(null, schedule);
-  const mistakes = due.filter((row) => row.stage === 0).length;
-  return `<main class="wrap dashboard">${topHome()}${dailyCard(due)}
+  const queue = prepareMorning(due, schedule);
+  const mistakes = due.filter(morningMistake).length;
+  return `<main class="wrap dashboard">${topHome()}${dailyCard(due, queue)}
+    ${typeof focusHTML === 'function' ? focusHTML(queue) : ''}
     ${homeChallengeBanner()}
     ${mistakes ? menuRow('refresh', '남은 오답 복습하기', 'startMistakeReview()', mistakes + '개') : ''}
     <button class="surface shortcut" onclick="startSpeak()"><i>${ic('mic', 26)}</i>

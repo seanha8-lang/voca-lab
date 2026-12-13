@@ -1,0 +1,52 @@
+.narration {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 6px;
+}
+.narration > div {
+  display: flex;
+  gap: 6px;
+}
+.narration button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+  min-height: 44px;
+  gap: 5px;
+  color: var(--ink);
+  background: var(--purple-soft);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.narration > div:first-child > button:last-child {
+  color: #fff;
+  background: var(--purple);
+}
+.narration small:not([hidden]) {
+  display: block;
+  padding: 12px 8px 4px;
+  color: var(--ink2);
+  font-size: 14px;
+  text-align: center;
+}
+.narration .narration-tools {
+  margin: 4px 0 -3px;
+  gap: 0;
+}
+.narration-tools button {
+  background: transparent;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.narration button:enabled:active {
+  transform: scale(0.96);
+}
+.narration button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

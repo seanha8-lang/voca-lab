@@ -1,4 +1,6 @@
-"""Model-answer audio for speaking items (V2.2).
+"""Verify the V2.3 runtime map or explicitly maintain legacy V2.2 recordings.
+For new recordings use tools/build-speech.py. --legacy opts in to V2.2 maintenance.
+
 
 Every speaking item (100 independent + 360 linked) shows one model answer. This
 tool compares those answers with the clips already registered in
@@ -8,9 +10,9 @@ rate -8%, converted to 22.05 kHz mono 32 kbps after silence trimming) and writes
 the text → file table.
 
     python3 tests/generate_speech_audio.py                 # report only
-    python3 tests/generate_speech_audio.py --generate      # fill missing clips
+    python3 tests/generate_speech_audio.py --legacy --generate      # fill missing clips
     python3 tests/generate_speech_audio.py --verify        # probe every mapped file
-    python3 tests/generate_speech_audio.py --list out.csv --generate
+    python3 tests/generate_speech_audio.py --list out.csv --legacy --generate
 
 Each generated file is probed before it is registered, and a sentence is only
 counted as connected when its key maps to a file that exists and decodes.
@@ -26,10 +28,12 @@ import subprocess
 import sys
 import tempfile
 
+import os
+import shutil
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DATA = ['data/dictionary.js', 'data/vocabulary.js', 'data/vocabulary-extra.js', 'data/grammar.js',
+DATA = ['data/dictionary.js', 'data/speech-audio.js', 'data/vocabulary.js', 'data/vocabulary-extra.js', 'data/grammar.js',
         'data/expressions.js', 'data/speaking.js', 'data/catalog.js', 'data/learning-config.js',
         'data/review-variants.js']
 VOICE = 'en-US-AriaNeural'
@@ -45,7 +49,7 @@ def norm(text):
 
 def load_items():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
         page = browser.new_page()
         page.set_content('<html><body></body></html>')
         for path in DATA:
@@ -217,14 +221,17 @@ def generate(texts, dry=False):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--legacy', action='store_true', help='show only the V2.2 dictionary, without V2.3 audio')
     ap.add_argument('--generate', action='store_true')
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--list')
     ap.add_argument('--normalize', action='store_true', help='trim older clips to the same pacing')
     args = ap.parse_args()
 
+    if (args.generate or args.normalize) and not args.legacy:
+        ap.error('Use tools/build-speech.py for V2.3 audio. --legacy is for V2.2 maintenance only.')
     data = load_items()
-    clip_map = read_map()
+    clip_map = read_map() if args.legacy else data['map']
     by_text = entries(data)
     existing, missing = [], []
     for text in sorted(by_text):
@@ -248,8 +255,8 @@ def main():
             print(f'새 음원 {len(made)}개 생성·등록')
         missing = [t for t in missing if norm(t) not in clip_map or not (ROOT / clip_map[norm(t)]).exists()]
 
+    bad = []
     if args.verify:
-        bad = []
         for text, path in existing + [(t, clip_map[norm(t)]) for t in made]:
             info = probe(ROOT / path)
             if not info or info['seconds'] < 0.35:
@@ -276,7 +283,7 @@ def main():
     if missing:
         for text in missing[:5]:
             print('  누락:', text)
-    return 0 if not missing else 1
+    return 0 if not (missing or bad) else 1
 
 
 if __name__ == '__main__':

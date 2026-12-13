@@ -208,6 +208,7 @@ test('previous low self-ratings, including linked prompts, reappear after local 
 
 test('recognition denied, interrupted, retried and stale events cannot pay or leak transcripts', () => {
   const before = counts();
+  app.LS.set('vl.voice.consent.v1', '1');
   let rec;
   app.window.SpeechRecognition = class {
     start() {
@@ -237,7 +238,7 @@ test('recognition denied, interrupted, retried and stale events cannot pay or le
   assert.deepEqual(counts(), before);
   app.startSpeak('s_run_out_01');
   app.spkBegin();
-  const final = (transcript) => Object.assign([{ transcript }], { isFinal: true });
+  const final = (transcript) => Object.assign([{ transcript, confidence: 0.95 }], { isFinal: true });
   rec.onresult({ results: [final('We ran')] });
   rec.onresult({ results: [final('We ran'), final('out of time.')] });
   app.spkStop();

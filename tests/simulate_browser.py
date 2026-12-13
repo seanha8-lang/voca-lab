@@ -1,6 +1,6 @@
 """Python port of tests/simulate.cjs that drives the real app scripts in Chromium.
 
-Why: this environment has no Node.js. The same fixed seed, day loop, 80% accuracy
+The same fixed seed, day loop, 80% accuracy
 rule and app functions (openDaily, curQ, submitAnswer, nextQuestion, srsDueIds)
 are used, so the numbers can be compared before and after a change.
 
@@ -18,6 +18,8 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import os
+import shutil
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -71,6 +73,8 @@ DAY_JS = r"""
       tiles: !!q.tiles,
       kind: q.kind || '',
       situation: q.situation || '',
+      sentence: modelSentence(q).toLowerCase().replace(/[^a-z0-9'’]+/g,' ').trim(),
+      format: q.format || '',
       ok: order[i] >= goal / 5,
     });
     const correct = order[i] >= goal / 5;
@@ -100,8 +104,9 @@ class Device:
         self.goal, self.scenario, self.days = goal, scenario, days
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Blank)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.browser = pw.chromium.launch()
+        self.browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
         self.ctx = self.browser.new_context(timezone_id='Asia/Seoul', viewport={'width': 390, 'height': 844})
+        self.ctx.route('**/*.supabase.co/**',lambda route:route.fulfill(json={'ok':False}))
         self.page = self.ctx.new_page()
         self.page.goto(f'http://127.0.0.1:{self.server.server_port}/')
         self.page.evaluate(
@@ -120,6 +125,9 @@ class Device:
         )
         self.scripts = script_list(self.root)
         for path in self.scripts:
+            if path.name=='app.js':
+                # Standalone simulation. Do not start the production shell or contact the backend.
+                continue
             self.page.add_script_tag(content=path.read_text())
         self.ev = self.page.evaluate
         self.ev(
@@ -176,7 +184,7 @@ def simulate(pw, root, goal, scenario, days):
             same = 0
             compared = 0
             for item in data.get('items', []):
-                prompt = item['ko'] + '|' + item['en'] + '|' + item['situation']
+                prompt = item['sentence']
                 if item['id'] in previous_errors:
                     returned += 1
                 if item['id'] not in items_seen:
@@ -242,6 +250,7 @@ def summarize(rows):
         'contextMax': last.get('contextMax'),
         'contextOne': last.get('contextOne'),
         'fresh': total('fresh'),
+        'noFreshDays': sum(1 for r in rows if r['questions'] and not r['fresh']),
         'questions': total('questions'),
         'reviews': total('reviews'),
         'yesterdayErrors': eligible,

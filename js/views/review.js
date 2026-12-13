@@ -323,6 +323,12 @@ function reviewCard(schedule = reviewSchedule(), due = srsDueIds(null, schedule)
   );
 }
 /* ---------------- 유형별 약점 진단 ---------------- */
+function reviewCategory(type, q) {
+  const category = qCat(type, q);
+  if (type !== 'g' || category !== '기타') return category;
+  const skill = questionSkills(q, questionInsight(q.id))[0];
+  return skill === 'grammar' ? category : WEAKNESS.skills[skill] || category;
+}
 function catStats(type) {
   var list = type === 'v' ? VOCAB : GRAMMAR;
   var map = {},
@@ -333,14 +339,14 @@ function catStats(type) {
     cat;
   for (i = 0; i < list.length; i++) {
     q = list[i];
-    cat = qCat(type, q);
-    a = attGet(type, q.id);
+    cat = reviewCategory(type, q);
+    a = questionInsight(q.id);
     if (!map[cat]) {
       map[cat] = { cat: cat, o: 0, n: 0 };
       order.push(cat);
     }
-    map[cat].o += a.o;
-    map[cat].n += a.n;
+    map[cat].o += a.correct;
+    map[cat].n += a.wrong;
   }
   var out = [];
   for (i = 0; i < order.length; i++) {
@@ -365,7 +371,7 @@ function weakBars(type) {
       esc(qCatName(type, r.cat)) +
       '</span>' +
       '<div class="track"><i style="width:' +
-      Math.max(4, pc) +
+      pc +
       '%;background:' +
       col +
       '"></i></div>' +
@@ -387,7 +393,7 @@ function weakestOf() {
   all.sort(function (a, b) {
     return a.o / (a.o + a.n) - b.o / (b.o + b.n);
   });
-  return all[0] || null;
+  return all.find((row) => row.o + row.n >= WEAKNESS.minSamples && row.n >= 2) || null;
 }
 function weakPanel() {
   var vb = weakBars('v'),
@@ -408,7 +414,7 @@ function weakPanel() {
       var tot = w.o + w.n,
         pc = Math.round((w.o / tot) * 100);
       body +=
-        '<div class="wkfocus"><b>가장 약한 유형 · ' +
+        '<div class="wkfocus"><b>추천 연습 · ' +
         esc(qCatName(w.type, w.cat)) +
         ' ' +
         pc +
@@ -427,13 +433,14 @@ function weakPanel() {
         ' 약점 집중 연습 시작</button></div>';
     } else {
       body +=
-        '<div class="wkgood"><b>아직 뚜렷한 약점이 없어요</b><p>정답률 90% 아래로 떨어지는 유형이 나오면 여기서 바로 짚어 드려요.</p></div>';
+        '<div class="wkgood"><b>연습 기록을 더 살펴볼게요</b><p>여러 번 어려웠던 유형이 보이면 연습을 추천해 드려요.</p></div>';
     }
   }
   return (
     '<section class="panel"><div class="panel-head"><h3>유형별 약점 진단</h3><span class="link">풀었던 문제 전체</span></div>' +
     body +
-    '</section>'
+    '</section>' +
+    insightSummary()
   );
 }
 function startWeakSet(type, cat) {
@@ -444,9 +451,9 @@ function startWeakSet(type, cat) {
     a;
   for (i = 0; i < list.length; i++) {
     q = list[i];
-    if (qCat(type, q) !== cat) continue;
-    a = attGet(type, q.id);
-    items.push({ id: q.id, score: a.n * 2 - a.o });
+    if (reviewCategory(type, q) !== cat) continue;
+    a = questionInsight(q.id);
+    items.push({ id: q.id, rep: !!a.lastDay, score: weaknessScore(weaknessFactors(a)) });
   }
   if (!items.length) {
     toast('이 유형 문제가 아직 없어요');
@@ -456,7 +463,8 @@ function startWeakSet(type, cat) {
     return y.score - x.score;
   });
   var queue = [];
-  for (i = 0; i < items.length && queue.length < goalV(); i++) queue.push({ id: items[i].id, rep: false });
+  for (i = 0; i < items.length && queue.length < goalV(); i++)
+    queue.push({ id: items[i].id, rep: items[i].rep });
   startQueue(type, queue, { kind: 'weak' });
   toast(qCatName(type, cat) + ' 유형 ' + queue.length + '문제를 골랐어요');
 }

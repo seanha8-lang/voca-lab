@@ -6,8 +6,8 @@ import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = '<title>보카랩 V2.1 · 로컬 미리보기</title>'
-CONNECT = '<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; object-src \'none\'">'
+TITLE = '<title>보카랩 V2.3 · 로컬 미리보기</title>'
+CONNECT = '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\' data:; object-src \'none\'">'
 # #shop is optional. Its demonstration balance belongs only to the shop sandbox.
 DEMO = """
 if (location.hash === '#shop') {
@@ -16,8 +16,11 @@ if (location.hash === '#shop') {
     setGems(3000);
   }
   go('shop');
-  pickCat('set');
-  selectSet('set_wizard');
+} else if (['#home','#talk','#shadow','#commute','#voice','#review'].includes(location.hash)) {
+  LS.set('vl.onboarded','1');
+  const screen=location.hash.slice(1);
+  if (screen==='shadow') startShadow();
+  else goTab(screen);
 }
 """
 
@@ -29,14 +32,14 @@ def offline_script(name, code, single=False):
         # Only adapt the storage layer. The app still sees its regular vl.* keys.
         code = code.replace('localStorage.', 'previewStorage.')
         code = """
-        const prefix21 = location.hash === '#shop' ? 'demo21_shop_' : 'demo21_';
+        const prefix23 = location.hash === '#shop' ? 'demo23_shop_' : 'demo23_';
         const previewStorage = {
-          getItem: key => localStorage.getItem(prefix21 + key),
-          setItem: (key, value) => localStorage.setItem(prefix21 + key, value),
-          removeItem: key => localStorage.removeItem(prefix21 + key),
+          getItem: key => localStorage.getItem(prefix23 + key),
+          setItem: (key, value) => localStorage.setItem(prefix23 + key, value),
+          removeItem: key => localStorage.removeItem(prefix23 + key),
           key(i) {
             const key = localStorage.key(i);
-            return key?.startsWith(prefix21) ? key.slice(prefix21.length) : null;
+            return key?.startsWith(prefix23) ? key.slice(prefix23.length) : null;
           },
           get length() { return localStorage.length; },
         };
@@ -48,10 +51,14 @@ def offline_script(name, code, single=False):
     elif name == 'profile.js' and single:
         code = re.sub(r'function pwaBanner\(\)[\s\S]*?function openPwaGuide',
                       'function pwaBanner(){return ""}\nfunction openPwaGuide', code)
-    elif name == 'dictionary.js' and single:
-        code = 'var AUDIO_MAP={};\n' + code[code.index('var DICT'):]
+    elif name in ('dictionary.js', 'speech-audio.js') and single:
+        # Inline the original audio data for local A-B playback and dictation.
+        code = re.sub(r'"((?:audio|clips)/(?:speech/)?[\w.-]+\.mp3)"',
+                      lambda match: '"' + data_uri(match[1], 'audio/mpeg') + '"', code)
+    elif name == 'shadow.js' and single:
+        code = code.replace('clips/shadow-call.mp3', data_uri('clips/shadow-call.mp3','audio/mpeg'))
     elif name == 'sw.js':
-        code = code.replace("'vocalab:'", "'vocalab-preview21:'")
+        code = code.replace("'vocalab:'", "'vocalab-preview23:'")
     assert not any(s in code for s in ['supabase.co', 'sb_publishable', '</script'])
     return code
 
@@ -83,7 +90,7 @@ def export(folder):
                     archive.writestr(path, offline_script(file.name, file.read_text()))
                 else:
                     archive.write(file, path)
-        for name in ['apple-touch-icon.png','icon-192.png','icon-512.png','manifest.json']:
+        for name in ['apple-touch-icon.png','icon-192.png','icon-512.png','manifest.json','push-worker.js']:
             archive.write(ROOT/name,name)
         archive.writestr('sw.js',offline_script('sw.js',(ROOT/'sw.js').read_text()))
     html = html.replace('<link rel="manifest" href="manifest.json">','')

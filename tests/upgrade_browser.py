@@ -1,4 +1,4 @@
-"""python3 tests/upgrade_browser.py --baseline /path/to/unpacked/421b084
+"""python3 tests/upgrade_browser.py --baseline /path/to/unpacked/3e9b26c
 
 Serve the real old and new bundles consecutively at one local Pages scope.
 Only an isolated Chromium profile is used. No git or external server required.
@@ -74,6 +74,8 @@ class Upgrade(unittest.TestCase):
         return set(hashes)
 
     def test_upgrade(self):
+        old_version = 'v2.2.0' if (self.baseline / 'data/review-variants.js').exists() else 'v2.1.0' if (self.baseline / 'data/vocabulary-extra.js').exists() else 'v2.0.0'
+        old_counts = [300, 150, 60, 100] if old_version != 'v2.0.0' else [155, 100, 14, 36]
         server = ThreadingHTTPServer(('127.0.0.1', 0), Files)
         server.bundle = self.baseline
         self.addCleanup(server.server_close)
@@ -116,8 +118,8 @@ class Upgrade(unittest.TestCase):
             old = context.new_page()
             old.goto(self.url)
             old.wait_for_function('navigator.serviceWorker.controller?.state === "activated"')
-            self.assertEqual(old.evaluate(COUNTS), [155, 100, 14, 36])
-            self.verify_cache('v2.0.0', self.baseline)
+            self.assertEqual(old.evaluate(COUNTS), old_counts)
+            self.verify_cache(old_version, self.baseline)
             old.evaluate("""() => {
                 setGems(2000);
                 go('shop');
@@ -143,8 +145,8 @@ class Upgrade(unittest.TestCase):
             }""")
             old.wait_for_function('reg.waiting?.state === "installed"')
             self.assertTrue(old.evaluate('reg.active === navigator.serviceWorker.controller'))
-            self.assertEqual(old.evaluate(COUNTS), [155, 100, 14, 36])
-            self.assertIn(self.prefix + 'v2.0.0', old.evaluate('caches.keys()'))
+            self.assertEqual(old.evaluate(COUNTS), old_counts)
+            self.assertIn(self.prefix + old_version, old.evaluate('caches.keys()'))
             self.observer.evaluate("""async scope => {
                 window.registration = await navigator.serviceWorker.getRegistration(scope);
                 window.candidate = registration.waiting;
@@ -152,8 +154,8 @@ class Upgrade(unittest.TestCase):
             self.assertEqual(self.observer.evaluate('candidate.state'), 'installed')
             old.close()
             self.observer.wait_for_function("candidate.state === 'activated' && registration.active === candidate")
-            self.assertCountEqual(self.observer.evaluate('caches.keys()'), ['other-project', self.prefix + 'v2.1.0'])
-            bundle = self.verify_cache('v2.1.0', CURRENT)
+            self.assertCountEqual(self.observer.evaluate('caches.keys()'), ['other-project', self.prefix + 'v2.3.0'])
+            bundle = self.verify_cache('v2.3.0', CURRENT)
             before = self.observer.evaluate(PERSISTED)
             events = self.observer.evaluate("JSON.parse(localStorage.getItem('vl.analytics.v2'))")
             self.assertTrue(events)
@@ -200,5 +202,5 @@ if __name__ == '__main__':
     parser.add_argument('--baseline', type=Path, required=True)
     Upgrade.baseline = parser.parse_args().baseline.resolve()
     if not (Upgrade.baseline / 'sw.js').is_file():
-        parser.error('--baseline must be an unpacked 421b084 application root')
+        parser.error('--baseline must be an unpacked 3e9b26c application root')
     unittest.main(argv=[__file__], verbosity=2)

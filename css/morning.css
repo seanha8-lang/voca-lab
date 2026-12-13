@@ -1,0 +1,75 @@
+.sheet:has(.morning-settings) {
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.morning-settings {
+  padding-bottom: 12px;
+}
+.morning-settings input {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--card2);
+}
+.morning-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.morning-action {
+  display: flex;
+  gap: 8px;
+}
+.sheet .morning-days button:not(.switch),
+.morning-action button {
+  min-width: 0;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+.sheet .morning-days button[aria-pressed='true']:not(.switch) {
+  background: var(--purple);
+  color: white;
+  border-color: transparent;
+}
+.morning-action button {
+  flex: 1;
+  background: var(--purple-soft);
+  border-color: transparent;
+  color: var(--purple);
+}
+.morning-settings p {
+  margin: 10px 0;
+  line-height: 1.5;
+  font-size: 13px;
+  word-break: keep-all;
+  color: var(--ink2);
+}
+.morning-settings button:disabled {
+  opacity: 0.62;
+}
+.hero-bubble {
+  word-break: keep-all;
+}
+@media (max-width: 360px) {
+  .hero-bubble {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+}

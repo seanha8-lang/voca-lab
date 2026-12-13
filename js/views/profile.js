@@ -386,27 +386,45 @@ function cycleMode() {
   setMode(current === 'dark' ? '' : current === 'light' ? 'dark' : 'light');
 }
 function notificationSettings() {
+  const { time, days, zone } = reminderPlan();
+  const configured = !!morningApi();
   const supported = window.isSecureContext && 'Notification' in window;
-  const denied = supported && Notification.permission === 'denied';
-  const on = supported && Notification.permission === 'granted' && LS.get('vl.pref.reminder') === '1';
-  const status = !supported
-    ? '이 브라우저에서는 알림을 지원하지 않아요.'
-    : denied
-      ? '브라우저 사이트 설정에서 알림을 허용해 주세요.'
-      : '알림 설정만 저장해요. 아직 예약 알림은 발송되지 않아요.';
-  return `<div class="setrow"><b>학습 알림</b><button class="claim" onclick="toggleReminder()"
-    aria-pressed="${on}" ${!supported || denied ? 'disabled' : ''}>${on ? '끄기' : '켜기'}</button></div>
-    <p class="hint">${status}</p>`;
-}
-async function toggleReminder() {
-  if (!window.isSecureContext || !('Notification' in window)) return;
-  let permission = Notification.permission;
-  const enable = permission !== 'granted' || LS.get('vl.pref.reminder') !== '1';
-  try {
-    if (enable && permission === 'default') permission = await Notification.requestPermission();
-    LS.set('vl.pref.reminder', enable && permission === 'granted' ? '1' : '0');
-    render();
-  } catch {
-    toast('브라우저에서 알림 권한을 확인해 주세요.');
+  const blocked = !supported || Notification.permission === 'denied';
+  const push = configured && 'serviceWorker' in navigator && 'PushManager' in window;
+  const active = LS.get('vl.morning.enabled') === '1';
+  const { verified, busy, notice } = morningLink;
+  const on =
+    active &&
+    push &&
+    !blocked &&
+    Notification.permission === 'granted' &&
+    verified === JSON.stringify({ time, days, zone });
+  let status = notice;
+  if (busy) status = '서버에서 예약을 확인하고 있어요.';
+  else if (!supported) status = '이 브라우저에서는 알림을 지원하지 않아요. 시간과 요일만 저장돼요.';
+  else if (blocked) status = '사이트 설정에서 알림을 허용해 주세요. 발송을 확인할 수 없어요.';
+  else if (!notice) {
+    if (!configured) status = '발송 서버가 연결되지 않았어요. 시간과 요일만 이 기기에 저장돼요.';
+    else if (!push) status = 'Web Push를 지원하지 않아요. iPhone에서는 홈 화면에 앱을 추가해 주세요.';
+    else if (on) status = `예약됨 · 기기 시간 기준 ${time} · ${days.map((day) => '일월화수목금토'[day]).join(' ')}`;
+    else if (active) status = '기존 예약을 확인할 수 없어요.';
+    else status = '예약 전이에요. 동의하면 구독 정보와 시간대, 요일, 시간을 서버에 보내요. 복습 개수가 잠금 화면에 표시될 수 있어요.';
   }
+  return `<section class="morning-settings" aria-label="아침 영어 알림">
+    <label class="setrow"><b>아침 영어 알림</b><input type="time" value="${time}" required
+      onchange="changeMorning(this)" aria-label="알림 시간" ${busy ? 'disabled' : ''}></label>
+    <div class="morning-days" role="group" aria-label="알림 요일">${[1, 2, 3, 4, 5, 6, 0]
+      .map(
+        (day) =>
+          `<button aria-pressed="${days.includes(day)}" data-day="${day}" aria-label="${'일월화수목금토'[day]}요일"
+         onclick="changeMorning(this)" ${busy ? 'disabled' : ''}>${'일월화수목금토'[day]}</button>`
+      )
+      .join('')}</div>
+    <p role="status">${esc(status)}</p>
+    <div class="morning-action">
+      ${active && !on && !blocked && push && !busy ? '<button onclick="syncMorning(true)">다시 연결</button>' : ''}
+      <button onclick="toggleReminder()" ${busy || (!active && (blocked || (configured && !push))) ? 'disabled' : ''}>
+        ${active ? '예약 해제' : configured ? '동의하고 알림 예약' : '권한 허용 후 알림 미리보기'}</button>
+    </div>
+  </section>`;
 }

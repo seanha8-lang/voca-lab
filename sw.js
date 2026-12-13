@@ -1,7 +1,8 @@
 // Bump this version for each new static bundle. Separate caches per Pages project.
+if (typeof importScripts === 'function') importScripts('./push-worker.js');
 const scope = self.registration.scope;
 const prefix = 'vocalab:' + scope + ':';
-const cacheName = prefix + 'v2.2.0';
+const cacheName = prefix + 'v2.3.0';
 const assets = [
   'index.html',
   'icon-512.png',
@@ -21,12 +22,15 @@ const assets = [
   'css/shop.css',
   'css/search.css',
   'data/dictionary.js',
+  'data/speech-audio.js',
   'data/vocabulary.js',
   'data/vocabulary-extra.js',
   'data/grammar.js',
   'data/expressions.js',
   'data/speaking.js',
   'data/speech-accepted.js',
+  'data/speaking-legacy.js',
+  'data/speaking-extra.js',
   'data/catalog.js',
   'js/storage.js',
   'js/state.js',
@@ -51,6 +55,26 @@ const assets = [
   'js/views/league.js',
   'js/views/home.js',
   'js/router.js',
+  'css/voice.css',
+  'css/morning.css',
+  'css/insights.css',
+  'css/practice.css',
+  'css/shadow.css',
+  'css/recognition.css',
+  'css/narration.css',
+  'css/commute.css',
+  'js/voice.js',
+  'js/narration.js',
+  'data/practice.js',
+  'js/practice.js',
+  'data/weakness-config.js',
+  'js/insights.js',
+  'js/recognition.js',
+  'js/shadow.js',
+  'js/commute.js',
+  'js/handsfree.js',
+  'js/morning.js',
+  'push-worker.js',
   'js/app.js',
 ];
 const shell = new Set(assets.map((path) => new URL(path, scope).href));

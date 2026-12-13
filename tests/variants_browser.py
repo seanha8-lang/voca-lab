@@ -61,8 +61,7 @@ class Variants(unittest.TestCase):
         for before, after in zip(prompts, prompts[1:]):
             self.assertNotEqual(before['ko'] + before['en'], after['ko'] + after['en'], prompts)
         self.assertGreaterEqual(len({p['ko'] + p['en'] for p in prompts}), 4)
-        # Grammar and expression items rotate too: with two contexts they must
-        # alternate instead of repeating the same sentence.
+        # V2.3 extends the two V2.2 situations. Use unseen settings before repeating.
         for item, qtype in [('g104', 'g'), ('e3', 'e')]:
             seen = []
             for _ in range(4):
@@ -73,7 +72,7 @@ class Variants(unittest.TestCase):
             texts = [s['ko'] + '|' + (s['en'] or '') for s in seen]
             for before, after in zip(texts, texts[1:]):
                 self.assertNotEqual(before, after, texts)
-            self.assertEqual(len(set(texts)), 2, texts)
+            self.assertEqual(len(set(texts)), 4, texts)
 
     def test_variants_use_their_own_answer_hint_and_audio_text(self):
         # g104: the review variant is a different sentence with its own tiles.

@@ -10,7 +10,7 @@ function learnerProfile() {
   };
 }
 
-function recommendation(type, q, profile) {
+function recommendation(type, q, profile, insights) {
   const last = LS.get(doneKey(type, q.id));
   const attempts = attGet(type, q.id);
   const wrongRate = attempts.n / Math.max(1, attempts.o + attempts.n);
@@ -26,12 +26,13 @@ function recommendation(type, q, profile) {
   const purpose = Number(tags.some((tag) => profile.purposes.has(tag)));
   const topic = Number(tags.some((tag) => profile.topics.has(tag)));
   const w = LEARNING.weights;
-  return review * w.review + level * w.level + purpose * w.purpose + topic * w.topic;
+  const focus = insights ? skillPriority(q, insights) : 0;
+  return (review + focus) * w.review + level * w.level + purpose * w.purpose + topic * w.topic;
 }
 
-function rankedItems(type, pack = 'all') {
+function rankedItems(type, pack = 'all', insights = learningInsights(), rotation = 0) {
   const profile = learnerProfile();
-  return BANKS[type]
+  const rows = BANKS[type]
     .filter((q) => pack === 'all' || qPack(type, q) === pack)
     .map((q) => {
       const last = LS.get(doneKey(type, q.id));
@@ -41,25 +42,36 @@ function rankedItems(type, pack = 'all') {
         type,
         rep: !!last,
         priority: seenToday ? 2 : Number(!!last),
-        score: recommendation(type, q, profile),
+        score: recommendation(type, q, profile, insights),
       };
     })
-    .sort((a, b) => a.priority - b.priority || b.score - a.score)
-    .map(({ id, type, rep }) => ({ id, type, rep }));
+    .sort((a, b) => a.priority - b.priority || b.score - a.score);
+  // Keep the first plan and every score intact. Rotate only ties among fresh
+  // candidates so even an untouched daily set can change at local midnight.
+  for (let i = 0; rotation && i < rows.length && !rows[i].priority;) {
+    let end = i + 1;
+    while (end < rows.length && !rows[end].priority && rows[end].score === rows[i].score) end++;
+    const split = i + (rotation % (end - i));
+    if (split !== i) rows.splice(i, end - i, ...rows.slice(split, end), ...rows.slice(i, split));
+    i = end;
+  }
+  return rows.map(({ id, type, rep }) => ({ id, type, rep }));
 }
 
 function buildSet(type, review = false) {
   const pack = packOf(type);
   const due = srsDueIds(type).filter((r) => pack === 'all' || qPack(type, findQ(type, r.id)) === pack);
-  const reviews = prioritizeReviews(due, goalV());
+  const insights = learningInsights();
+  const reviews = prioritizeReviews(orderForReview(due, insights), goalV());
   if (review || reviews.length === goalV()) return reviews;
   const used = new Set(due.map((r) => r.id));
-  return reviews.concat(rankedItems(type, pack).filter((q) => !used.has(q.id))).slice(0, goalV());
+  return reviews.concat(rankedItems(type, pack, insights).filter((q) => !used.has(q.id))).slice(0, goalV());
 }
 
 function buildDaily(limit = goalV(), due, schedule = reviewSchedule()) {
   if (limit <= 0) return [];
-  due ??= srsDueIds(null, schedule);
+  const insights = learningInsights();
+  due = orderForReview(due ?? srsDueIds(null, schedule), insights);
   const mix = LEARNING.mix[goalV()];
   const reserved = new Set(due.map((r) => r.id));
   const queue = prioritizeReviews(due, reviewSlots(limit, due, schedule));
@@ -67,8 +79,11 @@ function buildDaily(limit = goalV(), due, schedule = reviewSchedule()) {
   const chosen = new Set(queue.map((item) => item.id));
   const extra = due.filter((item) => !chosen.has(item.id));
   const pools = {};
+  const epoch = Date.parse(LS.get('vl.firstPlanDate'));
+  if (!Number.isFinite(epoch)) LS.set('vl.firstPlanDate', todayStr());
+  const rotation = Number.isFinite(epoch) ? Math.abs(Date.parse(todayStr()) - epoch) / 86400000 : 0;
   for (const type of Object.keys(BANKS)) {
-    pools[type] = rankedItems(type).filter(
+    pools[type] = rankedItems(type, 'all', insights, rotation).filter(
       (r) => !reserved.has(r.id) && !isDoneToday(type, r.id) && srsGet(type, r.id)?.d !== todayStr()
     );
   }
@@ -97,7 +112,8 @@ function openDaily() {
   if (saved) return resumeLesson(saved);
   const left = goalV() - dailyCount();
   if (left <= 0) return go('summary');
-  startQueue('daily', buildDaily(left), { kind: 'daily' });
+  const prepared = typeof morningQueue === 'function' && morningQueue(left);
+  startQueue('daily', prepared || buildDaily(left), { kind: 'daily' });
 }
 
 function startSet(type, bonus, opts = {}) {
@@ -116,11 +132,17 @@ function startGram() {
   dictTip();
 }
 function startSrsReview() {
-  startQueue('review', prioritizeReviews(srsDueIds(), goalV()), { kind: 'review', bonus: reviewBonusToday() });
+  startQueue('review', prioritizeReviews(orderForReview(srsDueIds()), goalV()), {
+    kind: 'review',
+    bonus: reviewBonusToday(),
+  });
 }
 function startMistakeReview() {
   const mistakes = srsDueIds().filter((row) => row.stage === 0);
-  startQueue('review', prioritizeReviews(mistakes, goalV()), { kind: 'mistakes', bonus: reviewBonusToday() });
+  startQueue('review', prioritizeReviews(orderForReview(mistakes), goalV()), {
+    kind: 'mistakes',
+    bonus: reviewBonusToday(),
+  });
 }
 function startNextSet() {
   if (S.resultType === 'e') return startExpr();
@@ -168,6 +190,7 @@ function showQuestion() {
   S.mode = item.type;
   S.repeat = !!item.rep;
   S.hint = 0;
+  S.questionAt = lessonElapsed();
   S.typed = '';
   S.retryHint = '';
   S.fb = null;
@@ -209,6 +232,7 @@ const savedFields = [
   'repeat',
   'reviewRun',
   'hint',
+  'questionAt',
   'typed',
   'retryHint',
   'fb',
@@ -266,6 +290,7 @@ function savedLesson() {
 function resumeLesson(data) {
   for (const field of savedFields) S[field] = data[field];
   S.lessonStart = Date.now();
+  S.questionAt ??= lessonElapsed();
   S.chMode = null;
   S.sheet = '';
   S.dict = '';
@@ -316,7 +341,15 @@ function classifyAnswer(q, value) {
   const alternative = lookup(q.alternatives);
   if (alternative) return { kind: 'alternative', reason: alternative };
   const reason = lookup(q.mistakes) || q.cmp?.find((c) => !c.ok && answerKey(c.w) === key)?.d;
-  return reason ? { kind: 'mistake', reason } : { kind: 'unknown' };
+  if (reason) return { kind: 'mistake', reason };
+  if (q.format === 'speech' && q.speechId && typeof spkGrade === 'function') {
+    const prompt = SPEECH_BY_ID[q.speechId];
+    if (prompt && prompt.sourceId === q.id && spkGrade(value, prompt).success) {
+      return { kind: 'correct', match: q.answer };
+    }
+  }
+  const spoken = typeof voiceMatch === 'function' && voiceMatch(q, value);
+  return spoken || { kind: 'unknown' };
 }
 
 function answerMatches(q, value) {
@@ -393,7 +426,7 @@ function recordAnswer(q, feedback) {
   }
 }
 
-function submitAnswer(value, skipped = false) {
+function submitAnswer(value, skipped = false, skipKind = '') {
   if (!inLesson() || S.fb || S.gramFb) return;
   if (updateDay() && !inLesson()) return;
   const q = curQ();
@@ -415,6 +448,8 @@ function submitAnswer(value, skipped = false) {
   S.combo = ok ? S.combo + 1 : 0;
   chMark(ok);
   if (S.kind !== 'trial') {
+    // Keep per-format analytics separate from a unit's once-a-day SRS and rewards.
+    recordQuestionInsight(q, feedback, lessonElapsed() - S.questionAt, skipKind);
     if (S.mode !== 'g' && !skipped && !S.run.words.includes(q.id)) S.run.words.push(q.id);
     // A standalone expression has two exercises but counts once, on completion.
     if (S.kind !== 'expression') recordAnswer(q, feedback);
@@ -441,5 +476,9 @@ function submitAnswer(value, skipped = false) {
   else sfxWrong();
   render();
   scrollFB();
-  if (ok && autoSpeak()) speak(q.tiles ? modelSentence(q, feedback) : q.target || verdict.match);
+  if (typeof autoNarration === 'function') autoNarration(q, feedback);
+  else if (ok && autoSpeak()) {
+    const sentence = q.tiles || q.format === 'meaning' || q.format === 'contrast';
+    speak(sentence ? modelSentence(q, feedback) : q.target || verdict.match);
+  }
 }

@@ -61,7 +61,10 @@ class SearchBrowser(unittest.TestCase):
         self.page.reload()
         self.assertEqual(self.ev('srsDueCount()'), 1)
         self.ev('startSrsReview()')
-        self.assertEqual(self.ev('[curQ().id, curQ().en]'), ['v300', 'She paid me a {} on my cooking.'])
+        self.assertEqual(self.ev('[curQ().id, modelSentence(curQ())]'),
+                         ['v300', 'She paid me a compliment on my cooking.'])
+        self.assertNotEqual(self.ev('curQ().format'), 'blank')
+        self.assertEqual(self.ev("variantAt(findQ('v','v300'),1).en"), 'She paid me a {} on my cooking.')
         self.capture('review')
         self.app.answer()
         self.assertEqual(self.ev('[dailyCount(), S.run.recovered.length]'), [1, 1])

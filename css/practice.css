@@ -1,0 +1,53 @@
+.practice-listen {
+  display: grid;
+  justify-items: center;
+  padding: 18px;
+  gap: 14px;
+  background: var(--purple-soft);
+}
+.practice-listen button,
+.practice-timer {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 16px;
+  background: var(--purple);
+  color: white;
+}
+.practice-listen details {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink2);
+  text-align: center;
+}
+.practice-listen summary {
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.practice-timer {
+  margin: 0 auto 12px;
+  color: var(--purple);
+  background: var(--purple-soft);
+}
+.qdialog .blank.inline {
+  color: var(--purple);
+  font-weight: 800;
+}
+.qdialog .blank.inline i {
+  font-style: normal;
+  letter-spacing: 2px;
+}
+.qcard .qen .blank.long .ansinp {
+  width: 100%;
+}
+.qcard .opt {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

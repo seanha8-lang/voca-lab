@@ -25,6 +25,8 @@ function load(dir) {
   const html = read(dir, 'index.html');
   const scripts = [...html.matchAll(/<script[^>]*\bsrc=["']([^"']+)["']/g)].map((m) => m[1]);
   const app = vm.createContext({ crypto, console });
+  // V2.2 publishes two optional coverage summaries on window.
+  if (dir !== root) Object.assign(app, {window:{},isSecureContext:false});
   for (const file of scripts) vm.runInContext(read(dir, file), app, { filename: file });
   Object.assign(app, vm.runInContext('({BY_ID, SPEECH_BY_ID, SPEECH_TOPICS, LEARNING})', app));
   return app;
@@ -60,7 +62,7 @@ function validateResources() {
   check(Object.keys(app.AUDIO_MAP).length >= 2061, 'AUDIO_MAP', '기존 음원 매핑 감소');
   for (const [key, src] of Object.entries(app.AUDIO_MAP)) {
     check(
-      /^(?:audio|clips)\/[\w.-]+\.mp3$/.test(src) && validFile(path.join(root, src)),
+      /^(?:audio|clips)\/(?:speech\/)?[\w.-]+\.mp3$/.test(src) && validFile(path.join(root, src)),
       key,
       '음원 파일 없음 ' + src
     );
@@ -270,6 +272,8 @@ function validateSpeech() {
     required(s, id, ['ko', 'sit', 'native', 'nuance']);
     check(s.id === id, id, '말하기 색인 불일치');
     unique('말하기 모범 답안', id, s.native);
+    check(array(s.accepted) && array(s.alts), id, '목표 답안·자연스러운 대안 누락');
+    check(app.audioSrcOf(s.native)?.startsWith('clips/speech/'), id, '모범 음원 경로 누락');
     check(
       array(s.keys) && s.keys.every((pair) => present(pair[0]) && present(pair[1])),
       id,
@@ -326,8 +330,10 @@ function validateAudio() {
   const baseline = values.baseline ? load(path.resolve(values.baseline)) : null;
   const previous = baseline ? audioSlots(baseline) : new Map();
   if (baseline) {
+    const prior = vm.runInContext('PREVIOUS_MODEL_TRACKS', app);
     for (const [key, src] of Object.entries(baseline.AUDIO_MAP)) {
-      check(app.AUDIO_MAP[key] === src, key, '기존 녹음 연결 변경');
+      check(app.AUDIO_MAP[key] === src || (prior[key] === src && validFile(path.join(root, src))), key,
+        '기존 음원 또는 매핑 손실');
     }
     for (const entry of Object.values(baseline.SPEECH_BY_ID)) {
       check(!!SPEECH_BY_ID[entry.id], entry.id, '기존 말하기 ID 삭제');

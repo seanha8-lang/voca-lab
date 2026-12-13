@@ -49,6 +49,7 @@ class Browser(unittest.TestCase):
         self.ctx.route('**/*.supabase.co/**',self.backend)
         self.page = self.ctx.new_page()
         self.page.set_default_timeout(3500)
+        self.page.set_default_navigation_timeout(20000)
         self.page.on('pageerror',lambda error:self.errors.append(str(error)))
         self.page.on('console',lambda msg:self.errors.append(msg.text) if msg.type=='error' else None)
         self.page.add_init_script("""localStorage.setItem('vl.pref.auto','0');
@@ -208,8 +209,15 @@ class Browser(unittest.TestCase):
         self.page.clock.fast_forward(20000)
         self.assertEqual(self.ev('[S.screen,dailyCount(),srsDueCount(),savedLesson()]'),['home',0,1,None])
         self.click('.daily-start')
-        self.assertEqual(self.ev('curQ().en'),'My phone {} battery.')
-        self.page.fill('#ansInput','has run out of')
+        # The next day retains the same battery situation and accepted tense,
+        # but rotates from a blank to writing a full sentence.
+        self.assertEqual(self.ev('[curQ().id,curQ().format,modelSentence(curQ())]'),
+                         ['v45','writing','My phone ran out of battery.'])
+        self.assertTrue(self.ev("""() => {
+            const base = variantAt(findQ('v','v45'),1);
+            return base.en === 'My phone {} battery.' && answerMatches(base,'has run out of');
+        }"""))
+        self.page.fill('#ansInput','My phone has run out of battery.')
         self.action('checkVocab')
         self.assertEqual(self.ev('[S.fb.ok,streak(),S.run.recovered.length]'),[True,2,1])
 
@@ -312,6 +320,7 @@ class Browser(unittest.TestCase):
           abort(){}
         }; startSpeak();""")
         self.action('spkBegin')
+        self.click('#voice-agree')
         self.assertTrue(self.ev('S.spk.micDenied'))
         self.action('spkStop')
         self.assertEqual(self.ev('S.spk.grade.kind'),'ungraded')

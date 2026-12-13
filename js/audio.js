@@ -1,36 +1,3 @@
-/* 실제 음성 발음 — iOS는 탭한 그 순간 안에서 cancel→speak를 바로 불러야 소리가 나요 */
-var _enVoice = null,
-  _voiceHooked = false;
-function enVoiceOf(syn) {
-  var vs = [];
-  try {
-    vs = syn.getVoices ? syn.getVoices() || [] : [];
-  } catch (e) {
-    vs = [];
-  }
-  var fallback = null;
-  for (var i = 0; i < vs.length; i++) {
-    var lg = (vs[i].lang || '').replace('_', '-');
-    if (!/^en/i.test(lg)) continue;
-    if (/^en-US/i.test(lg)) return vs[i];
-    if (!fallback) fallback = vs[i];
-  }
-  return fallback;
-}
-function hookVoices(syn) {
-  if (_voiceHooked) return;
-  _voiceHooked = true;
-  try {
-    if (syn.addEventListener)
-      syn.addEventListener('voiceschanged', function () {
-        _enVoice = enVoiceOf(syn) || _enVoice;
-      });
-    else
-      syn.onvoiceschanged = function () {
-        _enVoice = enVoiceOf(syn) || _enVoice;
-      };
-  } catch (e) {}
-}
 function stopSpeakMark() {
   try {
     var els = document.querySelectorAll('.speaking');
@@ -41,7 +8,7 @@ function stopSpeakMark() {
     }
   } catch (e) {}
 }
-function markSpeaking(el, src) {
+function markSpeaking(el) {
   try {
     stopSpeakMark();
     el.classList.add('speaking');
@@ -56,18 +23,11 @@ function markSpeaking(el, src) {
         if (lb && lb._orig !== undefined) lb.textContent = lb._orig;
       } catch (e) {}
     };
-    if (src) {
-      src.onended = done;
-      src.onerror = done;
-    }
-    setTimeout(done, 9000);
     return done;
   } catch (e) {}
 }
 /* ---- 실제 mp3 재생 : 개별 mp3 파일을 바로 재생해요 ---- */
-var _vlAudio = null,
-  _vlDone = null,
-  _vlPlayId = 0;
+var _vlAudio = null;
 function vlKey(t) {
   return String(t == null ? '' : t)
     .replace(/[\u2018\u2019]/g, "'")
@@ -89,100 +49,269 @@ function clipOf(t) {
 function audioSrcOf(t) {
   return clipOf(t) || '';
 }
+// A single owner covers clips, Web Speech, and silent intervals. Starting the
+// first step synchronously inside the tap matters on browsers with autoplay
+// restrictions. Callbacks belong to one step only, including a late rejection
+// from play() after the media error event or a cancellation.
+let narrationJob = null;
+function narrationActive() {
+  return !!narrationJob;
+}
+function narrationPaused() {
+  return !!narrationJob?.paused;
+}
+function narrationDone() {
+  return narrationJob?.promise || Promise.resolve(true);
+}
+function stopNarration() {
+  narrationJob?.finish(false);
+}
 function stopSpeakClip() {
-  ++_vlPlayId;
-  try {
-    if (_vlAudio) {
-      _vlAudio.onended = null;
-      _vlAudio.onerror = null;
-      _vlAudio.pause();
-    }
-  } catch (e) {}
-  var d = _vlDone;
-  _vlDone = null;
-  if (d) {
-    try {
-      d();
-    } catch (e) {}
+  stopNarration();
+}
+function pauseNarration() {
+  const job = narrationJob;
+  if (job && !job.paused) {
+    job.paused = true;
+    job.pause();
+    job.update();
   }
 }
-function playClip(src, el, text) {
-  if (!src) return false;
-  stopSpeakClip();
-  const pid = _vlPlayId;
-  const fallback = () => {
-    // Audio.onerror and play().catch can both fire on a single missing clip.
-    if (pid !== _vlPlayId) return;
-    stopSpeakClip();
-    speakSynth(text, el);
+function resumeNarration() {
+  const job = narrationJob;
+  if (job?.paused) {
+    if (typeof voiceAbort === 'function') voiceAbort();
+    job.paused = false;
+    job.resume();
+    job.update();
+  }
+}
+function playNarration(steps, options = {}) {
+  return beginNarration(steps, options).promise;
+}
+
+function beginNarration(steps, options) {
+  if (typeof voiceAbort === 'function') voiceAbort();
+  if (typeof pauseShadow === 'function' && S.screen === 'shadow') pauseShadow();
+  stopNarration();
+  let resolve;
+  const promise = new Promise((done) => {
+    resolve = done;
+  });
+  const pref = typeof voicePrefs === 'function' ? voicePrefs() : {};
+  const syn = typeof window !== 'undefined' ? window.speechSynthesis : null;
+  const clearMark = options.el && markSpeaking(options.el);
+  const warned = new Set();
+  const noop = () => {};
+  let timer,
+    id = 0,
+    index = 0;
+  const job = {
+    promise,
+    paused: false,
+    started: false,
+    pause: noop,
+    resume: noop,
+    clear: noop,
+    update() {
+      if (typeof updateNarrationUI === 'function') updateNarrationUI();
+    },
+    finish(ok) {
+      if (narrationJob !== job) return;
+      narrationJob = null;
+      release();
+      if (typeof voiceAudioStopped === 'function') voiceAudioStopped();
+      clearMark?.();
+      resolve(ok);
+      job.update();
+    },
   };
-  try {
-    if (!_vlAudio) {
-      _vlAudio = new Audio();
-      _vlAudio.preload = 'auto';
-      _vlAudio.setAttribute('playsinline', '');
-      _vlAudio.setAttribute('webkit-playsinline', '');
-      _vlAudio.style.display = 'none';
-      if (document.body) document.body.appendChild(_vlAudio);
+  narrationJob = job;
+  // Ignore callbacks before cancelling audio. Several mobile synths fire
+  // "interrupted" or even "end" synchronously when cancel() is called.
+  function release() {
+    id++;
+    if (timer != null) clearTimeout(timer);
+    const clear = job.clear;
+    job.clear = job.pause = job.resume = noop;
+    clear();
+  }
+  function warn(lang, message) {
+    if (warned.has(lang)) return;
+    warned.add(lang);
+    if (typeof toast === 'function') toast(message);
+  }
+  function advance() {
+    release();
+    if (job.paused) {
+      job.resume = advance;
+      return;
     }
-    _vlDone = el ? markSpeaking(el, null) : null;
-    _vlAudio.onended = function () {
-      if (pid === _vlPlayId) stopSpeakClip();
-    };
-    _vlAudio.onerror = fallback;
-    _vlAudio.src = src;
-    var pr = _vlAudio.play();
-    if (pr && pr.catch) pr.catch(fallback);
-    return true;
-  } catch (e) {
-    stopSpeakClip();
-    return false;
-  }
-}
-function speakSynth(t, el) {
-  var syn = typeof window !== 'undefined' ? window.speechSynthesis : null;
-  if (!syn || typeof SpeechSynthesisUtterance === 'undefined') {
-    toast('이 기기에서는 발음이 나오지 않아요');
-    return false;
-  }
-  try {
-    hookVoices(syn);
-    syn.cancel();
-    var u = new SpeechSynthesisUtterance(t);
-    u.lang = 'en-US';
-    u.rate = 0.92;
-    if (!_enVoice) _enVoice = enVoiceOf(syn);
-    if (_enVoice) {
-      u.voice = _enVoice;
-      if (_enVoice.lang) u.lang = String(_enVoice.lang).replace('_', '-');
+    const step = steps[index++];
+    if (!step) return job.finish(job.played || (!job.failed && job.started));
+    options.onStep?.(step, index - 1);
+    if (narrationJob !== job) return;
+    if (step.wait != null) {
+      const waitId = id;
+      let remaining = Math.max(0, Number(step.wait) || 0),
+        started;
+      job.pause = () => {
+        clearTimeout(timer);
+        remaining = Math.max(0, remaining - (Date.now() - started));
+      };
+      job.resume = () => {
+        started = Date.now();
+        timer = setTimeout(() => {
+          if (waitId === id && !job.paused) advance();
+        }, remaining);
+      };
+      job.started = true;
+      job.resume();
+      return;
     }
-    const pid = _vlPlayId;
-    const done = el && markSpeaking(el, u);
-    u.onerror = (event) => {
-      if (pid !== _vlPlayId) return;
-      if (done) done();
-      if (!['canceled', 'interrupted'].includes(event.error))
-        toast('영어 음성을 재생하지 못했어요. 기기의 영어 음성과 연결 상태를 확인해 주세요.');
+    const text = String(step.text || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) return advance();
+    const ko = step.lang === 'ko';
+    const rate = Number(step.rate || (ko ? pref.koreanRate : pref.englishRate)) || 1;
+    function done() {
+      job.played = true;
+      advance();
+    }
+    function synthesize() {
+      release();
+      if (job.paused) {
+        job.resume = synthesize;
+        return;
+      }
+      const token = id;
+      const fail = (code) => {
+        if (token !== id) return;
+        job.failed = true;
+        if (!['canceled', 'interrupted'].includes(code)) {
+          const label = ko ? '한국어' : '영어';
+          warn(
+            label,
+            code === 'unsupported'
+              ? '이 기기에서는 발음이 나오지 않아요'
+              : label + ' 음성을 재생하지 못했어요. 기기의 ' + label + ' 음성과 연결 상태를 확인해 주세요.'
+          );
+        }
+        advance();
+      };
+      if (!syn || typeof SpeechSynthesisUtterance === 'undefined') return fail('unsupported');
+      try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = syn.getVoices?.() || [];
+        const pattern = ko ? /^ko[-_]?KR/i : /^en[-_]?US/i;
+        const language = ko ? /^ko\b|^ko_/i : /^en\b|^en_/i;
+        const voice = voices.find((v) => pattern.test(v.lang)) || voices.find((v) => language.test(v.lang));
+        if (voices.length && !voice) return fail('language-unavailable');
+        if (voice) utterance.voice = voice;
+        utterance.lang = voice?.lang.replace('_', '-') || (ko ? 'ko-KR' : 'en-US');
+        utterance.rate = rate;
+        utterance.onend = () => {
+          if (token === id) {
+            job.clear = noop;
+            done();
+          }
+        };
+        utterance.onerror = (event) => fail(event.error);
+        job.clear = () => {
+          utterance.onend = utterance.onerror = noop;
+          try {
+            syn.cancel();
+          } catch {}
+        };
+        // Android engines may ignore pause(). Restart only the current
+        // fragment on resume instead of risking speech during a mic turn.
+        job.pause = () => {
+          release();
+          job.resume = synthesize;
+        };
+        if (syn.paused) syn.resume?.();
+        if (typeof setTimeout === 'function') {
+          // A missing voice or an interrupted Web Speech backend sometimes
+          // emits neither end nor error. Never leave the learner stuck.
+          const deadline = Date.now() + 6000 + (text.length * 420) / rate;
+          const check = () => {
+            if (token !== id) return;
+            if ((!syn.speaking && !syn.pending) || Date.now() > deadline) fail('timeout');
+            else timer = setTimeout(check, 1000);
+          };
+          timer = setTimeout(check, 2200);
+        }
+        syn.speak(utterance);
+        job.started = true;
+      } catch {
+        fail('synthesis-failed');
+      }
+    }
+    const src = !ko && clipOf(text);
+    if (!src || typeof navigator === 'undefined' || navigator.onLine === false) return synthesize();
+    const token = id;
+    const fallback = () => {
+      if (token === id) synthesize();
     };
-    syn.speak(u);
-    return true;
-  } catch (e) {
-    toast('이 기기에서는 발음이 나오지 않아요');
-    return false;
+    try {
+      if (!_vlAudio) {
+        _vlAudio = new Audio();
+        _vlAudio.preload = 'auto';
+        _vlAudio.setAttribute('playsinline', '');
+        _vlAudio.setAttribute('webkit-playsinline', '');
+        _vlAudio.style.display = 'none';
+        if (document.body) document.body.appendChild(_vlAudio);
+      }
+      const audio = _vlAudio;
+      job.clear = () => {
+        audio.onended = audio.onerror = audio.onplaying = audio.onwaiting = null;
+        audio.pause();
+      };
+      const guard = () => {
+        if (typeof setTimeout !== 'function') return;
+        clearTimeout(timer);
+        timer = setTimeout(fallback, 12000);
+      };
+      audio.onended = () => {
+        if (token === id) done();
+      };
+      audio.onerror = fallback;
+      audio.onplaying = () => clearTimeout(timer);
+      audio.onwaiting = guard;
+      audio.src = src;
+      audio.playbackRate = rate;
+      let attempt = 0;
+      job.pause = () => {
+        attempt++;
+        if (timer != null) clearTimeout(timer);
+        audio.pause();
+      };
+      job.resume = () => {
+        try {
+          guard();
+          const current = ++attempt;
+          audio.play()?.catch(() => {
+            if (attempt === current) fallback();
+          });
+          job.started = true;
+        } catch {
+          fallback();
+        }
+      };
+      job.resume();
+    } catch {
+      fallback();
+    }
   }
+  job.update();
+  advance();
+  return job;
 }
+
 function speak(text, el) {
-  var t = String(text == null ? '' : text)
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!t) return false;
-  var c = clipOf(t);
-  if (c && navigator.onLine !== false) {
-    window.speechSynthesis?.cancel();
-    if (playClip(c, el, t)) return true;
-  }
-  stopSpeakClip();
-  return speakSynth(t, el);
+  const line = String(text ?? '').trim();
+  return !!line && beginNarration([{ lang: 'en', text: line }], { el }).started;
 }
 function autoSpeak() {
   return LS.get('vl.pref.auto') !== '0';

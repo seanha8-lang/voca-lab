@@ -1,0 +1,461 @@
+﻿id,source,text,voice,path,sha256,ms,start_ms,end_ms,lufs,peak_db
+s01,,I've been swamped lately.,af_heart,clips/speech/9e1b7e3631286133549f.mp3,02b6e2cb0ddae123bb6bd9829711501fdabdda979f9a5114d77342b0f155aff1,1505,110,188,-19.06,-1.89
+s02,,Are you free this weekend?,af_heart,clips/speech/adb967199df7794f65eb.mp3,d3815e75662f959f685f56bc20d29d6319686202974f42ea8bf708da18da5d96,1530,110,188,-19.07,-1.82
+s03,,It's on me today.,af_heart,clips/speech/792b546914698fd7d01e.mp3,ddac36c7385536aaab6d7ed2c271dd85f8c67c24dc212849600d48a46295c6ec,1325,110,196,-19.05,-5.15
+s04,,"Sure, I'll take care of it.",af_heart,clips/speech/a054e3eb91dad627fd47.mp3,a6102e03dbd35afc07194e3ff2187bf4fdafcb4bf41224a8f20434c63de8221c,1697,105,188,-19.03,-1.87
+s05,,Hang on a sec.,af_heart,clips/speech/6827ec7c852db3759bd8.mp3,e510531929b3e5b787e7fd30cba7809c3515084c37f8efbac3a33d336a86e5fa,1188,110,190,-19.03,-4.45
+s06,,I just got off work.,af_heart,clips/speech/c08438c560b13e78b0c0.mp3,ec3f8514d19b0a45f28c1371ab608ecbd74e312139546018d3bd43d96df75130,1480,110,190,-19.03,-1.9
+s07,,How do I turn this on?,af_heart,clips/speech/cd375512fbc7757c7b48.mp3,c0754184ced36b29c7b26dc0c13343212e27d1c246837624317682f05c2e502a,1490,110,190,-19.04,-3.43
+s08,,"I'm beat, so I'm just gonna stay in tonight.",af_heart,clips/speech/e0887f3a721bb60dfb81.mp3,e0606f47462ff63097ca8edf99e41df94ee8f0995136920fd17899f9a3215ee3,2640,110,190,-19.03,-2.03
+s09,,"That's a bit steep, isn't it?",af_heart,clips/speech/2d7bf73521ac05fad2ee.mp3,de34458cb71071b93c4acc7dcda4e4526c316685b6379c7d0844e6facad4f406,1818,110,190,-19.01,-2.06
+s10,,That movie was really good.,af_heart,clips/speech/dce51a5dfd37e9d4e10c.mp3,cd20988b3b6cce1695d32e1e776ff8e688875d1056049ee2ea8f640985789162,1733,109,190,-19.01,-2.02
+s11,,"Excuse me, know any good spots around here?",af_heart,clips/speech/1512e94fdb92be4920aa.mp3,0bcf92794494a38aa912697f869abb87ceb26767cba20c60c5cdafdf6509bae6,2703,110,190,-19.03,-1.95
+s12,,This is my first time doing this.,af_heart,clips/speech/759c673c3eab06e4b09c.mp3,e0a4d1bd6820aa0e4132fd3dea7c22be763565a482bdacdfcd90e820ca0020da,2124,110,183,-19.02,-2.65
+s13,,Sorry for the late reply.,af_heart,clips/speech/640aa5b0e1170197e135.mp3,19916f6aa12c6e484bc240bf5fb2a2c04f9cc8ea64efbb6b0fbf21aa4aa88182,1806,110,190,-19.02,-3.33
+s14,,Can you take a look at this?,af_heart,clips/speech/a79d5640311441fc9040.mp3,1932ac8116ca68c02ac37f58b7611ffd70e4efc28e446c9f50f04f55106008c9,1582,110,187,-19.01,-2.86
+s15,,Could you slow down a bit?,af_heart,clips/speech/afdb7e254f49ebaa896c.mp3,f7f20a09d4ad2a012458364fd758e3c493be200cefa58a1862348d7746f5bfbc,1620,110,182,-19.04,-3.02
+s16,,Let me check and get back to you.,af_heart,clips/speech/95d7fd90991551cf008b.mp3,2af22d866d52a3c67f3055fea1f93ea9c5249eb3ed18400018b34b32b6ebb42f,1805,110,190,-18.99,-4.59
+s17,,Don't make a big deal out of it.,af_heart,clips/speech/e51ae76af82af1acf77a.mp3,985be8b6933287840c75083be85c7ea9369890633fa006472a183485dd524934,1776,110,186,-19.0,-3.49
+s18,,I'm stuffed.,af_heart,clips/speech/468bc8d9d228a79d5f97.mp3,eb12362a6e75f9c428842ca045f3536db6e1ba5a3f433c6a6a9819df244ee975,1044,110,189,-19.0,-3.06
+s19,,Are you serious?,af_heart,clips/speech/2d1a87146774f2988d86.mp3,e42bbaa317f89695c9b19a033757408b4dd2b590e1020d73a9448a96cd621bfc,1153,109,189,-19.09,-1.75
+s20,,I was spacing out.,af_heart,clips/speech/ae5ede0c1016ebde3eed.mp3,93442c2ae9dea4d842703855c435ca5d6e23f42f305f5cd22370af22316c0741,1418,110,179,-19.05,-1.83
+s21,,Keep this between us.,af_heart,clips/speech/03b4f8ce61871375bded.mp3,ed8ec88edc4cefc483545278852fd0fa4afa4011acc3a23d48ae7b81e93acaf2,1528,110,189,-19.02,-4.1
+s22,,Either way works for me.,af_heart,clips/speech/62a560aca54b2d45e22b.mp3,8d6404233c0742b6d1f5d28e60cd04b9ee2b5e44319b52f5a18313000168a0ce,1572,110,190,-18.99,-3.83
+s23,,I'm on my way.,af_heart,clips/speech/f7be4f746b60d308f13a.mp3,8e9b83d281c5cd0db503b35f8a4a101cac55d17af3a4315344241debb8cb9b67,1170,110,194,-19.01,-4.97
+s24,,It's been a while!,af_heart,clips/speech/b4d037ecda26f38a58a8.mp3,6fa8304b66aa3e4338986471cb6445d3ef4d84d0b0634e072eb0b9200c6e377b,1228,110,190,-19.06,-4.33
+s25,,Do you have this in another color?,af_heart,clips/speech/243e57a34675abbc651e.mp3,0d1188603c78b46e5dc98122096acdce11dff2c61584a50d54bb68af445c097b,2030,109,190,-19.02,-4.9
+s26,,"Could I get an iced Americano, please?",af_heart,clips/speech/aaebcff2f279ca13be80.mp3,c380c05c63a99fa2013d3b0a1b4dc765b025ad8c7da523ff8ba21bfc4ebf2b1b,2388,110,182,-19.02,-1.89
+s27,,Could I book a table for seven p.m.?,af_heart,clips/speech/b7483321701392c86818.mp3,89859035668f95d524000af34e6245c00cf9bedfddd354eb6c22348a7dbb62a5,2268,110,190,-19.02,-3.1
+s28,,Could you hold my bags for me?,af_heart,clips/speech/3fe7ec85b7e5aa4b4da0.mp3,306d9a3131aa4044ef29eb8aefcd655aa21bb44771ab76b2448e6c3c48633253,1731,110,190,-19.03,-5.29
+s29,,I have a bit of a headache.,af_heart,clips/speech/77809e38b5cf2036b129.mp3,11aa921e4e62f332ea263c4081c63353a1c0e29984120b75ceaf22dab01005f3,1606,110,190,-19.01,-4.49
+s30,,"That really helped, thanks.",af_heart,clips/speech/2cf394fe7404a0f6af8f.mp3,011189d749a646ddf1a6038fec00ff2aaf99943940bd22f0451ef1e038021af2,1563,110,190,-18.98,-2.92
+s31,,Don't stress too much about it.,af_heart,clips/speech/35667fe2a68772cfc308.mp3,2ccde0c8d4fbbd38497dcb67d0a02002747d6c3725c885a017641df86d2f4f47,1745,110,190,-19.02,-4.25
+s32,,"Sorry, something came up.",af_heart,clips/speech/fcebd534017893e6bf5a.mp3,a1c39e8cd3a6261df92f2e33f5b14f48a5d26ea442fc61ae50d6acee5c4f31b6,1758,110,190,-19.02,-3.53
+s33,,I'm a bit upset.,af_heart,clips/speech/9030c3c29fab33a094af.mp3,03d7c6479aa6e75dddc797a48b5956bfb1e42bf0f52e5a29918681318b7226b5,1244,110,190,-19.05,-5.74
+s34,,I'm not sure about that.,af_heart,clips/speech/b0c8ebd9d0843932cf07.mp3,b79b54c47f43afa123f3388677282421c86d752e4a0ca9add88c15e29d75b646,1502,110,190,-18.98,-4.93
+s35,,Do you want to grab dinner?,af_heart,clips/speech/1bec9a1423ee736292eb.mp3,36bbd4cc7d50d9aeea7eeead7145c868a78f7c0d062b795ea382e0f9704c8049,1516,109,190,-19.0,-5.53
+s36,,Sorry I am late.,af_heart,clips/speech/b9055a16af0fc03ab832.mp3,b7260089606b394bacd54a0ba0fa8f29eca4c6e500a22ec29c12d4e71ba57ec8,1328,110,190,-19.02,-3.02
+s37,,We only have two eggs left.,af_heart,clips/speech/fd854e536da902767c88.mp3,ee3ec701456e37c54730cd62b62b29a409a402e953a9dae35c60a7c97175a4b5,1799,110,190,-19.04,-2.94
+s38,,Could I get a bag for this?,af_heart,clips/speech/d9c5351342aab83f5180.mp3,973f0b9d2be2f2fad964d08e09b00aa983fcc0778383379997019c8e718520bc,1597,110,187,-19.01,-5.28
+s39,,Are you done with the washer?,af_heart,clips/speech/a54417fc704e8aca2b87.mp3,c5335dc1a528e1c047e3d91b52f4c4a10eb03676de0d7f5b7a99b774aeb6fd46,1607,110,187,-18.99,-3.69
+s40,,You can leave it by the door.,af_heart,clips/speech/a24fb0851e3c1e444586.mp3,2b7df432442a52e88f332d6703d3336b84d8f136030ebabc255624577fcb8029,1668,110,190,-19.02,-3.95
+s41,,Can I top up your coffee?,af_heart,clips/speech/e305f9089271bdc8286a.mp3,401372e01d9466feb72dc1d3bb138d0aa7e08904f5227b32a973041dd0638920,1620,110,184,-19.02,-1.59
+s42,,Could I exchange this for a new one?,af_heart,clips/speech/cb66fc38be599253f7da.mp3,9d628784e66425e60b70c75125c0dbb81b0d336487138751c68009c2bb4243f1,1967,110,190,-19.01,-3.59
+s43,,Could you pick up the mail on your way home?,af_heart,clips/speech/2d027cba59c858c34389.mp3,9e89e2fbf3ada4eb89883c4f49cdd289107983d37a62c0f3082b73dcf8b77556,2214,110,190,-18.99,-1.81
+s44,,Did your power go out too?,af_heart,clips/speech/64deb4277779a2d45847.mp3,ccfa57d6e9063aa53846f31c315b185446dded1a7df8741d23cc725ba518f1be,1667,110,192,-19.01,-3.05
+s45,,Can you see my screen?,af_heart,clips/speech/b2011e610769043d8f9c.mp3,1a269b633a089a8612a20fe6b2e25db40a0f51f4bda0ca960f9ffaec825db35f,1452,111,184,-19.04,-1.9
+s46,,You're on mute.,af_heart,clips/speech/d87ed51e316f05fbe951.mp3,bf7d37f0f363ca2bcd4998f62bf8baa9d50f4e1bdcd27427a46fd25939ab8619,1092,110,190,-19.0,-4.99
+s47,,I've sent you the draft.,af_heart,clips/speech/381c8679ab19867b2677.mp3,33f9d5abbdd2ea3a70861e801f73b0ba59639d07d8598f16413cacec408aba4e,1459,110,183,-19.03,-4.59
+s48,,I'll take the minutes.,af_heart,clips/speech/f8930d6f78d14cdde325.mp3,92681f785e0895a6962bab47b03e195f9cf7ef9096dc4ea1e9024c617b89d541,1428,110,188,-19.02,-1.92
+s49,,Could you fill me in on the meeting?,af_heart,clips/speech/f3ada6dd8935605ddf72.mp3,a1d097eedee3244077a671a6192eddc51e467649c9b796b28929e51b472432f8,1890,108,185,-19.01,-4.98
+s50,,I need until Friday to finish this.,af_heart,clips/speech/73009dcedec79dc6831c.mp3,21402bb1df7d929e1a474b54a91a9622bcd63e0b890f9c7339a1f68f334b8e7b,2419,106,182,-19.01,-1.86
+s51,,I can cover for you in the meantime.,af_heart,clips/speech/9c50c153859cdad784c7.mp3,46585f48876aabf70134de4609a4377fa5d4e9749382e767dad202abb7112c3a,1998,109,187,-19.02,-1.91
+s52,,Could we take that offline?,af_heart,clips/speech/05d86e24420ce1fa780a.mp3,6450b897c0c278553119bc9428bd920f3f2b005c3bd3e79e43790521d4d0c643,1628,109,190,-18.99,-2.48
+s53,,We've hit a snag.,af_heart,clips/speech/c420c5d1f119b7e4082c.mp3,548cde6e5908b5b63da6e1fca2a078a3c2350b81acf18d716a37300d921034cf,1274,110,190,-19.03,-4.04
+s54,,I need my manager's sign-off first.,af_heart,clips/speech/04a4bd30608871c317ae.mp3,dcab64f48854dba7b7e59c1756e163738b19de612ba56d79c4d8c99ddcebca92,2325,110,190,-19.01,-1.82
+s55,,Where is the taxi stand?,af_heart,clips/speech/7275a16dcbd42e5c0e80.mp3,3f0e9752b715a8a16bd04240dd79df43f8aa0386b6a114624763acd551f12bfe,1652,110,190,-19.02,-2.93
+s56,,Does this bus go to the airport?,af_heart,clips/speech/c6375218e70c059501b8.mp3,5855ca2bc76549b37b03f13ba3204f777ed515a269238d338da16de0aca3d101,1971,110,190,-19.04,-3.45
+s57,,The reservation is under my name.,af_heart,clips/speech/7e6883cc4dcff8def0cd.mp3,c2ec10062b37be19cc999481a27e9840290c95847c3305a22b4c62571ce23c91,2376,110,190,-19.01,-2.98
+s58,,Does breakfast come with the room?,af_heart,clips/speech/4f9abd4af324a41ae869.mp3,9a29dea7721f1bc478500b72068de574973ae6e80d3ed9e800c8c6f98cdea251,1936,110,190,-19.0,-3.37
+s59,,Could I switch to an aisle seat?,af_heart,clips/speech/db223f3c4caf1448b7b5.mp3,684e038526b200b894ff209d4333ccaf45ca5a085ff23ae3b62f7bd5c7f2c6df,1831,110,190,-19.01,-4.25
+s60,,How often does the shuttle run?,af_heart,clips/speech/f47e31c0e16decc7a525.mp3,a695177627af16efc917f1becd9bbd9207cafb4b53688528baafdb958d5494d0,1944,110,190,-19.01,-4.02
+s61,,I filled up the tank.,af_heart,clips/speech/492763a0b9ee0ea58b91.mp3,e08645b3c858935e2b555fa5aa31362c212cb2643ce29ada521f74ec252b0e69,1403,110,180,-19.02,-1.91
+s62,,My flight has been delayed by two hours.,af_heart,clips/speech/04372a3044e96c2b27ba.mp3,47294538d2d40d9b7be1952d872b7910c224f1e9b57a55ba1b62b4dd51a04b4b,2521,110,184,-19.01,-3.15
+s63,,Am I going the wrong way?,af_heart,clips/speech/11b55d72231c29b893f0.mp3,c1662c35a2a9598b60f8ea6e7e1ef27a83f4362680f69221fc10d5fb1b46c43d,1618,110,190,-19.0,-3.15
+s64,,I'd like to extend my stay by one night.,af_heart,clips/speech/b790974dcc63dfaa157e.mp3,fd05779423c560cc964a7f9bbaa54e0b125a7577d9bee207a3a188e6f2867914,2336,110,190,-19.0,-2.78
+s65,,Do I have to collect my bags during the layover?,af_heart,clips/speech/b930813b29386e666818.mp3,8365bd2379299ae020e2338ccec7d020dfefa0891db2265d95a54554a257fe6a,2729,110,190,-18.99,-3.34
+s66,,Could this have come into contact with nuts?,af_heart,clips/speech/0e986afffe625e585389.mp3,76d4e2185d4774b385ad0b121d79b95b7dad67078fc6fae9e8fb9343beba9cb5,2356,110,187,-19.02,-2.04
+s67,,Could you put me on standby for the next flight?,af_heart,clips/speech/48ec59deced43cadb454.mp3,504ebed6d87cb7116193bec15962a24a6183e29bb93433b48b61d104868886f2,2451,110,190,-19.02,-3.82
+s68,,Thanks for inviting me!,af_heart,clips/speech/fb4d2f3a225ced049cbe.mp3,9a17de553f7a1750205a43de603eebe4563fad4efca87785911434d45e259bd0,1572,110,190,-19.01,-3.82
+s69,,Text me when you get home.,af_heart,clips/speech/a611ade1fda3d71fbdd5.mp3,60dd4cc4504bc538df5bdcdd602893a6277221b05e871bac546a7807409b5f9d,1488,109,190,-19.03,-3.01
+s70,,Say hi to your parents for me.,af_heart,clips/speech/9bb16e0cbe49b2b1b973.mp3,fa8dba5be8aadf62260e1371d8bbd9c8aa32f2842b219241354be1da3ae2a655,1863,110,196,-19.0,-3.02
+s71,,Help yourself to some cake.,af_heart,clips/speech/71a9206f41bd2b2bd782.mp3,b434edb12975e0254421578a58bd5df5437f6f84db79e5c97884cc57989004ba,1801,110,188,-19.03,-2.87
+s72,,Can we talk about it later?,af_heart,clips/speech/9f4fd53f02be6fb32178.mp3,b616c3421767a40e1994a8ec1615cafd1ab628492837c8992ddde502052ebfe7,1644,109,190,-19.36,-1.66
+s73,,Let's stay in touch.,af_heart,clips/speech/61dba92bca9a5f6e19f8.mp3,15101df7a1be7777c4ee3088056ddb89c1d19b7e4e5e8afd7b698e0f3e8b49fe,1431,110,192,-19.03,-4.66
+s74,,Can I bring my younger brother along?,af_heart,clips/speech/656e929a95be1e02184a.mp3,46fcf05e1adb5b1195ae3d5e9f2c03d530aa77a72bb42f56a431c2ba3b853d2f,2211,110,190,-19.0,-4.31
+s75,,Do you remember how we met?,af_heart,clips/speech/98ecbcd284d05aa34668.mp3,98c9906bf8fca160649228921eeaf22cfd13f2fcf89472f99210db27a289dad7,1663,109,188,-19.0,-4.0
+s76,,You don't owe me an apology.,af_heart,clips/speech/01b89fd2e518de9a823f.mp3,8d4caea15a32ab7d6502f314cb3b767c88891a331e2e171d19bb6b6533bfdef2,1712,110,190,-18.99,-4.88
+s77,,I didn't mean to stand you up.,af_heart,clips/speech/3968b9f0ebbf4f8f9b14.mp3,14eb60029ab4fef86962b6c8bb038d4008b6876321014c9ed889f96eebcf45eb,1652,110,188,-19.03,-1.87
+s78,,Don't take it to heart.,af_heart,clips/speech/be7a790c6aca7cd47ae4.mp3,e3270c70715ca7cda7423b37b97e71bc59bc89987f64744750f8feb568908f3d,1556,110,190,-18.99,-3.75
+s79,,"No hard feelings, right?",af_heart,clips/speech/fd2f01c653fae719162a.mp3,c4539128db61a59ff338bb017bbd8de288419f6e79929cb4b830d1508ae377fa,1734,110,190,-19.01,-3.47
+s80,,I can't wait for tomorrow!,af_heart,clips/speech/37cf3046ad29b86d136a.mp3,0df4ac5b684da3a5143ddb1fdb5bbd7d5d119ce272449dfb18b222dd6dd92990,1637,110,184,-19.01,-1.78
+s81,,I miss you already.,af_heart,clips/speech/7165ac68f7430b37ef34.mp3,a15050c355727b1ff9a0e4e704f2d82379ee11eabff90e6c94a6f6d14802d031,1416,110,183,-19.05,-1.89
+s82,,I got goosebumps!,af_heart,clips/speech/a2b3822126c9674c8f5f.mp3,b7d5867c9a5bdba692a25a97bd57a71a04fc17dd865b68dc367664e9654c82ae,1399,110,188,-19.02,-1.82
+s83,,I've got butterflies in my stomach.,af_heart,clips/speech/3c558c5e3f2306901e11.mp3,216dbcadda246bf97db9f27f00db89b9286456f3e3d3a5790dca90b7c29cef98,2158,110,188,-19.01,-1.87
+s84,,You shouldn't have!,af_heart,clips/speech/dd83d918393da42e2af3.mp3,fda73eb7f23d27653eec0e04f1065d7210190922c0ccab07b8f0e192bbb79e3c,1258,110,190,-18.99,-2.97
+s85,,I can imagine how disappointed you are.,af_heart,clips/speech/a900c1f386b981b81764.mp3,c72091be0f74f50adb806c35a08415833acbeb7eed71db7b96d475fe98e2fdd5,2594,110,186,-19.05,-1.91
+s86,,I haven't made up my mind yet.,af_heart,clips/speech/e8011d5f9ffd810c64b7.mp3,6b4b572f991eda415917bd213f1c1b6ad8a2c74e710b220534d99036a39493e7,1865,110,184,-19.01,-1.87
+s87,,That's a weight off my shoulders.,af_heart,clips/speech/0513445d51413c5d93ba.mp3,2f6e873baceaad7624cca5249581451dc41c3b97aec7af6eb36eaac2995c0c02,1932,110,189,-19.01,-2.76
+s88,,The offer caught me off guard.,af_heart,clips/speech/339839d5991f46fc5a40.mp3,e8a06ed5bf6cf7ac9efeee7ff976f0358d392929e059cb385781c36375fceaef,1772,110,190,-19.01,-2.74
+s89,,I'm torn between the two offers.,af_heart,clips/speech/b36e18c1903acdc27007.mp3,5a1c9e3173bc9afe2dadce90bb48fefe656846b9a58ac170c25de0454dd723c3,2060,110,181,-19.01,-1.87
+s90,,It means a lot to hear you say that.,af_heart,clips/speech/25bd6b7dce57a94a9d42.mp3,8723d3fbbf5b33f9566174e99dc1dd2e778f19e71f52757326d58caf5e6eeb78,2141,110,190,-19.04,-3.71
+s91,,I left my glasses at home.,af_heart,clips/speech/2d6986c70d3a53c9eead.mp3,6672b521707adf17098bb3c9b290027fc66acb372f6d35ba52b7331706c8b9cd,1798,110,190,-19.02,-3.65
+s92,,I got a haircut.,af_heart,clips/speech/3504d568dade9f8abfe7.mp3,2fd626d127a002a090a8f11d5a69708054a3cb480c42e76100ee7d7a81d27a14,1328,110,190,-19.0,-2.17
+s93,,May I ask a question?,af_heart,clips/speech/31a6f4229e4a441c48e2.mp3,33f059c6e767aacfb15d8eb74691fe196dfda29950c3b67cdb491d6dfd0b2418,1567,110,190,-19.01,-2.95
+s94,,I'm meeting my cousin in an hour.,af_heart,clips/speech/bfe12f21209def3ef3f6.mp3,e400f0ff4e707209952b772ae9d7e82a5532fc54de8df4877c08037ee574323e,1922,110,189,-19.03,-3.58
+s95,,Does this belong to you?,af_heart,clips/speech/ed2674bda8d2ca93275d.mp3,1a3c58863fbc9fa051d8486350d78bc16ba8d6fa89a4041bec3d07661a284c84,1506,110,190,-19.04,-4.6
+s96,,Can you recommend a movie to me?,af_heart,clips/speech/aaee36b62921c989fc56.mp3,6495b0f2e933a509489111e428006a0456f87c4d7fae0a29d0ef89aff1d7be5b,1814,110,182,-19.02,-1.92
+s97,,The meeting is already over.,af_heart,clips/speech/76d057adcb134dad4d70.mp3,7f5f0dcfbfc79365f0aab2f0dbfa64ed4b9336f49fc409326cf7f780cbd4d501,1748,110,187,-19.02,-5.06
+s98,,I used to walk to work.,af_heart,clips/speech/8e4654670d15010154e4.mp3,c557020c4a744a33ce1ff954089834bcc764b9f60971be99e7a16684e896b77e,1625,109,188,-19.09,-1.92
+s99,,I'm worried I might miss the train.,af_heart,clips/speech/3b09ec94e8edd95bf3d5.mp3,b1e728114f049d5e613f685460a61b6ad580812071fe674671f92cc4820471a8,1997,109,190,-19.05,-2.14
+s100,,I already have plans that day.,af_heart,clips/speech/3da2a68661679bb55a8e.mp3,bdc301b92c4a8b69e0b8cc6c5dfb979360e0c6831b645268852a1803cc0f686b,1869,110,193,-19.07,-3.11
+s_v1_alt,v1,You can easily finish it before dinner.,af_heart,clips/speech/974432fdafecf9229363.mp3,75f3edf76ef10f0b7a3b26589d26621dcdd117aa8e6e7f845d97afa43a55e600,2230,110,192,-19.01,-2.61
+s_v2_alt,v2,Our customers asked for more vegetarian options.,af_heart,clips/speech/1d9f5d354a052905d265.mp3,280a4bf4cf850c6e44e50e3e44f347d5a1d418f15c44c0a4f9bd2aaa533255f6,3177,110,188,-19.02,-1.93
+s_v3_alt,v3,Wash this sweater by hand. The fabric is delicate.,af_heart,clips/speech/72f7f42c265d2b312dcb.mp3,1a77dc43cc6c12c578eaaefd464c5dcbf01d186414b7e5bc853aadf449f41106,3393,110,187,-19.01,-2.27
+s_v4_alt,v4,Could I borrow your charger until noon?,af_heart,clips/speech/a6244d1a3fb8035e5ca4.mp3,912bf825b7ecb0a492cef1b17fa8ccc9059176f3d9f46974104898eee6a60908,2295,110,190,-19.01,-1.81
+s_v5_alt,v5,I felt exhausted just watching the game.,af_heart,clips/speech/5f7a0c17e2bfe0ad1b53.mp3,eceecacc7320771ea72ad0db6bb7bfa7e93403f8a268e8ac4c6cef6e3cfa0044,2623,110,190,-19.01,-1.91
+s_v6_alt,v6,No one could persuade him to stay.,af_heart,clips/speech/3eefc1e46c689927fb21.mp3,93183368b5dce45fc1f75b4430b31373129ff1fc65d0bf07330c92421adc76e4,2047,110,192,-19.03,-3.95
+s_v7_alt,v7,He canceled his hair appointment.,af_heart,clips/speech/bf226bfa1e299be22dbe.mp3,795cff544b1b96a7ac3aff83d5106d8bf641b35c9009f845d06daeff3c8508d0,1872,110,188,-19.03,-4.09
+s_v8_alt,v8,That was definitely the best part.,af_heart,clips/speech/25e823afed60dea64f28.mp3,fc2b0a882690ee8239d6ebe137c2e24406cc7b84c77e0f6edd4332a4739cac82,2089,110,190,-19.02,-3.99
+s_v9_alt,v9,Ticket revenue covered the costs.,af_heart,clips/speech/99c341e7f769370e8f31.mp3,13046ce118b67dcb285361a32911dad3f5897481129f5801a7a31e78656f04c5,2051,110,182,-19.01,-3.18
+s_v10_alt,v10,They were reluctant to change the plan.,af_heart,clips/speech/f4920946e336b7609214.mp3,612673fcc0974678dec595edd73bda070b7feb9c3b3fd7eceff6880a9425a920,2205,110,190,-19.0,-2.83
+s_v11_alt,v11,The schedule changed at the last minute.,af_heart,clips/speech/1133ff4c62c06b221871.mp3,3296a42a033112883a649c2de3af3faa1e392610c56a71647b7ceb89bba1ed72,2298,110,190,-19.03,-3.74
+s_v12_alt,v12,This new train line makes my commute more convenient.,af_heart,clips/speech/da288db3493da6b8ce5a.mp3,efef3a123932a666291e612655d0e3bcdf0c6dd7670bb2e04170cbc914b7c83c,3431,110,190,-19.03,-3.21
+s_v13_alt,v13,I recommend booking a table first.,af_heart,clips/speech/a47105c28945a1c592d9.mp3,291df7188cf57977e6362e3d8c8c599930533b7b84340762beda1b497116bb7b,2356,110,190,-19.01,-1.92
+s_v14_alt,v14,I asked for a refund on the ticket.,af_heart,clips/speech/21d8dadd145112bde9e5.mp3,66b082e2241426b2f980c983572410cbf677930104a2b8ece3bd1fe52adf5f6e,2102,110,180,-19.04,-1.96
+s_v15_alt,v15,The deadline was moved to Friday.,af_heart,clips/speech/d1d2aa27c109d4669c35.mp3,d756242e911f64d25d4467a457e2b63db14adc78516865dbe0bd83800558bca3,2137,110,190,-19.01,-2.32
+s_v16_alt,v16,She is a colleague from the design team.,af_heart,clips/speech/11fa9d343505d5848715.mp3,5ad723cc65927856d3df5853ac7d5c2d530bec948f616cf99fe064dac9f2869d,2294,110,190,-19.01,-3.93
+s_v17_alt,v17,Is Dr. Kim available this afternoon?,af_heart,clips/speech/48aa8f09a4dbc1e92e89.mp3,c07a34a6ae760aa49cf1ad315a74b22e5118cf55ff4b3a70018ea1af8aac89a5,2584,110,190,-19.02,-1.98
+s_v18_alt,v18,I am disappointed that you did not call.,af_heart,clips/speech/196b44f8336c26de5e2b.mp3,ad82f991a25547acfb4a2cb6510a277ffe6ebee1c6a115ab11549381016dd470,2584,110,190,-19.06,-2.44
+s_v19_alt,v19,We are grateful to everyone who came.,af_heart,clips/speech/5d009aad7cbb6f4121da.mp3,40e6c3e273f256b002ba58fae8626dde0fcb615feda04df46cf23ed06c069d60,2210,110,190,-19.04,-1.45
+s_v20_alt,v20,Do not be nervous about the test.,af_heart,clips/speech/f837bdb60c2fe978b401.mp3,f9efa9f2a843baaaf1a0e4889a3f1170a8f6610928d27482e2c6430d42a75696,1848,110,183,-19.01,-4.53
+s_v21_alt,v21,My luggage was too heavy to carry.,af_heart,clips/speech/80e03be5689c65d4006a.mp3,e95280eb9d54741297cce2465a611edb37985168688ee40fb53bfb617ca3454b,2060,110,187,-19.03,-2.94
+s_v22_alt,v22,My boarding pass is on my phone.,af_heart,clips/speech/65f00052c796c718d03d.mp3,97115bc2135330afd82adaa9b9aed53faa2c63b7156f49b05167d4190fb63aca,2108,110,190,-19.02,-4.55
+s_v23_alt,v23,We canceled the hotel reservation.,af_heart,clips/speech/7cc6323cb75685f427a9.mp3,ab8db32bedc9dd36654549f59dc2ee7053c2ba03beec633a6e9aa519c8269879,2182,113,190,-19.05,-2.85
+s_v24_alt,v24,Paris is a popular destination for tourists.,af_heart,clips/speech/288862dccaa9c3def785.mp3,59e9b4c8bc3c3e818de4e80d242c6b2101a13cce6fd2e7b28224215dfdf6871e,3087,110,181,-19.02,-4.28
+s_v25_alt,v25,She finished the writing assignment early.,af_heart,clips/speech/2d02631f4029a2ba05b5.mp3,a092abfab0db6236033775e5279c23a0f84cad2febe03a7ecc40e1b4d7b6f8a4,2227,111,190,-19.02,-3.82
+s_v26_alt,v26,She concentrated on the map for a minute.,af_heart,clips/speech/dce81c6c8393c50bc9ab.mp3,c74c6b328ce7abcf7806f163f0008ad0bbb3581fe7a71219dd86702c01d5f6a2,2171,110,190,-19.05,-3.85
+s_v27_alt,v27,He summarized the whole story in one sentence.,af_heart,clips/speech/a03449f52fcda8b6582b.mp3,e55dd5adc4949a70d773be8d3216cf5fee4656c35c2404b15b74bd91f74eddb1,2938,110,190,-19.01,-2.74
+s_v28_alt,v28,We need a more efficient way to pack.,af_heart,clips/speech/25cf0a9158fae31a7c04.mp3,5a988b2377a575b69582f9658bdc9f94738a0d418c969cbf3e5dfd9d73bb359d,2164,110,190,-19.0,-4.53
+s_v29_alt,v29,She negotiated her salary before starting.,af_heart,clips/speech/a3a7e365452554a0d3a6.mp3,b07e369dcde4931c145268c7040934841f72fe6a4b7065c31ed5bb17a07dd2e8,2707,110,190,-19.0,-3.47
+s_v30_alt,v30,We set a small budget for the party.,af_heart,clips/speech/021b19989311445963e6.mp3,acebfd7f95bfb6a9f1331fc9e63986dabaf1c9e10b32bf47919b482ab3928113,2216,110,190,-19.01,-3.54
+s_v31_alt,v31,I usually commute on foot in good weather.,af_heart,clips/speech/1723b9774d5098609f43.mp3,88dd29c5bbaf77d3d7dbf21f3db0a6485469e388611b21ceaa1de2c8b1c99255,2569,110,185,-19.01,-1.87
+s_v32_alt,v32,You can apply online in five minutes.,af_heart,clips/speech/bfc8b90afef955edf153.mp3,47f03ab3b5db112b853ef4e896951e143ce55f016ce8f85ee3300994749ed1f2,2357,110,188,-19.03,-3.99
+s_v33_alt,v33,Can you estimate the size of the room?,af_heart,clips/speech/90f595430ca98510883c.mp3,c2b0336aba08f151546665359e1ba00739c1f9f86c26154818ee41da0ad0a35f,2199,110,182,-19.07,-1.89
+s_v34_alt,v34,The pain is temporary and will pass.,af_heart,clips/speech/8ecf3b9a123e40aefbec.mp3,e9cf391644b7630e00c46bd2d84d39f2167f4c9c095f9a41f31414345f025e24,2206,110,186,-19.01,-4.62
+s_v35_alt,v35,The change was small but significant.,af_heart,clips/speech/aa17b4b038e272bd8625.mp3,77d1257bdbe239fcfe838b9ee2ff50883fc1c17438832e69809c94e5cee3f4af,2314,110,190,-19.01,-6.1
+s_v36_alt,v36,The shop sells various kinds of tea.,af_heart,clips/speech/80e21da73755190a1b63.mp3,676ac1031d0e6d353d6d85446c45902478801354c52418a4d0b9c52d29dc6b1f,2319,110,190,-19.03,-3.57
+s_v37_alt,v37,We still maintain a close friendship despite the distance.,af_heart,clips/speech/3e4cbd648a61f46138a4.mp3,9fd29425467c4b076e58276ce7b59f8744a51492551a55c630fa6510b61662e1,3378,110,186,-19.03,-1.83
+s_v38_alt,v38,Music changes the atmosphere of a room.,af_heart,clips/speech/113824b0361cb8fbf91d.mp3,00597033e15c736696556fcbe1937f343242415a691c05f903243c5d5bd5bc47,2467,110,174,-19.04,-1.85
+s_v39_alt,v39,My boss was furious about the mistake.,af_heart,clips/speech/7ebe67f0c6e4d710f9b3.mp3,7ea842950463866a7af995fab21443f3c4b6005ec0603240969059b54cf6a605,2363,110,191,-19.01,-2.67
+s_v40_alt,v40,There was a huge line at the counter.,af_heart,clips/speech/549e1de1790bf139ca65.mp3,5cbfc6bc2c0160d300cc3aa1d2ae783cc73ba5b816827e6b59c4090c1c064e18,2095,109,195,-19.02,-3.38
+s_v41_alt,v41,It was a generous gift for a coworker.,af_heart,clips/speech/72801c18ab6f528871d4.mp3,d8da594796b80ff6eb1c15c0d2e57f1d7d7f7128547f71f496cda5ecc8ff0687,2438,110,190,-19.01,-4.87
+s_v42_alt,v42,It is essential to check the address twice.,af_heart,clips/speech/2038b4567b2327b01ff2.mp3,db0bccc9888d7363cc101172541eabe378017d4ba63057c41d8a588aaf95a4a9,2460,110,185,-19.01,-2.75
+s_v43_alt,v43,Is this a permanent job?,af_heart,clips/speech/4ce309f727da83cdf53b.mp3,2676761d01ab4959f2de2a5acc3a9ab7edcd12fad5abad423ed44f2a9b096c34,1746,110,190,-19.04,-3.6
+s_v44_alt,v44,We had a brief chat in the hallway.,af_heart,clips/speech/961b7ff6f96fa8e3a1c5.mp3,18809ca15568238b8687983f7dd746d2ef8980bac6f7e8ff8877329e7f40cc0d,1901,110,188,-19.01,-3.05
+s_run_out_01,v45,We ran out of time.,af_heart,clips/speech/e86433189662707dc958.mp3,d2d388c02d79eb5da4a06e4a79c7f0a11a09248e829acf99d4289aaf3ae5e037,1385,110,190,-18.98,-2.88
+s_v46_alt,v46,We grabbed a bite at the station.,af_heart,clips/speech/95c974d466a1086306f0.mp3,cd0989a79adf442890dd18be63dea3d57766fb6dbee1a1e99e2d2c6a7d02d861,1853,110,190,-19.02,-4.43
+s_v47_alt,v47,Let's catch up while you're in town.,af_heart,clips/speech/26fe4a0c1ffebe5a544a.mp3,dee53b066116c4080a99be335be771a0659d25c2aa83316adc155f1d7d80b6b6,1846,110,190,-19.06,-4.0
+s_v48_alt,v48,Drop by anytime you want.,af_heart,clips/speech/5ab03a2bab8816382358.mp3,ae4ae47434740e341e7cf4ed918a3d0a36ed64209a466848099ee4577f29a9f9,1904,110,188,-19.0,-1.93
+s_v49_alt,v49,Do you want to hang out later?,af_heart,clips/speech/1069c3ac938562ba4b37.mp3,17c2806d6322d16abc0296af6983ba03056adf8e95a6d7e93f3bf1ce19b5540b,1618,110,190,-19.01,-3.95
+s_v50_alt,v50,I kept an eye on the oven.,af_heart,clips/speech/a78c01ec3dae64aea9f8.mp3,6319b8cf21a87ac432dfe49c8786e4a1733a6142350efa0a46ea9cfcd598a599,1761,110,180,-19.0,-1.88
+s_v51_alt,v51,I took a nap on the train.,af_heart,clips/speech/a4ffdae633e563ab1406.mp3,f5bdc5fe62ea5d70af5a38cdc62e5ab84fdf5f2b39f439eee89f08b24a8ab200,1647,110,190,-19.01,-2.08
+s_v52_alt,v52,She left in a hurry.,af_heart,clips/speech/ba3c7518ace730d5d7be.mp3,995a4296686d7597bc6f68ecbc862bce3fd40295a19795bbdc678c1414457691,1429,110,190,-19.01,-4.73
+s_v53_alt,v53,This sentence doesn’t make sense.,af_heart,clips/speech/9cf09540757acafbe09b.mp3,7c867815c07c6e650db3abc0896e15dd34d5fdab0aea2eaa29648d4da979801c,1919,110,181,-18.99,-1.79
+s_v54_alt,v54,I can’t figure out how this works.,af_heart,clips/speech/1740789c24cc7656a028.mp3,10cb236ca97abc3471282aeb13a950d509d14cba5b8dc46bc4d20e140b1f73df,1987,110,187,-19.03,-2.7
+s_v55_alt,v55,He gave us a ride to the airport.,af_heart,clips/speech/2b78f81a96d71859a2d6.mp3,9d20d7d3a29276af0b4eec8229307617fc0a88263aa48d77865bd67e1d86ff4d,2086,110,189,-19.02,-3.53
+s_v56_alt,v56,Half the class didn’t show up.,af_heart,clips/speech/c3ad3d021022e4cff024.mp3,ea332aea532deeb93003f1e4b271e02820978aa7bd9dd3e5bcd5657ecdce712b,1759,110,192,-19.02,-3.68
+s_v57_alt,v57,The game was put off because of rain.,af_heart,clips/speech/3c45a73230ff276b7757.mp3,701eff27c23481ee075c8d6fb887032b80fa047c2d70d4531e320924504f112d,2188,110,190,-19.03,-3.69
+s_v58_alt,v58,She works out three times a week.,af_heart,clips/speech/7bd3b1780361012a4601.mp3,269ef25d9fe07799980258358dfc1b6356502a2b145834135508f5c475c6f4e0,2029,110,182,-19.01,-2.0
+s_v59_alt,v59,It turned out we had the wrong address.,af_heart,clips/speech/235610f7ed5cb3182244.mp3,6180731003041e2f4ce271f526988050eb74f0de83e730a7d970f1ed6b27b22a,2176,110,182,-19.0,-3.38
+s_v60_alt,v60,We have to deal with this first.,af_heart,clips/speech/95adabf6683a7f5ae1f0.mp3,e1834e21218bbde3bc7e38fd65a3b1cb56a56618bc0b6cc227eeb2769fafe470,1870,110,190,-19.0,-4.05
+s_v61_alt,v61,They don’t get along very well.,af_heart,clips/speech/515d98958c65abd98d82.mp3,504c215c15d923ff0b082ca9b8defd993d555b61fc2e58c54ca4ac5f5c7346c8,1698,110,190,-18.99,-3.87
+s_v62_alt,v62,We look forward to your reply.,af_heart,clips/speech/689acec14df4e3b5cb99.mp3,fc2e099801ad5e27817371891a095b8c9ba0e145f94445e9e654fd752440c56e,1825,110,190,-19.0,-3.66
+s_v63_alt,v63,No wonder you’re hungry.,af_heart,clips/speech/9ee4cb2e6eac313711f5.mp3,961f8ca8491a5111a62dd8891d22bf0e022c8cd5422d0395c064b10cb53b6709,1492,110,190,-18.98,-6.06
+s_v64_alt,v64,"By the way, the meeting was moved to three.",af_heart,clips/speech/673bc7c195a915491dad.mp3,df6b6f654670c12aebdb0085521bb3799accae44d9189cb1999ba520edb14a07,2492,110,189,-19.02,-1.96
+s_v65_alt,v65,It will happen sooner or later.,af_heart,clips/speech/1deffc2a481870bb3591.mp3,0463b59c9ed7ae82f18eafd3ee425825153c98f52656b0c7d53189d8c88338a1,1782,110,190,-19.06,-5.38
+s_v66_alt,v66,He was supposed to call me.,af_heart,clips/speech/1286b54aa2733ccf7ee2.mp3,a0d73dd94d10ab1241dbf880dd7a7cb60df11573788dd3b79205a80b97ae38ce,1629,110,190,-19.05,-3.83
+s_v67_alt,v67,We take turns cooking dinner.,af_heart,clips/speech/6142ef2b58a5025b78b6.mp3,b3b7e6e3d86f0bc5c14c5bc18802074752be37c8449e1bdf01fc3bebf83482cb,1762,110,188,-19.02,-4.18
+s_v68_alt,v68,She got used to living alone.,af_heart,clips/speech/934e2189902f57f758c3.mp3,74ddf5907850b94363dee9857d483e3edb6ce9ece1e0f19c6ef2c39dfe44e7ab,1833,110,190,-19.05,-4.01
+s_v69_alt,v69,Please follow up on the request.,af_heart,clips/speech/ae5f0139efbebc19985e.mp3,b80abb3f01fa190e2abd207e8b56cbbd869d5c130c87c0c5b9c04e1be1430976,2083,109,188,-19.03,-2.42
+s_v70_alt,v70,He was in charge of the team for two years.,af_heart,clips/speech/94674c76daeaa6b61bc7.mp3,7aac3e06c0eafd11a6f73c569dbfe045f27a4f087bc77162bcaec41689296409,2486,110,185,-19.01,-1.83
+s_v71_alt,v71,He touched base with the supplier.,af_heart,clips/speech/084b97db07d1531f7a18.mp3,c7b6815f01f3d08548e49e1feb5a496bf0cc020e1c7c19a6b66967329ab4c3f7,1969,110,190,-19.03,-3.21
+s_v72_alt,v72,The team is finally on the same page.,af_heart,clips/speech/0eede3d6933004155fc8.mp3,f5e03ae97b12a93e35fd0e66ed9aea1cca84c87abc1eb8d5202f38974a4654ea,2417,110,189,-19.03,-1.89
+s_v73_alt,v73,The train arrived ahead of schedule.,af_heart,clips/speech/5fc0c1b3300faba2ca69.mp3,1f5e1aa49b4f304fbcc81b303ea729eacbb2bdeab32f9b607076e94697bbb0c5,2023,110,190,-19.03,-4.7
+s_v74_alt,v74,We are two days behind schedule.,af_heart,clips/speech/aac0acf7f39185b85749.mp3,adb1d1c110960e5a453a28585b324a49bdc84158c5f6c010f7fdb9a7770e066d,1963,110,190,-19.02,-1.98
+s_v75_alt,v75,Who took over your old role?,af_heart,clips/speech/db28b580d5c953f0541a.mp3,edc7c8648d88cc80deafb56d0891ca36167404d4933a60f2ff263f007ce12185,1689,107,190,-19.01,-2.18
+s_v76_alt,v76,"Sorry, I forgot to get back to him.",af_heart,clips/speech/9d6a71327e6698ad39bd.mp3,60dc0a97e06dae9576e44529f8321102dfa148ca8947035574019e1ced8c9941,2215,110,190,-19.02,-1.86
+s_v77_alt,v77,The director signed off on the hire.,af_heart,clips/speech/a85bde22907bce77dcd4.mp3,2ad6c17135d8e1c9147256c5a0a2a1d4081966b0a8ca496bd6c8669362d4b8b0,2029,110,184,-19.03,-3.92
+s_v78_alt,v78,He came up with a simple solution.,af_heart,clips/speech/1e3d4d381c7497931c1d.mp3,8f2cfaa25e24a709e23aa360ce816f3b34dde0b4bfba191220273ee3570857c0,2071,110,190,-19.02,-3.26
+s_v79_alt,v79,They put the event together in a week.,af_heart,clips/speech/ecd6adfd4035840c5480.mp3,d62761b5e0802d3bdfd24a7924c08109db02dcc30144ea065ec950eca17aaa73,1985,110,190,-19.0,-1.8
+s_v80_alt,v80,Let me sort out the schedule.,af_heart,clips/speech/d3a433d043fa756aa5ee.mp3,84f35265bc42182d9dad7cb9335a24d2c8df2af224c452400c8ca41ef20891c2,1587,110,194,-19.01,-2.75
+s_v81_alt,v81,She brought up the budget at lunch.,af_heart,clips/speech/b8c3ed4fd8f029841a39.mp3,46227d892f5ce74d7a001facac0e62390c84114152039b2fc4503a2de36f577e,1944,108,187,-18.98,-2.86
+s_v82_alt,v82,The police narrowed down the list of suspects.,af_heart,clips/speech/338a088ef5b30ac54f9a.mp3,50cb463175ac7516ece5e7f6296ca41b82cbca60ac0ec3fa8edfa851e4e02156,2636,110,182,-19.01,-3.38
+s_v83_alt,v83,She handed in her resignation.,af_heart,clips/speech/51a2900ae5c654764a4f.mp3,f68b305c9f31563db8ba1533c8385bd42763476bd66fb3e0b9e66a754d65dad6,2173,110,190,-19.02,-2.32
+s_v84_alt,v84,The game was called off.,af_heart,clips/speech/fbc36d1f81da195f5d66.mp3,01c09afe3a2edac124b398415c56fdcf67351d4e86865c9564bf1ceb5ad962d5,1527,110,190,-19.01,-3.61
+s_v85_alt,v85,The company looked into the accident.,af_heart,clips/speech/789ca7fe43136c70e713.mp3,c84a2e1a8b5c536a47854e3a6ccf84dd4bea0b5c497778d1d7c8e9d86ceca9cb,2158,108,182,-19.04,-1.87
+s_v86_alt,v86,He filled in for the manager during her vacation.,af_heart,clips/speech/ad2ce2e8d4e5c0bd2d8e.mp3,50e863f10f021db0dd998e2775823f5faed8ad659e1a9a8520428d1c4b4ffe46,3021,110,189,-18.99,-3.17
+s_v87_alt,v87,It took me a week to get the hang of the system.,af_heart,clips/speech/bf9d486fbf92333d05a7.mp3,b2758218ee1d5e3ebc869bab87d585b842e5e9e874cea2c929ec005c33ed98fa,2517,110,190,-19.01,-2.49
+s_v88_alt,v88,She went over the numbers twice.,af_heart,clips/speech/df5fc9c4ae2e161594f6.mp3,2a99643ae034fbb3a6b65a9eda4ab616f46e86738d914429579a859dfb063988,1833,110,190,-19.03,-5.4
+s_v89_alt,v89,It’s hard to keep track of all the emails.,af_heart,clips/speech/c43b758878219e9b69cc.mp3,aa4c987d572b1ee74c57c615c01fd2efa7751af225adb43ab8330424865435b8,2419,110,183,-19.02,-3.08
+s_v90_alt,v90,They cut down on expenses.,af_heart,clips/speech/b65b6e817314ca556c29.mp3,95de7a4a5ca48c4fe79493f465719ae1e4b89d0c5960c23f002a0aaaf6f2e8ac,1799,110,185,-19.01,-3.26
+s_v91_alt,v91,The bus is running ten minutes late.,af_heart,clips/speech/8a6e8dddd267ff63fa84.mp3,b77c32444aca1460171a1e6d17c37acc9206be7a656b76c22baa95d80632e80c,2181,110,180,-19.02,-1.91
+s_v92_alt,v92,He worked on the report all night.,af_heart,clips/speech/c680c3d310e8e07fa30f.mp3,af56d5f9af2ebef7b80c5fbb12c1bdbc1b15c513b9d58edef44cfe76af6b2e65,2041,110,186,-19.01,-2.36
+s_v93_alt,v93,What time can we check in?,af_heart,clips/speech/40c3f94ec77ebd969d11.mp3,1d558dd104d93f6375c97aa396887aa60d2d3ce6063d3914df9bf81e28445c9e,1695,110,190,-18.98,-3.33
+s_v94_alt,v94,Our flight takes off at noon.,af_heart,clips/speech/29e2e0b2507029ea42bd.mp3,a71a68285f1bbec19bf881274102a02ed57f1443cd4da743f54ac404ec705531,1737,110,190,-19.0,-1.94
+s_v95_alt,v95,We had a short layover in Dubai.,af_heart,clips/speech/1652d827ac6e560ba4fc.mp3,e27671648d78632a0834079db59304f3d5f5d216fc6871f924c6b72679087361,2032,110,195,-19.0,-2.9
+s_v96_alt,v96,I booked a one-way flight.,af_heart,clips/speech/9f1b4eb8a7da0dba6e9e.mp3,13d5a90acf9a377c9e3ce2ee29a528e7c595981046f85df3142c15be0cf8e7fc,1729,110,178,-19.01,-1.91
+s_v97_alt,v97,The round trip takes about six hours.,af_heart,clips/speech/f3ce4b16988e531f5378.mp3,4b0e09e31d74e3387e6323510efa50b219c7654c9ce0d68977f0e5caa35ff46a,2275,110,188,-19.01,-1.84
+s_v98_alt,v98,Could I change to an aisle seat?,af_heart,clips/speech/2a27505a94e0282f119c.mp3,1fcec86c33266ca58539ad225f4ef0f260657dbf70be4c095d6369b56dda6c49,1910,110,190,-19.02,-4.28
+s_v99_alt,v99,The window seat has a great view.,af_heart,clips/speech/6c27912b7867bad67ee1.mp3,db1b771e5dc0e04cbd8471d1587c5767c4b0b28647369e1d4dd240728903ae43,1988,110,190,-19.04,-3.41
+s_v100_alt,v100,He missed his connecting flight.,af_heart,clips/speech/37993978c98b7d7cbd0f.mp3,243dc1a81bd065f377ca800271ee2f74dadf7c82dc74aa9f5bfa54ec45197e0f,1788,110,190,-19.02,-3.91
+s_v101_alt,v101,It took three days to get over the jet lag.,af_heart,clips/speech/1047394214e9eaa70cb3.mp3,66cc1a69d460cd439721977867008b842dd63b49833da33db36668e5d6143f88,2441,110,190,-19.0,-4.16
+s_v102_alt,v102,My bag never arrived at baggage claim.,af_heart,clips/speech/c77e1bd973804e47218f.mp3,308a1dbcf1b2343083b202af4d9b05b074554af5fbb76615286772733a44095b,2494,110,191,-19.0,-4.57
+s_v103_alt,v103,The departure gate changed at the last minute.,af_heart,clips/speech/b697a6ed6ce8e9a54393.mp3,fb9496705c02e390ae24a3f39c0318b8a6d8ecc59df209f699c4be29f8d906e4,2622,110,190,-19.02,-2.42
+s_v104_alt,v104,Our train was delayed by an hour.,af_heart,clips/speech/ad2846b416ad03863834.mp3,ddf2f7dadf83cb5f01b8dbbcffb4f62d21f2747a20a245d0e0dcdaf23826fd69,2035,110,190,-19.02,-1.91
+s_v105_alt,v105,Is this for here or to go?,af_heart,clips/speech/aceaadc871a490580529.mp3,2e0791efba45c2f6fc2a49ddd8a1ffaa981b0e4868f03938adf8c1e3744f8e8f,1678,110,190,-19.02,-2.93
+s_v106_alt,v106,They always split the bill.,af_heart,clips/speech/89b92b31eb786e059b0c.mp3,b496498c6e8e1d8083ac247af5de5731fb98932d49a55f20bf579a78ee3d7a2e,1605,110,194,-19.04,-3.06
+s_v107_alt,v107,He asked for a refill of water.,af_heart,clips/speech/87925a9ca2b748b63b9f.mp3,5c46333e6aad627c619fa630d135d78850365fc53c48dac8f8a6d9706eb38d06,1906,110,190,-19.02,-1.92
+s_v108_alt,v108,He always orders his beef medium rare.,af_heart,clips/speech/7204c2d763d8f622bd0a.mp3,408fc8b093e6273c3f05a8b9cac46a6796f116d2747e3144b2306cc9a0d5fae0,2385,110,194,-19.0,-1.89
+s_v109_alt,v109,She is allergic to seafood.,af_heart,clips/speech/3416f3bca90d1bade8d1.mp3,eb7b16d4696821ca3ab55d5602de44990765fbb06d372ee574663cfbfaee7c32,1864,110,190,-19.01,-3.54
+s_v110_alt,v110,She became a vegetarian last year.,af_heart,clips/speech/b90877095f4a4aa3c9a3.mp3,dd81146ac8ce56980f25d99cc5160769e163e30b64e5a1c3b828dea8a76d7d2b,2234,106,192,-19.02,-3.63
+s_v111_alt,v111,The receipt is in the bag.,af_heart,clips/speech/ecdc810d07cdc6a912e7.mp3,2978afb2d27b067ce2f6e7d7f427c1a3359f383b491a015b7b258b09e8d030ec,1590,110,183,-19.02,-3.48
+s_v112_alt,v112,Can you check my change?,af_heart,clips/speech/66208afae5b90aeb581d.mp3,3f27ffadf6e3e512ee59b8122cf7b7661f864c35fefeb95fe28602446dc2749d,1562,110,187,-18.99,-1.95
+s_v113_alt,v113,We found a hotel with a vacancy near the station.,af_heart,clips/speech/f89d4b4fbee887623fd0.mp3,783cbfde24c548fe51158e9f88cc0b2f9d69dc5bf1bee5e7eab6a0b0aff85191,3247,107,185,-19.05,-1.77
+s_v114_alt,v114,Guests complained about the cold water.,af_heart,clips/speech/31f0c72940c2aed3c0c9.mp3,278eaf51207543b09306f2df99382c0a71e2983b2ca3d81c4c0ef416018149e6,2168,110,190,-19.03,-2.35
+s_v115_alt,v115,The walking tour combines sightseeing with a history lesson.,af_heart,clips/speech/5e99531076ac4dd4df81.mp3,35035fdcdbd1f5c34a33afafe949f4b8e5878325dde69d046b94bbae21e6c0dd,3533,110,190,-19.01,-2.67
+s_v116_alt,v116,It’s hard to get around without a car.,af_heart,clips/speech/00df3f0fb489dbae367d.mp3,068580dac6f42b921dd25e92e38aa8bace2679b5acfe005a7f0d4d898121f9b3,2164,109,190,-19.08,-1.7
+s_v117_alt,v117,Ask someone if you get lost.,af_heart,clips/speech/9292fbda5a97b0ecb289.mp3,48332fec151a13cce0c433dec790a9516943e8915cabaecd8c5d4839df071451,1708,110,188,-19.01,-2.21
+s_v118_alt,v118,Where can I check the exchange rate?,af_heart,clips/speech/dc924efdb947e7139c41.mp3,52fda48ffd7310c585a7c7922fc62505c3ede77ce73dd1073e874d6209e388ba,2054,110,190,-19.01,-3.76
+s_v119_alt,v119,Is this bag small enough to take as a carry-on?,af_heart,clips/speech/3b5456f3b89efa0b4a00.mp3,6e91f4c79ab8b509e4aa02ece1947db0bafba53311ad95fc078105cb5563adb8,2747,110,190,-19.02,-4.54
+s_v120_alt,v120,We got stuck in traffic on the way.,af_heart,clips/speech/91794d8e8003f0f385e9.mp3,fdad7f1550ba5b74cacd3fec3b28ab36efd783e02c0cf07002867c0bc96da021,2015,110,190,-19.05,-3.25
+s_v121_alt,v121,Can I order now?,af_heart,clips/speech/d8f03b0ca393d2c78f3e.mp3,c6d47f1cd2cdbe30cd19f420138ddb79514f10370d69ae40871741f08afff037,1302,108,190,-18.98,-4.72
+s_v122_alt,v122,Does that include the tip?,af_heart,clips/speech/41d3ddbea8773beeb7b6.mp3,7d99248faf6011d24bf063aadf07b2ee287dec21abf4e9a2739df197592255e1,1531,108,190,-19.01,-5.02
+s_v123_alt,v123,Lost and found is on the first floor.,af_heart,clips/speech/a410704bd6ee77f48076.mp3,7715de6f5b8a4b77eef234b213be610235f836c8a0e41e4d5c442f8178c236db,2421,110,190,-19.01,-2.51
+s_v124_alt,v124,She packed everything in one bag.,af_heart,clips/speech/4183bdd81af7c587afc3.mp3,c80e3b700d2fa9c6785857a2f0cd62e40efaace716343ffee150e89b7d5d696f,2110,108,190,-18.99,-1.92
+s_v125_alt,v125,It is inevitable that prices will rise.,af_heart,clips/speech/fa3049610ae6cb2e5bf8.mp3,b51c7692cf1ef5be9283938ccbead79cdba6d119b612be5fae09d2abc14a5600,2603,110,184,-19.01,-3.42
+s_v126_alt,v126,We paid a substantial deposit on the apartment.,af_heart,clips/speech/44253a1a1719c205f2b4.mp3,9c64e40b5b8443517b70e11cec22884b8be6f7f8f178cbed6681d04f9687745b,2970,110,185,-19.03,-3.57
+s_v127_alt,v127,Avoid ambiguous wording in contracts.,af_heart,clips/speech/6a78dd43d3a99a2d2935.mp3,bc50a358c061c49ec634158e0c2cc47d4b58bb28c1be6d1c3d75645a4842c182,2578,110,182,-19.02,-1.94
+s_v128_alt,v128,They did a comprehensive review.,af_heart,clips/speech/b66cc5d2c1fa4369d71b.mp3,6539e7dc3b87bf80f7976aaf44784b0568ecc03d51c2f15722034cd0d3115b53,1993,107,190,-19.05,-4.57
+s_v129_alt,v129,Relations between the two sides deteriorated.,af_heart,clips/speech/8becd9f2bf1932ff30cc.mp3,c0f0da9ed2c2b4c160e7378117a462abbf25e3a8e13c608d9b3cd26baa259d51,3033,110,190,-19.03,-2.45
+s_v130_alt,v130,They took steps to mitigate the damage.,af_heart,clips/speech/d2013e66e880aed8af95.mp3,8bec4ed2ad419b3975ec50f1800056a931a16b738669402810f0b511abce416a,2224,110,190,-19.02,-2.0
+s_v131_alt,v131,The report offers compelling evidence.,af_heart,clips/speech/b50985a66de9847e72a2.mp3,ab14dc838114f553e403e184627006e6aedb0c2aad666c046d52561f3af81cb2,2406,109,188,-19.02,-1.91
+s_v132_alt,v132,It seems feasible within our budget.,af_heart,clips/speech/16600dedf2a7b112558e.mp3,6a0296aa60f86d17c882b392d25948426b3634430084b43bfb79d200ea93a881,2208,110,190,-19.0,-2.21
+s_v133_alt,v133,This belief is still prevalent among older adults.,af_heart,clips/speech/2dfe833d4d0973436834.mp3,cee5022b625c9b55ae8df6d157c557ff778f285e6ae2c71e7ca2eb740b0f4281,3122,110,190,-19.02,-1.64
+s_v134_alt,v134,The discrepancy was small but important.,af_heart,clips/speech/ff89bf470e26078967ee.mp3,3a75b099323e67f2e847fec6bf65e79eb5163330ab40be895c45b4228f7437fd,2505,110,190,-19.02,-3.19
+s_v135_alt,v135,The funds were allocated to each team.,af_heart,clips/speech/97681ff2852956f29d34.mp3,30155fe09147e0feb7273bbf2cd22ea0d23c6fa58ac587fd691325beecc91445,2178,110,184,-18.99,-1.94
+s_v136_alt,v136,The group advocates stricter laws.,af_heart,clips/speech/5496ec0e8e23ff0f6313.mp3,db6d59be343d600903200d65a9105d006021d199651bb4c7f9f39b6cab710398,2078,109,184,-19.03,-1.82
+s_v137_alt,v137,Some risk is inherent in investing.,af_heart,clips/speech/4552261dda19cac739ec.mp3,bf7700a5f58df6fd743d21a9ee8cae2900a4c49082452df5474b7e18bf84672c,2377,110,190,-19.0,-1.89
+s_v138_alt,v138,She landed a lucrative contract.,af_heart,clips/speech/125a23cde2d865e61058.mp3,72ef4d7d53304752df32ef4e8e68ac3bc0c28a4ea6ecd6107ada5114381bf970,2158,107,188,-19.01,-5.05
+s_v139_alt,v139,The plans showed meticulous attention to detail.,af_heart,clips/speech/9017aee96a6811d74f8b.mp3,66da74feaf46c93d33a8224ac75e41aed842604a101760fbc1bf2d7055cee0ba,3115,110,190,-19.02,-1.76
+s_v140_alt,v140,The software became obsolete last year.,af_heart,clips/speech/01d66a177cbc6a1e6138.mp3,f86e74bcefc7dd49677751d5ac73d0141ed85b72fd3a1362a70629dce99e18d5,2403,110,190,-19.02,-3.29
+s_v141_alt,v141,You have to be persistent to get an answer.,af_heart,clips/speech/b7f1553c512159c561d9.mp3,784470e042c3e08f78a92b11a5b529c2ac8b056f852145618719fca918c075b3,2397,110,190,-19.02,-2.07
+s_v142_alt,v142,The extra copy is redundant.,af_heart,clips/speech/4c39480b83437b197cf6.mp3,2438125342f70eaabe44f97b697493ad90ab28480013b1df012916c69c13070f,2126,110,179,-19.06,-1.46
+s_v143_alt,v143,Our community proved resilient after the storm.,af_heart,clips/speech/5449af893c24bb4a16c4.mp3,83035beba2c4cd3d42eda7cccb51c84c15444185487ef6f8503ac9672e4c1b5e,2812,110,185,-19.04,-1.88
+s_v144_alt,v144,He gave me a skeptical look.,af_heart,clips/speech/7d6d08adff98635b1734.mp3,fd59db09beb4378c44e1f27199eb8794f7bee8e3ee1677e4fc9150323c61ee04,1856,110,190,-19.04,-3.62
+s_v145_alt,v145,The company thrived during the boom.,af_heart,clips/speech/d75cba2e8e1fe529740c.mp3,03498cff059dad71a2ba037afd57bc6b56ef87ab19a9e8995d0faef105e63d68,2090,110,190,-19.01,-2.8
+s_v146_alt,v146,The scandal undermined his authority.,af_heart,clips/speech/4be09ba29828a3cbf830.mp3,07666934288c8a916642384a009b695c592ae9fbdc41690486e4cda82c1a8786,2428,110,190,-19.04,-2.79
+s_v147_alt,v147,She has a versatile voice.,af_heart,clips/speech/5791c625decf0584a365.mp3,db36cfb1b5465e1db9f831888e537c0ae21806469704d91eaefc10ea7942dd92,1795,110,184,-19.01,-3.02
+s_v148_alt,v148,The treatment had no adverse effects.,af_heart,clips/speech/3e107969ac873cb2f482.mp3,4e6fac1ffd16063dba3fcb0be0ed1168aad932b4b4ab5e82c36dd6e510283f47,2219,110,181,-19.01,-2.26
+s_v149_alt,v149,Her notes don’t form a coherent plan yet.,af_heart,clips/speech/79ea38fad5a2c0f146b8.mp3,11facbd73cb65dcbeaf3c77be496b363822d673604eefe624795956d35913b26,2503,110,190,-19.05,-3.9
+s_v150_alt,v150,The threat was implicit in his tone.,af_heart,clips/speech/bcca71378dd266e7d484.mp3,a99115451f8bbe4d69e150546af8a70e1dc180301b890d3ef47a1544a8a9a5aa,2113,110,190,-19.01,-3.12
+s_v151_alt,v151,She is prone to mistakes when tired.,af_heart,clips/speech/a8e23180fd7432456655.mp3,3ddac9f5784281255c9b9f6b5ed3678118d07320ee3d523c391c63a67c926e50,2150,110,190,-19.01,-4.81
+s_v152_alt,v152,They reconciled after ten years.,af_heart,clips/speech/4bc66f1ae07c0bebf013.mp3,9ce09e5801358bc181903e4329b76bf6c9c6ff9b9df429a739a58b40e9d06377,2181,110,187,-19.04,-1.84
+s_v153_alt,v153,The company came under public scrutiny.,af_heart,clips/speech/62434503973be9299c3b.mp3,a8331d2c1dac8674b2a6d4d9f579cf0ef7edd8839855dc13664d4d64122ad77c,2336,101,192,-19.02,-3.52
+s_v154_alt,v154,We planted trees to offset our carbon emissions.,af_heart,clips/speech/71aa6774de8c53cf2f04.mp3,48434db52c94acee514afb5b0c798b00b5ec5ddcbfedca5b0dc554f27f903476,2876,110,187,-19.01,-1.97
+s_v155_alt,v155,Is the new product commercially viable?,af_heart,clips/speech/2386a35739447fc4ceb6.mp3,3941e08f58f70b509fdf542e82cb7beb78556a4506a7b99bcea4a64fc6faff03,2338,110,184,-19.06,-3.87
+s_v156_alt,v156,Can you bring in the laundry?,af_heart,clips/speech/0a6fbf0e90f8804d21e0.mp3,ab295cd21d98c0f3fab0632a6ee3f8268896ed96ea5a19dc66b1fd5f65a55467,1609,110,190,-18.98,-6.49
+s_v157_alt,v157,Who'll put the groceries away?,af_heart,clips/speech/0e4e1f8581c17cc9f3b8.mp3,d4c215fa5843dedf39720caf7f2c2e97891f4ef45ecde89e8455f09380503577,1904,110,189,-19.03,-3.85
+s_v158_alt,v158,My charger is too hot.,af_heart,clips/speech/9ab86049a7cece4b874e.mp3,9b19ec86dc8ef3341947d8076a59529b6a68ddb84c3b0c8e7ed57496f369c491,1715,110,190,-19.03,-4.11
+s_v159_alt,v159,There's a leak under the sink.,af_heart,clips/speech/66f70b016136d44172bb.mp3,d7c21f81cb47ac1dc46eddcf5c0f8b072e2b9e158441309ad52d13f08307b02d,1644,110,190,-19.01,-3.1
+s_v160_alt,v160,Could I have another blanket?,af_heart,clips/speech/927ee01e5553eb9c0af9.mp3,dbe619fbe1d220c0755050dd9be76d6f318e5f7034de95240d8b2881ad0f09f6,1813,110,182,-19.01,-3.08
+s_v161_alt,v161,Please turn off the faucet.,af_heart,clips/speech/4b68af17ef225fef717c.mp3,1c396f9a580045276bb29eb53ddcd6531f22d005a5e8643b1cf992acedf767fc,1705,111,190,-19.0,-5.06
+s_v162_alt,v162,I found it in the trash.,af_heart,clips/speech/7e59f2760e129e7c5294.mp3,47e4f92608786f9c575ae395c3c108a92515e45c1e23a56f1956672654f722c0,1495,110,189,-18.98,-1.9
+s_v163_alt,v163,Where are the scissors?,af_heart,clips/speech/96cb4429c3066f2b36ab.mp3,99472350983a16ce46d458aea86f789dd6cd46f6071fb773627188f1cc957a44,1370,110,189,-19.0,-3.11
+s_v164_alt,v164,Should I heat up the leftovers?,af_heart,clips/speech/c3a91ba645abf52975d1.mp3,15d15f6846749d360244a65a2e5e283f7ec48caa535d23c2dfec4bd57d2831bf,1845,110,187,-19.0,-3.31
+s_v165_alt,v165,We need more laundry detergent.,af_heart,clips/speech/6178e2591d1e136a3476.mp3,40033843a01ea6c02b5b49f0c26fd5f6494da38f5749d780266c6946233ed39e,2045,110,190,-18.99,-4.9
+s_v166_alt,v166,My ring went down the drain.,af_heart,clips/speech/6168910c0de8d18881db.mp3,f321cc284924de73898c9e05576c3896cf5ab5d6683614b7281a157fd81a45b7,1711,110,184,-19.01,-1.77
+s_v167_alt,v167,This outlet doesn't work.,af_heart,clips/speech/b5551e3aea07de740067.mp3,279d322170d592f88d7133658693f81cd08a08fa1c47e037be31371878c9302f,1682,105,188,-19.08,-1.88
+s_v168_alt,v168,I'll put the kettle on.,af_heart,clips/speech/77e3b92037449346a211.mp3,99d6a9f57e95d5ad2b4e1caf916e4f399fc52cb0df3dc2bf01f5d8fbce53b46b,1424,110,184,-19.03,-1.97
+s_v169_alt,v169,Did you spill water on my shirt?,af_heart,clips/speech/22039b48cfe740bbb0ac.mp3,aee93754b2692c8ac836b7a63a09197a408e560c8d46838c9a494e2e151780f8,1923,110,190,-19.09,-5.15
+s_v170_alt,v170,I'm out running errands.,af_heart,clips/speech/34673ef85ac125ac68ec.mp3,8cf1063fcfd5b60deeab54ae856cfdb910c1b9d12205ea7623fe2cadb04850da,1544,110,181,-19.01,-1.83
+s_v171_alt,v171,Can I rinse the cup first?,af_heart,clips/speech/a973a87616f701030966.mp3,4b312e5bc4e1ab1a3ed1df6882b7cdf7ede08aced1ecdccc61c851c1f24690ef,1602,110,186,-19.04,-2.39
+s_v172_alt,v172,Fold the paper in half.,af_heart,clips/speech/dbb2532826d652aaf3b3.mp3,106c9cf87179dfe668effad68530320e7bc2f770c8de7a29957bb802d8069d30,1594,110,180,-18.99,-2.41
+s_v173_alt,v173,Can I unplug the router now?,af_heart,clips/speech/73c7770ce64b45fe1176.mp3,4294770cb467705cbd5e2af5be41b45ec29e98fbfdb9c8a8a7c22ab28d817aab,1889,110,190,-19.0,-5.01
+s_v174_alt,v174,Please excuse the clutter.,af_heart,clips/speech/46e3db12c8d99419d2ef.mp3,1d0ee71c5e09b620676d0e7587239fa7c2bfcbbe4d6d3c94fb7016f117c9939f,1632,110,190,-19.03,-3.65
+s_v175_alt,v175,How long will this take to thaw?,af_heart,clips/speech/5f05f68f64f87bf05ee1.mp3,b0db97d1ef560a114c535ccb6e37e9373fd9d134c783352d95470fdf77455722,1864,110,196,-19.01,-4.51
+s_v176_alt,v176,Is this jar airtight?,af_heart,clips/speech/18ee5ab3b92ed4d471bb.mp3,9f1c22ec00c04ea721c6053b0441aacfcc8f5a9a4b7823589d7d04ee7d9609dd,1660,110,190,-19.0,-3.75
+s_v177_alt,v177,That cheese is highly perishable.,af_heart,clips/speech/e8e0add6748d10e6ffe5.mp3,7b7ac88f2fea7e5624d5908ee59437b10261dfad2c660b2219c85cc11d38b521,2043,110,190,-19.01,-3.21
+s_v178_alt,v178,It smells like mildew in here.,af_heart,clips/speech/f0bf95a2d886e6e9118b.mp3,ba0295f6c939c7a33a268219a7a684b3ff749cb72622454cc829928446eca7bd,1871,110,190,-19.04,-2.85
+s_v179_alt,v179,This material is very durable.,af_heart,clips/speech/78afbc69fb04efca8010.mp3,63adf4deeb65f91f4ac8dfdf784b769d9668273243d3cebc9c69c2c3d89687c3,2189,110,190,-19.05,-2.01
+s_v180_alt,v180,My passport expires soon.,af_heart,clips/speech/7fd738c39a36f3301bac.mp3,ae6006cc71ddc395655dbf82c022409b25013646fa9043dac64e77f8ff1a980f,1835,110,190,-19.01,-3.3
+s_v181_alt,v181,Which platform do we need?,af_heart,clips/speech/4259d47f47969bc93f58.mp3,1f5e44c8bc2d66c64bd1c4fb7dba31b572fb80f37a1f1d03b68b1a1074f0d4b9,1685,110,190,-19.02,-3.38
+s_v182_alt,v182,My ticket is on my phone.,af_heart,clips/speech/57783f9debc33dbb8bf7.mp3,7edc64a5fc296d8833c7e4b81bda77bacb2a7ffd77b7f6993702b94ed847a2cf,1791,110,190,-19.01,-3.84
+s_v183_alt,v183,Could you show me on the map?,af_heart,clips/speech/8b60138828b8b56b5094.mp3,9df46bb9978dc52455b73b6ccdd6e80be356e97c75e868a4d702ba2d8aa36f4f,1573,110,190,-18.98,-5.03
+s_v184_alt,v184,My towel is still wet.,af_heart,clips/speech/479759bdb1a576f714f1.mp3,53ffc77705ac2e31711cc35f6caff3c6743fc049ca2c17df837bfd085a08b77f,1621,110,190,-19.04,-4.31
+s_v185_alt,v185,Where's the entrance?,af_heart,clips/speech/da6fc584cb64a7a743cc.mp3,dfa69045e7c2ff7f5fabcc6e1115240c84e9fb3223b226760aed8dc333c24c12,1372,110,179,-19.05,-1.95
+s_v186_alt,v186,Where's the emergency exit?,af_heart,clips/speech/c949b11a50c6e4dd0c6c.mp3,58cbacf5503376428921877f7478b881c7508615dda5adf18bc0d886c7c6473c,1889,110,190,-19.05,-1.86
+s_v187_alt,v187,What's on the menu?,af_heart,clips/speech/d93f5f62e9036b095110.mp3,cc6a91b250e2442a5ca48b2d5381fed695befcf8b837ef55978ee08640cb6505,1302,110,190,-19.08,-4.23
+s_v188_alt,v188,I caught the last shuttle.,af_heart,clips/speech/4703d844302860a8a241.mp3,897d79b00b8b73645ec1aff7d5d333ac07274db01c65dc0fa8474d78b87ce63c,1509,110,187,-19.01,-2.01
+s_v189_alt,v189,The fare went up again.,af_heart,clips/speech/91ceb3bf603a5fe5778f.mp3,dfef70061eef2e657b7303dcbe34585da695b93a8fa58b2f30f0055fcbb4a27c,1432,110,190,-19.03,-4.28
+s_v190_alt,v190,We drove past the roundabout.,af_heart,clips/speech/5d88352b4344e2deea0d.mp3,fd599b3fd302c56065f901a1c8c07f0896939d5357518272e54d572f7c787d7d,1925,110,188,-19.05,-5.84
+s_v191_alt,v191,Let's transfer to the Red Line here.,af_heart,clips/speech/76ec5667fd657866c01a.mp3,588a3aa5678ed377379a0cd7b1a361db3a193fd4914786bace9404bcdf0a238a,2039,110,190,-19.07,-4.68
+s_v192_alt,v192,Where do I pay the toll?,af_heart,clips/speech/28097350ce98f8539d53.mp3,6d5c1e4d18f3f9e7ff87926cd1747182508e94920746adc41d047862c2f6bc2a,1510,110,189,-18.99,-3.37
+s_v193_alt,v193,I returned the rental car.,af_heart,clips/speech/07bebc65a56ae1372e78.mp3,6edccee01d4020991d69443e1fea2e5cc4b49f39a02db2a13a06080529a4bc6e,1694,110,193,-19.01,-1.99
+s_v194_alt,v194,I'm waiting at customs.,af_heart,clips/speech/59497928c434250adb8a.mp3,b7e7f6e31151274436534b0ed7ad502bf1d3256f724047571ed84a99837a9d07,1616,109,179,-19.01,-1.79
+s_v195_alt,v195,Pick just one souvenir.,af_heart,clips/speech/9cbf682f671f65327a51.mp3,fa56b524d0f11d28813d4861ffb784bc37c0f7cc8569c1380ec42a47c634f559,1619,110,190,-19.03,-3.03
+s_v196_alt,v196,Let's ask someone for directions.,af_heart,clips/speech/89229a548dc80329153e.mp3,facc19e911a9bad216fed21db47d5487da7fc70c2b490603cfdd41e2b709071e,2064,110,185,-19.01,-1.91
+s_v197_alt,v197,Could you lend me a plug adapter?,af_heart,clips/speech/7cf49a157caee8e677ad.mp3,ea4b322714589c9e933207fedf9b3865f23474f3699ccfd6f34aaba1165ea20b,1803,110,190,-19.0,-5.37
+s_v198_alt,v198,How long is the detour?,af_heart,clips/speech/70d47ae8f305769c4487.mp3,b05c8c18fdea11b067a32145892972bcce73800096ab628d50a4e51b676f218a,1587,110,190,-19.08,-5.92
+s_v199_alt,v199,The train ride was really scenic.,af_heart,clips/speech/e5d34479dc9e163a1c79.mp3,81021f0155d7e7754013249dad29316fa464fece311cd2ccebe889e6160ba746,2002,110,188,-19.02,-1.91
+s_v200_alt,v200,What else is on the itinerary?,af_heart,clips/speech/cd20de256f6db1aeb1bb.mp3,314398d4da8f3cff52713ff96e37923b6110c13c870cf08e0b0e891d79a89e4c,1946,110,183,-19.04,-4.18
+s_v201_alt,v201,I still need to find accommodation.,af_heart,clips/speech/45506d1e80e33e15f674.mp3,b13eb93e1e04d8e381cb7b01c8468b3fd7648a767c4fac116a0a6e1b4c012123,2054,110,183,-19.04,-1.78
+s_v202_alt,v202,Is breakfast complimentary?,af_heart,clips/speech/d73f62cd395252fbf5a6.mp3,6a1843547f43bc409ef27ff119c91baccea7ace8ab9ee90f4d3400c46be060b9,1878,108,190,-19.01,-3.8
+s_v203_alt,v203,How much is the surcharge?,af_heart,clips/speech/9e10bd704fe066f0c4d9.mp3,863165683c8776bfd920cf7b37cbc87c6e322fce3a9f8f89435547691c278cd0,1792,110,191,-19.02,-3.7
+s_v204_alt,v204,Is this entrance wheelchair accessible?,af_heart,clips/speech/385838a1e8e37e56d935.mp3,4ba6bf1f2cd839d5e44093e6e0e07782cb23eaad18fed0eb2c4699d7d7833184,2419,109,190,-19.03,-3.42
+s_v205_alt,v205,I'm on the night shift today.,af_heart,clips/speech/bb644be8e67c69b27a0e.mp3,3a7bfe86303e22d83f9fc91ea6f50e5e4bd80aba7eab3224f09243e99a937a34,1731,110,186,-18.99,-3.65
+s_v206_alt,v206,What's my next task?,af_heart,clips/speech/db7a6bcae1cabcd051bb.mp3,6ca4000a22e65a1dd451a120072b44bd1f76ed921cde8592b6cac12ff9a83bdb,1511,110,190,-19.02,-3.98
+s_v207_alt,v207,The file is too big.,af_heart,clips/speech/900aa51277a8172ec119.mp3,213673f0458272d19aae17b17f96904b3ff41f34a5d6f2f98e157a92be1e53e0,1479,110,190,-19.02,-2.16
+s_v208_alt,v208,The client called again.,af_heart,clips/speech/5d40a3cad8ce6d81a71f.mp3,e5e2ea9893ae92f842883f066720901ceb7e93417b2e36fab2e9f19b4a331414,1506,110,190,-19.03,-2.64
+s_v209_alt,v209,What's the starting salary?,af_heart,clips/speech/13c194dc5822e490da4f.mp3,cbc02772789c3db4e41dcab1e53f62d01b2c1cd71b7623ce1ccc5a6a0d936dc6,1618,110,190,-19.04,-2.5
+s_v210_alt,v210,The meeting ended early.,af_heart,clips/speech/535bb0cb3afdd3b88380.mp3,0e68326e7c4e3e0d09422dabeaa6886ea1ece98476294809415319c7e3a60c88,1683,101,190,-18.99,-4.74
+s_v211_alt,v211,We need more training.,af_heart,clips/speech/84da4f92ddb8207cc80f.mp3,9595c6b5e2a7cf3f526fb34f3842ea28d4c9dd0138449c193677c2906d030a1f,1482,110,190,-18.99,-4.49
+s_v212_alt,v212,Where do I sign the form?,af_heart,clips/speech/ca3b612221e6b0a93f09.mp3,29452f6946481d8ab91ec276215d1129b9472f251a97fc39e28e91f29921e59c,1519,110,190,-19.03,-4.69
+s_v213_alt,v213,This is still a draft.,af_heart,clips/speech/f5265b6a44a807d64075.mp3,1a546d18b215cffdd33609c893c9427f239887e116b4002467f1aa0d6e238938,1439,110,190,-19.01,-2.93
+s_v214_alt,v214,What's on the agenda today?,af_heart,clips/speech/c46802cbcb40c776a64e.mp3,94375ad81fd6be6543808f4a632d667cd8f0060e3f08a84d571e13c8d707b678,1771,110,185,-19.04,-3.83
+s_v215_alt,v215,There's an error on the invoice.,af_heart,clips/speech/2add53a0ff3b574038b7.mp3,b2a7cbcca64f3cc953862fdb1485dbb885c91dc99392519ef7e01c5834a5f247,1841,110,185,-19.01,-4.17
+s_v216_alt,v216,The quote is higher than I expected.,af_heart,clips/speech/3884092c480f86de79ae.mp3,8450daedfda2316dfc476046005ca1e10a322d294389db2e33779e8dca1b71b7,2145,110,190,-19.04,-2.79
+s_v217_alt,v217,Thanks for the feedback.,af_heart,clips/speech/f806046288004e004ce9.mp3,db322be7bd11af36004b2bb501b5a142bf8a3d9695a942c2b48888c76a3df9c6,1518,110,190,-19.0,-3.34
+s_v218_alt,v218,I'll confirm tomorrow.,af_heart,clips/speech/f1b5721ce3836f369f8b.mp3,81de01102bf4cb2868bb53e3682a949041c02ce19db31fba48aa3cfea0df19ff,1554,110,188,-19.01,-1.88
+s_v219_alt,v219,I'll revise the introduction.,af_heart,clips/speech/fcabf18f653a366ba4b2.mp3,df5fd0850fca30a22abdbdb1f7495c47bf73f409f20590ef8f6952fabcf4677a,1720,110,174,-19.06,-1.96
+s_v220_alt,v220,When do we launch the campaign?,af_heart,clips/speech/9a8d93735bbe70598205.mp3,0180fa448ae1cbf92683bb0a533aa6ec770ade95505851c7efb7757ff8206ae8,1695,110,190,-19.02,-4.17
+s_v221_alt,v221,Which task takes priority?,af_heart,clips/speech/21b9b3af30c9a6b8802d.mp3,aec943b3937c85a00ff06342097aca90befa83e1eba03117aa1280494c4cd68c,1803,110,190,-18.99,-4.11
+s_v222_alt,v222,Did you approve the budget?,af_heart,clips/speech/21e1d571c7ca2d6d02c3.mp3,d96bc9cbd8adec7324dee9969f0a72136aabae68754e0e7c4d974b71645dc5f8,1617,109,188,-19.01,-2.65
+s_v223_alt,v223,It was an unexpected expense.,af_heart,clips/speech/01c1065a8d8d3cba575c.mp3,de5222bc7d2788c979f1f57f8bf784036d9794a7845486d8ee8c39f246b21456,2044,110,190,-19.02,-2.01
+s_v224_alt,v224,I need to delegate more.,af_heart,clips/speech/51ab219c086656e9fbbb.mp3,932bee468131d034bafb8f54e44d127f67cea5fa0acf8bcf124377b717fc7332,1672,110,188,-19.01,-1.82
+s_v225_alt,v225,Let me clarify one thing.,af_heart,clips/speech/987092693cc8c183003b.mp3,72cd6b4b87add3fc27f8535b70df2ef75bee26063beabc9d15186d8c8dd5d2a7,1710,110,190,-19.0,-3.12
+s_v226_alt,v226,How can we streamline ordering?,af_heart,clips/speech/86511e9d12134c34f5f7.mp3,065e38ab8a672b8324121e2321a5801575694c25c0aaf1a3e7a6c7341b47d4ae,1852,110,190,-19.02,-3.55
+s_v227_alt,v227,We set up a contingency fund.,af_heart,clips/speech/2152af489ee206e50ddf.mp3,f7bd2b0f8713ed745eacbc138b0c26b4986f5963e85cba800e9502c28d2c09cc,2102,110,183,-19.02,-4.04
+s_v228_alt,v228,Why is turnover so high?,af_heart,clips/speech/040acb0aa543ec17922f.mp3,77b6181c936c929ca8cff981a54a88e3793800504e9309f37c22750fcb7e61e0,1807,110,197,-19.05,-6.11
+s_v229_alt,v229,My neighbor took in my package.,af_heart,clips/speech/d7ccc21b94e5d6aa77ba.mp3,03522b7e6885176994e1ab3fdd4cf09b6e560f6996df9f6f6de8865521b5cbd5,1915,110,186,-19.0,-4.55
+s_v230_alt,v230,That's my cousin.,af_heart,clips/speech/2790ef8ffa0abcfd2c18.mp3,792d7d124fa1168d65010c5bc7cb49d22d22afe4c8786ca7c4ef8c58726e922c,1232,110,194,-19.07,-4.67
+s_v231_alt,v231,My roommate moved out.,af_heart,clips/speech/e1c5d3d5effe61bae365.mp3,5701a3cf1702fb51ba81cd8b265e555f27ef64e3d99692bea8d7955d5b6a5054,1536,110,183,-19.01,-4.98
+s_v232_alt,v232,Can I invite Sujin too?,af_heart,clips/speech/115db68b3a415009ec6c.mp3,8897401b8aae8451f4586a7f77417778fc003fb48c41a2ffc476f6fa3c8abf32,1851,111,190,-19.03,-2.98
+s_v233_alt,v233,That's a promise.,af_heart,clips/speech/75c112a437c3c79f0b94.mp3,98cde3f060addccc3a05f63082e3db6d7c42cb773fa75cdc969d31ed258cc0c1,1229,110,187,-19.01,-4.35
+s_v234_alt,v234,Our first guest is here.,af_heart,clips/speech/3ef76c9b656af67e5e2d.mp3,806c07befe158a672a07e576f19c24ee7c51039aeee579a90b1fbc77a4322883,1610,110,190,-19.01,-1.93
+s_v235_alt,v235,I trust your judgment.,af_heart,clips/speech/850b2d6bea170f9b1aa6.mp3,381f4189daf36d8b1505b921fc5ced624544a1cec2d101984837e7ab0f8badb8,1531,110,184,-19.03,-1.93
+s_v236_alt,v236,It's our little secret.,af_heart,clips/speech/a42ac58ec635e1d1954e.mp3,1ef5c50311c73ef7d30fb20321217e4e64ddb51a9e3a34f5e345e8d5ba40c6e1,1396,110,190,-19.02,-3.24
+s_v237_alt,v237,You don't need to apologize.,af_heart,clips/speech/b1da2dfa82574b9cff46.mp3,2015471f572091d54bc825f8abb3006016b5368774b4292982226c477abd5730,1864,110,184,-19.02,-3.78
+s_v238_alt,v238,Should I introduce you two?,af_heart,clips/speech/22c004f618bcd430ffec.mp3,ecc3bbc72e9b95fcfa639b3508b4d74c964724389964a4363ea158622c9c2467,1655,110,190,-19.02,-3.01
+s_v239_alt,v239,It's hard to forgive myself.,af_heart,clips/speech/9e503060f6bf2b061ca5.mp3,5bc7ac5de38d35e2566d3a67d68fc7cbdd463e921d4ed295f24d8a11c20d7232,1853,110,190,-19.02,-3.82
+s_v240_alt,v240,How can I support you?,af_heart,clips/speech/6fe86d75ebe23b6d9876.mp3,25a4edd14c30ce9a871d74bb40c5d3db453c89594304ed1d2d675dc59efa76e5,1562,108,190,-19.05,-4.75
+s_v241_alt,v241,Please respect my privacy.,af_heart,clips/speech/fafed2f112c7cdae760c.mp3,c33a2225d78c0a7d67f1536a33d2a8ea089098f88826db8f24170533a6b82797,1996,110,190,-19.03,-2.06
+s_v242_alt,v242,I took your advice.,af_heart,clips/speech/fbeacc4cb2a079dffa2f.mp3,23e4b31d66149daebcc4a2e166db0b639cf6ea7fae1053b293ad3f7fc09727c7,1403,110,190,-19.02,-2.52
+s_v243_alt,v243,I did it as a favor.,af_heart,clips/speech/a412fd50141ff574495e.mp3,2bf2bf3f7f119198ed2b64323e612777bf50f396139c46bf3c6df263f83b972e,1623,110,190,-19.0,-2.67
+s_v244_alt,v244,"To be honest, I'm not sure.",af_heart,clips/speech/bdf34ae35d135a75ca45.mp3,a13c655d57c3866d0d5899a5a888e3e2e03fa882ee7321d90c6f484bb9db4b11,1723,109,190,-19.0,-3.47
+s_v245_alt,v245,You can rely on me.,af_heart,clips/speech/bd739b84a91e72d41c1d.mp3,84c9efa632b386f006cc6c40e57cf11f209e7e2a8c5c408e7abb3bdd09fac928,1459,110,190,-19.01,-3.54
+s_v246_alt,v246,Did I misunderstand something?,af_heart,clips/speech/03d6680f41e93e8c8a48.mp3,bddb585270c77645022f8524b06f3b7d2afc7659b79b2873c936db960bbe2738,1866,110,190,-19.02,-4.66
+s_v247_alt,v247,That's a good compromise.,af_heart,clips/speech/d96eae138f356def3c98.mp3,67305efe65b116038ef610a565b7fa3bc089e0d23f5e9e885130edcf34766665,1698,110,188,-19.02,-3.38
+s_v248_alt,v248,I need to set a clear boundary.,af_heart,clips/speech/b08fdabece8b98f5d4be.mp3,4a6b508b72c76c42ca5ba615a2b782fd2d0b1b88acdb5ca3640ea5b97fad33df,1884,110,182,-19.06,-1.88
+s_v249_alt,v249,That was so thoughtful of you.,af_heart,clips/speech/5d9f8807f6db38079968.mp3,6ad92d94e5454c9da7d5cd36c1dc24da18e1287e83114f77568d2979c86554da,1655,110,185,-19.02,-3.55
+s_v250_alt,v250,Who do you confide in?,af_heart,clips/speech/450627ef5073f8456af3.mp3,0c003a71edfedee846d789655abedce2948f9212404cee3fc4e723187c7293dc,1526,110,190,-19.01,-2.66
+s_v251_alt,v251,We have a mutual acquaintance.,af_heart,clips/speech/3a46bf97ebb3c4f1a50b.mp3,c7d5ca2808a9f9ed1377bb05b84c52db539e4b751924f9bb19038612f79972fc,1716,110,186,-19.01,-1.79
+s_v252_alt,v252,I could use some empathy right now.,af_heart,clips/speech/514c303d6810a07183df.mp3,4748032000fa0b1a3f35dc8fc151db6f90aa44e1310a8e46769f4f520533a1e0,2038,109,176,-19.06,-1.83
+s_v253_alt,v253,I'm proud of my work.,af_heart,clips/speech/b6b1b3c02e6a73432c6f.mp3,5f235209c77cc0ce652dc21f56b084247c6d38e2b3187951c3ce6767493f1554,1556,110,188,-19.02,-1.84
+s_v254_alt,v254,I get lonely on weekends.,af_heart,clips/speech/aa6cc7e0c84f1e66388e.mp3,2a21aa82f25048b4ad269e7614dcb5bd966a91986f602ddf9be96bce727177ed,1701,110,188,-19.04,-1.94
+s_v255_alt,v255,Are you bored already?,af_heart,clips/speech/bd045c9204a73cba8e47.mp3,1de67665bf603a2e52e286f85d7947587111061ee58b525747eec6840359bbbe,1462,110,185,-19.0,-1.87
+s_v256_alt,v256,I'm too excited to sleep.,af_heart,clips/speech/cb86ead0c3140c1fd3f9.mp3,348ea3e7c936c7d8af356bafb1c0212a6ef7b0db0c4d80f7d474d12c457d279f,1757,110,190,-19.01,-1.87
+s_v257_alt,v257,I was shy as a child.,af_heart,clips/speech/6be3f686c758fe516650.mp3,b84844db0c8d8d4492ad59a5cd9610b1da2be40b38d77578d00ca1eb0cd08f8b,1588,110,190,-19.03,-2.18
+s_v258_alt,v258,You look worried.,af_heart,clips/speech/033db330b0970c4d1091.mp3,69614479c5ba082ebefed091f04edd9e4d94cea7f6cd20db39d68eae209beb67,1173,110,190,-18.99,-3.81
+s_v259_alt,v259,I feel calm now.,af_heart,clips/speech/f13b3a8c8a24d0253495.mp3,f91309246735c9aed4dfd242c8984c4d2e909fdafdd9086e8ed122201ed0bcc3,1348,110,190,-19.03,-1.8
+s_v260_alt,v260,I was just curious.,af_heart,clips/speech/093946497d145588320c.mp3,4b10d85ea8ed5b3dc8c8e09e7e64744231f580adafc39ff1dfdb77c1d419bc17,1417,110,174,-19.02,-1.88
+s_v261_alt,v261,I'm relieved it's over.,af_heart,clips/speech/451d3aa0a5b062358c48.mp3,af99cf2617c1098877596f0e4732a972899d35bb4795e464d3c154c2c2c7f551,1549,110,190,-19.05,-2.02
+s_v262_alt,v262,I'm too embarrassed to ask.,af_heart,clips/speech/f75db6c46a4eafd6c455.mp3,b16118873472858243fc05f545735d25b714a35a536c0c0897f8b19fef814ad8,1752,110,190,-19.02,-1.96
+s_v263_alt,v263,I'm not jealous.,af_heart,clips/speech/d9d8d71bdad5a7a4ca53.mp3,d6a478ef12b17bf20a84f277452286e18d447111687816334862de900bc81c0f,1259,110,190,-19.01,-2.59
+s_v264_alt,v264,Waiting makes me anxious.,af_heart,clips/speech/c970f2b5316bf4ca6b5b.mp3,32071946a48f10cbd2ccc48354c43ac8f63e4a9f5275b54c6185faa5977789a8,1664,110,190,-19.03,-2.05
+s_v265_alt,v265,I feel more confident today.,af_heart,clips/speech/77a1bc0d82af8f575a19.mp3,19e9102844160afc89aa5607ca6ba0b4af36c904af76f31c538847d0e6a8d24c,1862,110,183,-19.0,-1.93
+s_v266_alt,v266,I'm frustrated with myself.,af_heart,clips/speech/95458bb1b34689b9bca5.mp3,d8668f7de00aa6baca6a4188eebcabc68f214a92baeaf6427f2551114b09cccd,1877,110,190,-19.01,-3.83
+s_v267_alt,v267,Don't feel so guilty.,af_heart,clips/speech/6d43d6d43972bd0b9c1d.mp3,a4d5d115b3c12195c597bfa50a022ebf1d11c0caad9f7f3615e459c7f7aeb420,1535,109,190,-19.05,-2.27
+s_v268_alt,v268,That was a bit awkward.,af_heart,clips/speech/e1d4a8dc73424e081394.mp3,95540344c116d7ee33425680969944e38dfe8bf9909411e73e5a7901bf551039,1502,108,190,-19.04,-3.12
+s_v269_alt,v269,I feel a little overwhelmed right now.,af_heart,clips/speech/97e2a1d8197f6f59a36c.mp3,de01858492887e5608b1710fd78bceec489f6d49186957bc6440cf749d530153,2153,108,184,-19.03,-1.86
+s_v270_alt,v270,Do you ever get homesick?,af_heart,clips/speech/030d4820468650e3c7da.mp3,ba956fd63f9b6620671f2bbde3597bf46884d2cf31455c8ef2434f2152b3a47d,1548,110,189,-19.04,-1.94
+s_v271_alt,v271,The silence made me uneasy.,af_heart,clips/speech/3389d16728487f902050.mp3,11521e5f010434bf2c81def1ba53eaa0c5517993ab615151af897f3433651337,1734,110,190,-19.03,-2.6
+s_v272_alt,v272,I'm nostalgic for my school days.,af_heart,clips/speech/f58e78e664c9fb17dfad.mp3,f1465d82ed04cdced99a82c56af6a7008d2b670d10c0ddbdadb1f5ebee0d0aef,2173,110,190,-19.01,-2.76
+s_v273_alt,v273,Do you still feel resentful?,af_heart,clips/speech/c26bbff5b0bf4aae1a83.mp3,e9e3233441b791a97c46928d9e7afb8f19d4966219034ff0c7fdd380fd2878ab,1750,110,190,-19.01,-2.87
+s_v274_alt,v274,Why do you look so apprehensive?,af_heart,clips/speech/a1090ab201b11f22d36c.mp3,986bc43b379e77ec89c4f46aa085d680a2d1a54f4b0cabbaa02030457f5eea71,1893,110,190,-19.01,-1.86
+s_v275_alt,v275,I'm content to stay home.,af_heart,clips/speech/c13cc165b612abe73bbf.mp3,dbcd9997ece7425203bc000efbe5b561a3a15e24cd5caa1c81e6812111b97ccb,1763,110,180,-19.02,-1.74
+s_v276_alt,v276,Why am I so irritable today?,af_heart,clips/speech/ccb0b1849f0ad4e86b50.mp3,f79a05aced05379bb84494021c1a4de4e395b6023726f7e2353f3641e2fd1120,2006,110,190,-19.05,-5.67
+s_v277_alt,v277,I'll lend you mine.,af_heart,clips/speech/9b76d6040fa7bcb2bc2a.mp3,686dac93d255368d65e3066835bc4361f19bad31989eb44aeebfea5e6a46e001,1241,110,179,-19.01,-1.95
+s_v278_alt,v278,I teach math.,af_heart,clips/speech/4738544e29ca0280ed17.mp3,068bb5849bd6f3616c4d98c3fd2e2c16e617d21f1ffa29887d502bbf1cd83bdf,1251,110,190,-18.98,-3.95
+s_v279_alt,v279,Do you wear glasses?,af_heart,clips/speech/5059683bb1aa988f1f50.mp3,9351b2b8db994efd335b4ee03f304749072227cc48b3883845aba186c4fb54fe,1432,109,190,-18.99,-4.43
+s_v280_alt,v280,The storm won't last long.,af_heart,clips/speech/145f7a87409d2bacfb90.mp3,20cb36af97a47752a021ed0b1ae3f96e725895f8d8b8db7c2f29d5afd9f39e75,1738,111,183,-19.01,-4.74
+s_v281_alt,v281,There's another way.,af_heart,clips/speech/aa4ed7585edad1a88b04.mp3,f54700a4e1916901f4e0b536e0e5c561a8e3f777e6d216a4f187d803440edc32,1223,110,190,-19.02,-6.0
+s_v282_alt,v282,We're almost there.,af_heart,clips/speech/00a77c1ec62601ab7049.mp3,de8525c6130531da4a25d8a38d576d1a29f7c957f923e19c318e33c7e7095b29,1229,110,190,-19.05,-5.07
+s_v283_alt,v283,Let's go somewhere quiet.,af_heart,clips/speech/37168a3a421eb5ab58c8.mp3,1829b70316d7d8ac26844f9d84c847e9643fb893cf621965496e65914a40598a,1645,110,185,-19.07,-3.92
+s_v284_alt,v284,It's quite cold outside.,af_heart,clips/speech/707985b796dbf9646728.mp3,4d4aa0a8fe5cacf43dbac2e4f911015832837e101e16c6419bb58710a09c82e4,1687,110,190,-19.03,-3.61
+s_v285_alt,v285,I've actually eaten already.,af_heart,clips/speech/77f480e3d5ce8dba8c1f.mp3,9ab146aa901235135acbd0ef33679867edbda80b79f8761501a88b33d7e15df3,1839,110,177,-19.01,-1.75
+s_v286_alt,v286,It's especially busy today.,af_heart,clips/speech/0ef0794de3f91035f106.mp3,c38d1233520dc6b8f346f88b254794d2b55f4b8991091a6d7beb486fb2d24999,1837,110,190,-19.03,-1.88
+s_v287_alt,v287,They attend the same school.,af_heart,clips/speech/0fd729a30c909ccbe82a.mp3,882194f3cfa2d035b5e0c679cb8b94d35b8610509a183ce052144f6e082f723b,1584,110,190,-19.03,-3.71
+s_v288_alt,v288,Let's discuss your plans.,af_heart,clips/speech/3dcc27f20e6bcc82d46f.mp3,1f22cc81eaaf01dd6702000e56ea7d8b3943ab0b30ed68beaa0996408a308686,1699,110,190,-19.01,-2.2
+s_v289_alt,v289,Could you remind me of your name?,af_heart,clips/speech/2a493d92c7d57c3b6439.mp3,663b0c9fd103ce6e974f42c441b2b9341e612caea9fdddd355bcc38e22ffcd96,1760,110,190,-19.01,-4.83
+s_v290_alt,v290,I didn't expect this.,af_heart,clips/speech/d2f5b62a6f302e94b244.mp3,28b09eea21e2dd07b61da7e65bd48b079d4e36c3a774471fb7008ece9e87b88c,1419,110,186,-19.03,-1.87
+s_v291_alt,v291,Do you accept cash here?,af_heart,clips/speech/15ffe9b9bba0520a9d95.mp3,026822cc750636818ed911c92da9538133a07ee442016a226f52b7722f074619,1538,110,197,-19.03,-4.19
+s_v292_alt,v292,Everyone knew except me.,af_heart,clips/speech/2b5067c2a0b026e665e2.mp3,84b51685e3e29cca321277d8916721fca8341e920d5dfe08904312fb3eaf6478,1723,111,190,-19.02,-2.2
+s_v293_alt,v293,How does that affect us?,af_heart,clips/speech/0f6186fda945a5a6532d.mp3,be69e18a1d64198dc377ed35d7aa8d7c19fea9d2122065795002875cb429f010,1573,110,186,-19.04,-4.7
+s_v294_alt,v294,It had no effect.,af_heart,clips/speech/6db5f8bad9a62466cff0.mp3,1afd2d8a0e4f930c0c28cb8fc89e77a25a117b2d6296c55f04a94c984d9d1ac3,1373,110,190,-19.01,-3.96
+s_v295_alt,v295,My skin is very sensitive.,af_heart,clips/speech/268aca14527097004226.mp3,a21352fbe2b244e96bdc3cfc197ac988af95aa3905b77849f36db034885f9d6f,1878,110,190,-19.02,-3.13
+s_v296_alt,v296,That's the most sensible plan.,af_heart,clips/speech/c3c07edf8f5ef32502b6.mp3,ae9ede2bc8022239d1cee4fce218b96e8ff91878ac8c77b744fa40e6cf7957a6,1838,110,190,-19.02,-2.77
+s_v297_alt,v297,What's the economic outlook?,af_heart,clips/speech/93a7cef4873950dcd062.mp3,db5e02420299051759c98cfea53c5e1148c417119b35e1725ec1e646fa36e60d,1770,110,182,-19.1,-2.7
+s_v298_alt,v298,This car is economical to run.,af_heart,clips/speech/5ed03b25d904ea611d01.mp3,e775b98088269acd585fd5c66bfc024a195c0ea32488964a86f74dff8449107d,2263,110,190,-19.03,-1.8
+s_v299_alt,v299,The two colors complement each other.,af_heart,clips/speech/98fc3b3a057a89b065dc.mp3,58fb6793414942bb6ace7416f48a1d50d1bff8fe3a25586c4a0df235be58c32c,2155,110,190,-19.01,-3.02
+s_v300_alt,v300,I'll take that as a compliment.,af_heart,clips/speech/a6e61f7c7e59e620deb1.mp3,b67eb3785605ee7aa1ed486e62194aa7f18eb21691ae6860788985655debe61b,1875,110,188,-19.0,-2.79
+s_e1_alt,e1,Can I get this to go?,af_heart,clips/speech/311538ac6710011247b3.mp3,9c5755bc3a8a61e9c047f470efb1085d417f0dbcc1a17fb3b97a29b22ec4c65e,1483,110,190,-19.01,-4.51
+s_e2_alt,e2,"Could we get the check, please? We’re ready to pay.",af_heart,clips/speech/9122a90407b0e24e1f7a.mp3,e4016873ed7eb5d01f5fc34775bec4d9e1ceb52e49e89dfc6926eb92d4ba07a4,2600,110,190,-19.03,-2.11
+s_e3_alt,e3,I’m just following up on the schedule I sent yesterday.,af_heart,clips/speech/9cc76c25f221c0f73787.mp3,4be48c61b4618e51d85e61a7e7631a4bb468b5c2a8753d108ad6ed8784153fbf,3397,108,190,-19.01,-2.03
+s_e4_alt,e4,Let’s circle back after lunch.,af_heart,clips/speech/e21f895a1e4a36e21fbf.mp3,3c83e885101befd3f42154fb07ce8a67beb6c8a7e65905cbe305a43f0df60712,1863,110,190,-19.03,-3.98
+s_e5_alt,e5,Could you speak up a little?,af_heart,clips/speech/f38a555084cfdf60ed00.mp3,985047a6f25f2329a2f9b4dda5736b86ff754f6cd1a743b9d2b8ab8c2b1cbff8,1454,110,190,-19.09,-2.27
+s_e6_alt,e6,"Something came up, so I’ll be a little late.",af_heart,clips/speech/438acf24925f425f2b53.mp3,d78c444795f9d750f510476258156791e863c2ccbc74e4b5e7af538bd896df10,2377,110,184,-19.01,-2.01
+s_e7_alt,e7,Do you have this in a bigger size?,af_heart,clips/speech/41fc69f548f57fab3fa8.mp3,0e5ba2988a6498297b66aea035ef7092e9cd5e157292d2a381db270a718d1630,2025,110,189,-19.0,-4.64
+s_e8_alt,e8,My son woke up with a sore throat.,af_heart,clips/speech/25d090ff06acfbc5c75a.mp3,1bd7a63fe2fb01f9189fe7a2111ed4bbf46d91f0734869f53b6d3479ab02a45f,2137,110,190,-19.0,-4.17
+s_e9_alt,e9,Can we check in early?,af_heart,clips/speech/1d99d45548b7655529ea.mp3,f78bb79ec9126169bad55696dd29578a993ecd2f95735fbc9d82b7f8e340e138,1455,110,190,-18.98,-3.63
+s_e10_alt,e10,How do I get to the airport from here?,af_heart,clips/speech/f90c0d6ed4cdbee2af12.mp3,8ba9f95d39b3ca8e0af5f8ff1209885eb22deeea5df96e622acdaaae449052ce,2022,110,185,-19.0,-4.38
+s_e11_alt,e11,I appreciate you taking the time.,af_heart,clips/speech/0ad24e35e09d1646dfda.mp3,ce76b501280b1be95a5f544566d1c5f04fd4262a961e46f3d96102ed6e3769b2,2060,109,182,-19.01,-1.88
+s_e12_alt,e12,Sorry for the late reply. I was traveling.,af_heart,clips/speech/eb6e8c51605d80082ad9.mp3,0905cd02c73b17e11fd19335baeb6a6b1aa371644df03bada2f7966192a3c1c5,2908,110,190,-19.03,-2.0
+s_e13_alt,e13,"I see your point, but the timing worries me.",af_heart,clips/speech/314f2387f5585280a9e5.mp3,6971e3b909a4ea9da8cec488486a8dc2a6e989decb6798cdf91fd9851e1b3084,2673,110,188,-19.04,-1.9
+s_e14_alt,e14,"I’d love to, but I’m tied up this weekend.",af_heart,clips/speech/116287c53a9aec853f9b.mp3,080eaec37da4daa9e45ee89236d54a0860636e4a87c01cd1413bb6c6a22e73d7,2690,110,190,-19.05,-1.9
+s_e15_alt,e15,"If it rains, let’s play it by ear.",af_heart,clips/speech/63da8d290dae2a8a4b36.mp3,4daa3f094645e04353490e3c811f1490d26aff54e4048d231fce4746fd441ce9,2295,110,192,-19.02,-1.95
+s_e16_alt,e16,Can I take a rain check on dinner?,af_heart,clips/speech/146d6f697501190fa828.mp3,96a38792b688f0b537f90845c4ff33de5ea4bbbebdae6094635de034baf71ff4,2046,111,190,-18.99,-3.83
+s_e17_alt,e17,Lunch is on me today.,af_heart,clips/speech/d413e53a25e379c88703.mp3,1928401c97fec6ff7734b01b337d8a6662a8f4290d147207472673802beed2f7,1548,110,189,-19.03,-3.48
+s_e18_alt,e18,Are you done with the printer?,af_heart,clips/speech/ead825783e2080fe23fb.mp3,5ea31d6f396e8a3385cee1c926711e61fb0f6035ec7ed037ca2167bf6af2a601,1582,110,179,-19.01,-1.89
+s_e19_alt,e19,Give me a second to find the file.,af_heart,clips/speech/f6c44ac19752f951b87d.mp3,326d8609fa0027644efab6ad0749a6ebf08bc15008ceb3cc4436ab9847bda79d,2080,109,190,-19.0,-4.15
+s_e20_alt,e20,I’ll run some errands before work.,af_heart,clips/speech/53772090ac56f96c0e43.mp3,81621b2c315ab0b8804f1f13cecd28024d424fe21830aa200d77f1666e9818e3,2082,108,189,-19.05,-1.83
+s_e21_alt,e21,The train is running ten minutes late.,af_heart,clips/speech/dd3b7338d2c3d450dc0d.mp3,386fabf9ba6a0c9a72cdf2b33449d82eeece5470839c90cf992785fb2c55c89c,2236,110,190,-19.03,-3.66
+s_e22_alt,e22,"I’ve never skated, but I’ll give it a shot.",af_heart,clips/speech/1f1bb027ad51f2edf187.mp3,4b652eac24d63aebdbd5a2c9fbd9270ea49ace107435576cecdb6da20ab40078,2569,110,190,-19.0,-1.93
+s_e23_alt,e23,A good host knows how to read the room.,af_heart,clips/speech/40cef28635e47b0f26d6.mp3,5335331685369e0118e562fb6e463470fb6b496dbe94b5e45fdea72d28e1f626,2203,109,190,-19.04,-1.96
+s_e24_alt,e24,We need to change trains twice.,af_heart,clips/speech/812b4c1801bc78c69529.mp3,2609da229e8b77d5ed0a721653e9882c407ad1050af3c53a9dc61500599fd4e9,2026,110,190,-19.0,-2.55
+s_e25_alt,e25,"Sorry, both seats are taken.",af_heart,clips/speech/2042d04c3d5ba7bdb7fd.mp3,624a531cf0fe45e50159bd138c3932f292afe3b1b5ce5f06b6b8829eb126cc1a,1924,110,185,-19.01,-3.32
+s_e26_alt,e26,I’ll meet you at baggage claim.,af_heart,clips/speech/9756af36bf758988cfc6.mp3,4eb47c2ff70f2a7f78f1df3afa34be711b2b037575016357c4b24e9e46a5344f,1758,110,190,-19.01,-3.21
+s_e27_alt,e27,Are snacks available on board?,af_heart,clips/speech/f8b4b8eb1bb7e1ed46d1.mp3,03dcdc0864826f5f52d4f322f8b0ae21bb10c8a8f8a8a981900194c31b921832,1911,110,190,-19.02,-1.94
+s_e28_alt,e28,I’ll drop you off at the hotel.,af_heart,clips/speech/c78b25a1cdafe3f30267.mp3,b0c25ca47586c3ae50dae2ea8bcfe33d46339c7107afcaa9388066ac1c14f051,1825,110,190,-19.01,-2.96
+s_e29_alt,e29,They don’t take walk-ins on weekends.,af_heart,clips/speech/4b7ea808c7e8f5f60bdc.mp3,9b9ee04151d9d8797199e7668831d0820663787b53186a57e38e26e55e33e4ed,2116,110,189,-19.01,-3.11
+s_e30_alt,e30,There’s no extra charge for delivery.,af_heart,clips/speech/19ac278ead34dab2ed9f.mp3,48f834e47280705af91f47bdf5342df431e602fd310ca9362efa554bfe97e659,2401,110,180,-19.02,-1.81
+s_e31_alt,e31,We had to switch rooms because of the noise.,af_heart,clips/speech/5e8c592f958d76b45185.mp3,98c5359f3286a645ba913cf0159828aa949d458fcc85c1682de5957d8e06dea8,2566,110,187,-19.03,-1.69
+s_e32_alt,e32,Please hold on to your receipt.,af_heart,clips/speech/d1d20faf5a5402795988.mp3,2be5a0885d2b3398c306d0bcfa1c83a9e0062e7b6478d8c7e46232a2d4ddb192,1885,110,183,-19.03,-2.6
+s_e33_alt,e33,I won’t be able to make it to lunch.,af_heart,clips/speech/844bd253a48b5d0ab831.mp3,10bbb25e86d1b1b67b10a2861ab980fcff5b1b6ba30fe004bfe75002f1d4ed5a,1956,110,185,-18.99,-1.91
+s_e34_alt,e34,The link expired. Can you send it again?,af_heart,clips/speech/62f3b2fcb43127a7ffa3.mp3,9b4bdeacf0cf67a40d67fd174ef60e9dde05c33923656462298853d61cfd6dee,2488,110,190,-19.03,-4.05
+s_e35_alt,e35,Can I get back to you tomorrow?,af_heart,clips/speech/dca7d2c505bca6e75c28.mp3,7b8ae3d4fdb841784998adff75daa03a57564bbd54600dfb7658ee3902e9a443,1820,110,190,-18.99,-4.34
+s_e36_alt,e36,I’ll keep you posted on the repairs.,af_heart,clips/speech/a80254f6786b30835cab.mp3,f28959a5aae8d7e0dde4e4f4de88dd5878d93628d84f5fc000549ba87a1a1f78,2136,110,188,-19.01,-2.08
+s_e37_alt,e37,Let’s make sure we’re on the same page.,af_heart,clips/speech/1a576ca90d7fca5b70db.mp3,040da1ffbad878edb0d67b83eaeb9b34a0356b8b4a1aca53b586cbe5d00ca272,2196,110,190,-19.02,-1.97
+s_e38_alt,e38,Friday is a bit of a stretch for us.,af_heart,clips/speech/db168909f81a825f6f42.mp3,65f5950ce5a981dfca1999bbf27d4c9be5cf9d4a74472492438b94467ffe82a2,2257,107,189,-19.0,-2.51
+s_e39_alt,e39,Could we go over the numbers together?,af_heart,clips/speech/03de594dcc50e39311b6.mp3,1b331de1990d05d26698d1a345d008fcb39726c58d28ad022e47796bbc823c88,1902,110,190,-19.03,-4.63
+s_e40_alt,e40,Can you weigh in on the design?,af_heart,clips/speech/19a7ba5bbf1ec2679071.mp3,7080dcf588f8d0b338cad16b84b04ab18a2289adc95642152205b50d753c9da3,1779,110,190,-19.03,-4.29
+s_e41_alt,e41,Can we wrap up by five?,af_heart,clips/speech/11debf71f512dba015d2.mp3,113866a40bd8b020fb6764258291a3ff5e5f7326689d490cb413e0bd7195af74,1634,110,189,-19.0,-4.31
+s_e42_alt,e42,The ball is in your court now.,af_heart,clips/speech/23d84d7454c28519c0d3.mp3,481ae00e7d81ac277a21966e68e6fda26d9017d18da325bd11a5960be7f4adc6,1661,110,190,-19.02,-2.53
+s_e43_alt,e43,How have you been since the move?,af_heart,clips/speech/dee89aa19f4aa102db26.mp3,696a53548ce70b2bce48bdef3e1495d84c83cc4fa71abf79660c45ccc4143515,1812,110,190,-19.05,-3.52
+s_e44_alt,e44,I need a hand with these boxes.,af_heart,clips/speech/869ab903b142caad9085.mp3,3022a14f0a2e9cd890525d1db5a0ec4477ce69be9012f95640a55924eda69bde,2028,110,183,-19.01,-1.92
+s_e45_alt,e45,I sometimes feel left out at work.,af_heart,clips/speech/55b214f5bcd0e41265e7.mp3,d2da28f1f2d1e9b1a49b550b3acd05b27f618718d2e47774af5dc7e0f3dcee20,2118,110,187,-19.02,-2.22
+s_e46_alt,e46,I didn’t mean to interrupt.,af_heart,clips/speech/b2e7ba191b522bf7e2d0.mp3,a6948e53fa800e1ed6ead7203a532f6b3a2834d910869b8a5b747543e97ca4fd,1641,110,187,-19.03,-1.84
+s_e47_alt,e47,What a relief to hear you’re safe!,af_heart,clips/speech/a87e3f0938417e44f735.mp3,52d1749a4e2d3c2161a1c9c7fd2d280b9d54092213b65d5fd1c04d64f5ca50dc,1825,110,190,-19.01,-1.92
+s_e48_alt,e48,It felt good to get that off my chest.,af_heart,clips/speech/b57c8c13d239b3c68029.mp3,81c147a80c4b8cd401b3f2eee59ef5b72d751a536d8ee67cd10e2726816e8718,2168,110,190,-18.99,-3.95
+s_e49_alt,e49,I’ve been too hard on myself lately.,af_heart,clips/speech/fabadab617761b37735f.mp3,6a617ff49dd8d88731017ab8faad70061f1ea34aeae3593d5a1f079a0bad783d,2072,110,190,-19.02,-2.0
+s_e50_alt,e50,I know I can count on you.,af_heart,clips/speech/4242d4a24c0f36fae9bd.mp3,6142a9de665de02ca83b4cae913bb9a2957a36c28a3820a8d4487a6f2274c59e,1685,110,190,-19.02,-2.07
+s_e51_alt,e51,"No, please, after you.",af_heart,clips/speech/f1ee04d1788c84beea5c.mp3,d06a6c9c9e0de5eaa9c52770066a69a8efda25f06ce15dc189edc8cf78abfe95,1575,110,190,-19.01,-1.83
+s_e52_alt,e52,Would Friday work for you?,af_heart,clips/speech/8242732a4ef4bd9a6fba.mp3,5624c50cdf549e16cc394be4b41ad35d0489428bf8ac76a9955dc4c7a321e16c,1606,110,190,-19.0,-3.5
+s_e53_alt,e53,I have no idea where he went.,af_heart,clips/speech/5c5279afb80d2347c98f.mp3,f973457ffd1366a094dfdfd885b33f90a68d45327d89a3cba5f7dd9e452e456c,1857,110,187,-19.02,-1.9
+s_e54_alt,e54,I always mix up those two stations.,af_heart,clips/speech/799ae72b0a43779baae1.mp3,fd35b5fb25b2e7c9734fa3b56cd988ae628df452a51f5caa986b572fb7f252cb,2238,110,190,-19.02,-1.87
+s_e55_alt,e55,I’m leaning toward staying home.,af_heart,clips/speech/5d4e31e75853b772949f.mp3,4a5448fe089e1cff079f12426a2e9519fb8e0d9a416236907f07a3e68e1fdceb,1872,110,182,-19.07,-1.88
+s_e56_alt,e56,Your explanation makes sense.,af_heart,clips/speech/2537aae98288c337db8d.mp3,e36f8201dc1d088bfeec03e1c2774452ef7764bf701dcbceb9162f6ebeb6822a,1920,110,189,-19.0,-2.45
+s_e57_alt,e57,Don’t get me wrong. I love the idea.,af_heart,clips/speech/b0c78a1b58ec998aa674.mp3,a4f8abc389064102c5c39d801ebcf1e75951c79b2879d6614e989fbbf3d5d206,2441,110,190,-19.0,-1.83
+s_e58_alt,e58,"If I heard you right, we’re leaving at six.",af_heart,clips/speech/59e9bde444da1702f291.mp3,47a89d9dccbf03620bc235a2a08e12f1e715d5413881f242a579afa7261a5a40,2495,109,188,-19.03,-1.85
+s_e59_alt,e59,I think we’re onto something here.,af_heart,clips/speech/b593e2fbee551eabfc32.mp3,a8a74ee09470da96a5d7c8e92632ccf0ba3311d8213cede370d53bc2bb36859d,1808,110,190,-19.03,-1.94
+s_e60_alt,e60,Camping isn’t really my thing.,af_heart,clips/speech/d0879f88312b3ecb3ec3.mp3,4d2d306a8077668ef188cf731195b2d22f0065b2c6163cb53839106f1d3ea6bd,1968,110,190,-19.05,-2.52

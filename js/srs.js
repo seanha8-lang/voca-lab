@@ -5,6 +5,16 @@
    않게 직전 상황을 피하고, 아직 보지 않은 상황을 먼저 고른다. */
 var VARIANT_FIELDS = [
   'kind',
+  'acceptedAnswers',
+  'cmp',
+  'dict',
+  'tip',
+  'explain',
+  'target',
+  'options',
+  'type',
+  'alt',
+  'altKo',
   'say',
   'ko',
   'hl',
@@ -35,10 +45,14 @@ function variantCount(q) {
 function pickVariant(type, id, count) {
   if (count < 2) return 0;
   var st = variantState(type, id) || {};
-  var seen = Array.isArray(st.seen) ? st.seen.filter((n) => Number.isInteger(n) && n >= 0 && n < count) : [];
+  var seen = Array.isArray(st.seen)
+    ? st.seen.filter((n) => Number.isInteger(n) && n >= 0 && n < count)
+    : [];
   // A missing record means the learner already met the original sentence.
   var last = Number.isInteger(st.last) && st.last >= 0 && st.last < count ? st.last : 0;
   var use = Array.isArray(st.use) ? st.use.filter((n) => Number.isInteger(n) && n >= 0 && n < count) : [];
+  if (!seen.length) seen.push(0);
+  if (!use.length) use.push(0);
   var pick = -1;
   for (var i = 0; i < count; i++)
     if (i !== last && seen.indexOf(i) < 0) {
@@ -52,14 +66,23 @@ function pickVariant(type, id, count) {
         break;
       }
   if (pick < 0) pick = (last + 1) % count;
-  use = use.filter((n) => n !== pick).concat(pick).slice(-count * 2);
+  use = use
+    .filter((n) => n !== pick)
+    .concat(pick)
+    .slice(-count * 2);
   if (seen.indexOf(pick) < 0) seen.push(pick);
-  LS.set(variantKey(type, id), JSON.stringify({ seen: seen, last: pick, use: use }));
+  LS.set(
+    variantKey(type, id),
+    JSON.stringify({ seen, last: pick, use, formats: st.formats, format: st.format })
+  );
   return pick;
 }
 function noteOriginal(type, id) {
-  if (variantState(type, id)) return 0;
-  LS.set(variantKey(type, id), JSON.stringify({ seen: [0], last: 0, use: [0] }));
+  const state = variantState(type, id) || {};
+  const seen = Array.isArray(state.seen) ? state.seen : [];
+  const use = Array.isArray(state.use) ? state.use.filter((n) => n !== 0) : [];
+  if (!seen.includes(0)) seen.push(0);
+  LS.set(variantKey(type, id), JSON.stringify({ ...state, seen, last: 0, use: use.concat(0) }));
   return 0;
 }
 /* ---------------- 망각곡선 복습 (SRS 1→3→7→30일) ---------------- */

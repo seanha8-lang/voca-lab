@@ -370,6 +370,7 @@ function sheetHTML() {
       '<div class="setrow"><b>화면 모드</b><button class="claim" onclick="cycleMode()">' +
       (prefMode() ? (resolvedMode() === 'dark' ? '다크' : '라이트') : '시스템') +
       '</button></div>' +
+      '<button class="voice-link" onclick="go(\'voice\')">' + ic('mic',20) + '음성 학습 · 해설 설정' + ic('chev',18) + '</button>' +
       notificationSettings() +
       '<div class="setrow"><b>정답을 맞히면 발음 자동 재생</b>' +
       '<button class="switch' +

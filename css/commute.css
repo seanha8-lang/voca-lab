@@ -1,0 +1,231 @@
+.listen-page {
+  max-width: 560px;
+}
+.listen-page .nav h1 {
+  margin-right: auto;
+}
+.listen-page button {
+  cursor: pointer;
+}
+.listen-source,
+.listen-player header,
+.listen-clock,
+.listen-times,
+.listen-controls,
+.listen-controls button,
+.listen-player header small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.listen-source {
+  margin: 14px 0;
+  justify-content: space-between;
+  font-weight: 750;
+  padding-left: 4px;
+}
+.listen-source select,
+#listen-query {
+  background: var(--card);
+  border-radius: 14px;
+  height: 48px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font: inherit;
+  padding: 0 12px;
+}
+.listen-source select {
+  width: 68%;
+  min-width: 0;
+}
+.listen-page .listen-player {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--hero2), var(--card) 50%);
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+.listen-player header {
+  justify-content: space-between;
+}
+.listen-player header small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--purple);
+}
+.listen-player header strong {
+  font-size: 13px;
+  color: var(--ink2);
+  font-weight: 650;
+}
+#listen-lines {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#listen-en {
+  letter-spacing: -0.6px;
+  font-size: clamp(23px, 5vw, 30px);
+  line-height: 1.22;
+  margin-bottom: 14px;
+}
+#listen-ko {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin: 8px 0;
+}
+#listen-why {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: var(--ink2);
+}
+.listen-clock {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.listen-clock progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--purple);
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: none;
+}
+.listen-clock progress::-webkit-progress-bar {
+  background: var(--bg2);
+}
+.listen-clock progress::-webkit-progress-value {
+  background: var(--purple);
+}
+.listen-controls {
+  justify-content: center;
+  gap: 24px;
+  margin: 22px 0 6px;
+}
+.listen-controls button {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  background: var(--card2);
+  color: var(--ink);
+  justify-content: center;
+}
+.listen-controls button:disabled {
+  opacity: 0.45;
+}
+#listen-play {
+  height: 72px;
+  width: 72px;
+  background: var(--purple);
+  color: white;
+  box-shadow: 0 6px 15px #6958f240;
+}
+#listen-play svg {
+  fill: white;
+}
+#listen-play i {
+  width: 19px;
+  height: 22px;
+  border-left: 6px solid white;
+  border-right: 6px solid white;
+}
+#listen-end {
+  min-height: 44px;
+  margin: auto;
+  padding: 8px 16px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+#listen-end:not([hidden]) {
+  display: block;
+}
+#listen-prev svg {
+  transform: rotate(180deg);
+}
+.listen-times {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 14px;
+  gap: 6px;
+}
+.listen-times button {
+  text-align: center;
+  font-weight: 700;
+  min-height: 46px;
+  background: var(--card);
+  color: var(--ink2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 14px;
+}
+.listen-times button[aria-pressed='true'] {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+.listen-guide {
+  margin: 22px 6px 8px;
+}
+.listen-guide p,
+#listen-choices {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin: 8px 0;
+  word-break: keep-all;
+}
+#listen-editor {
+  background: var(--card);
+  border-radius: 20px;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+}
+#listen-editor summary {
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 44px;
+}
+#listen-query {
+  width: 100%;
+  font-size: 16px;
+}
+#listen-choices {
+  max-height: 245px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#listen-choices label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  cursor: pointer;
+}
+#listen-choices input {
+  height: 20px;
+  width: 20px;
+  flex-shrink: 0;
+  accent-color: var(--purple);
+}
+#listen-choices b {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+}
+@media (max-width: 370px) {
+  .listen-page .listen-player {
+    padding: 15px;
+  }
+  .listen-times button {
+    font-size: 13px;
+    padding: 2px;
+  }
+}

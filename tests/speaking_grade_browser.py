@@ -5,6 +5,8 @@ Run from the repository root:
     python3 tests/speaking_grade_browser.py
 """
 import unittest
+import os
+from pathlib import Path
 
 import browser_smoke
 
@@ -40,7 +42,7 @@ class SpeakingGrade(unittest.TestCase):
         self.app = browser_smoke.Browser()
         self.app.setUp()
         self.addCleanup(self.app.tearDown)
-        self.app.start()
+        self.app.start(new=self._testMethodName=='test_travel_beginner_spoken_variants')
         self.page = self.app.page
         self.ev = self.app.ev
 
@@ -133,6 +135,51 @@ class SpeakingGrade(unittest.TestCase):
             with self.subTest(text=text):
                 got = self.grade(item, text)
                 self.assertEqual(got['success'], expected, (text, got))
+
+    def test_travel_beginner_spoken_variants(self):
+        from recognition_browser import SPEECH
+        self.page.set_default_timeout(15000)
+        self.ev(SPEECH)
+        self.assertEqual(self.ev('[S.kind,curQ().id]'), ['trial','v45'])
+        self.app.answer()
+        for choice in ['왕초보', '해외여행', '5문제']:
+            self.page.get_by_role('button', name=choice, exact=True).click()
+        self.app.action('obFinish')
+        ids = self.ev('S.q.map(q=>q.id)')
+        self.assertEqual(len(ids),5)
+        self.assertTrue({'v180','e1'}.issubset(ids))
+        for _ in ids:
+            self.app.answer()
+        self.assertEqual(self.ev('[S.screen,dailyCount(),S.run.ok]'), ['result',5,5])
+        self.page.get_by_role('button',name='배운 표현 말하기').click()
+        fixtures = {
+            's_v180_alt': ['My passport expires soon.', 'My passport will expire soon.',
+                            'My passport is about to expire.'],
+            's_e1_alt': ['Can I get this to go?', 'Could I get this to go?', 'Can I have this to go?'],
+        }
+        completed = set()
+        for item in self.ev('S.spk.items.map(it=>it.id)'):
+            if item not in fixtures:
+                self.app.action('spkRevealNow')
+            else:
+                for index,answer in enumerate(fixtures[item]):
+                    self.app.action('spkAgain' if index else 'spkBegin')
+                    if self.page.locator('#voice-agree').count():
+                        self.app.click('#voice-agree')
+                    self.page.wait_for_function('voiceActive() && S.spk.micLive')
+                    self.ev('answer=>mic.send(answer)',answer)
+                    self.app.action('spkStop')
+                    grade=self.ev('S.spk.grade')
+                    self.assertTrue(grade['success'], (item,answer,grade))
+                    if 'about to' in answer:
+                        self.assertIn('임박', grade['reason'])
+                if out:=os.getenv('V23_SCREENS'):
+                    self.page.screenshot(path=Path(out)/f'first-{item}.png', full_page=True)
+                completed.add(item)
+            if len(completed)==2:
+                break
+            self.app.action('spkNextItem')
+        self.assertEqual(completed,set(fixtures))
 
     def test_first_lesson_to_linked_speaking(self):
         # Finish a real set with the two review cases, then open 배운 표현 말하기

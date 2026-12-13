@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+import os
+import shutil
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +28,7 @@ def words(text):
 
 def load():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
         page = browser.new_page()
         page.set_content('<html><body></body></html>')
         for path in LOAD:

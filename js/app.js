@@ -52,6 +52,7 @@
             t.tagName === 'A' ||
             (t.hasAttribute && t.hasAttribute('onclick'))
           ) {
+            if (S.screen === 'shadow' || voiceActive()) return;
             sfxCtxOf();
             sfxTap();
             return;
