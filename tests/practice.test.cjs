@@ -9,7 +9,7 @@ test('every parent rotates distinct situations and formats, with matching keys, 
   const counts = {};
   const formats = {};
   const items = [...app.VOCAB, ...app.GRAMMAR, ...app.EXPR];
-  assert.equal(items.length, 510);
+  assert.equal(items.length, 670);
   const priority = new Set([
     // Items with >=6 appearances in the original seed-421084 90-day run, plus the onboarding example.
     ...[

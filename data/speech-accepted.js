@@ -1523,3 +1523,313 @@ applySpeakingAnswers({
     opposites: ['Camping is really my thing.', "Camping's really my thing."],
   },
 });
+
+// e61~e120 연결 말하기의 허용 답안과 자연스러운 대안.
+applySpeakingAnswers({
+  e61: {
+    accepted: ['Is Tuesday morning good for you?'],
+    alts: ['Can we meet Tuesday morning?'],
+    alternativeNote: 'be good for you도 일정이 괜찮은지 묻는 자연스러운 표현이에요. work for you는 시간이 맞는지에 초점을 둬요.',
+  },
+  e62: {
+    accepted: ['Shall we get started with the first item?'],
+    alts: ['Let’s begin with the first item.'],
+    alternativeNote: 'begin은 get started와 같은 뜻이에요. Shall we는 가볍게 동의를 구하는 말이에요.',
+  },
+  e63: {
+    accepted: ['Could we move the meeting to three?'],
+    alts: ['Can we reschedule the meeting for three?'],
+    alternativeNote: 'reschedule은 일정을 다시 잡는다는 격식 있는 표현이에요.',
+  },
+  e64: {
+    accepted: ['How about we split the work between us?'],
+    alts: ['Let’s divide the work between us.'],
+    alternativeNote: 'divide도 나눈다는 뜻이지만 split up이 회화에서 더 편하게 들려요.',
+  },
+  e65: {
+    accepted: ['Could you check the draft when you have a moment?'],
+    alts: ['Could you review the draft later?'],
+    alternativeNote: 'review는 더 꼼꼼히 검토한다는 느낌이에요. take a look은 가볍게 한번 봐 달라는 부탁이에요.',
+  },
+  e66: {
+    accepted: ['I’d like to ask for two days off in May.'],
+    alts: ['I’d like to take a short break in May.'],
+    alternativeNote: 'take a short break는 휴가를 낸다는 뜻이지만 업무 일정과는 연결되지 않아요.',
+  },
+  e67: {
+    accepted: ['Let me update you before the call.'],
+    alts: ['Let me explain the project before the call.'],
+    alternativeNote: 'update you는 최신 상황만 알려 준다는 뜻이라 bring you up to speed와 결이 비슷해요.',
+  },
+  e68: {
+    accepted: ['Let’s wait on the decision until Friday.'],
+    alts: ['Let’s decide after Friday.'],
+    alternativeNote: 'wait on은 결정을 잠시 미룬다는 뜻이에요. after Friday는 금요일이 지난 뒤라는 뜻이라 조금 달라요.',
+  },
+  e69: {
+    accepted: ['That’s just what I thought.'],
+    alts: ['I was thinking the same thing.'],
+    alternativeNote: 'I was thinking the same thing은 상대 의견에 공감한다는 자연스러운 말이에요.',
+  },
+  e70: {
+    accepted: ['I’d take a different approach to the problem.'],
+    alts: ['I see it a bit differently.'],
+    alternativeNote: 'see it differently는 사람이 아니라 관점이 다르다고 말해서 부드러워요.',
+  },
+  e71: {
+    accepted: ['I’ll send you a summary by tomorrow evening.'],
+    alts: ['I’ll put together a summary tomorrow.'],
+    alternativeNote: 'put together는 자료를 정리해 만든다는 뜻이에요. by tomorrow evening은 기한을 분명히 해 줘요.',
+  },
+  e72: {
+    accepted: ['Could you do anything on the price if we order more?'],
+    alts: ['Is the price negotiable if we order more?'],
+    alternativeNote: 'negotiable은 협상할 수 있다는 격식 있는 말이에요.',
+  },
+  e73: {
+    accepted: ['Could you quote me for fifty units by Friday?'],
+    alts: ['Could you send pricing for fifty units by Friday?'],
+    alternativeNote: 'pricing은 가격표 전반을 뜻해요. quote는 그 수량에 맞춘 견적이에요.',
+  },
+  e74: {
+    accepted: ['I’ve come to see Mr. Kim from the sales team.'],
+    alts: ['I have an appointment with Mr. Kim from the sales team.'],
+    alternativeNote: 'have an appointment는 예약이 잡혀 있다는 사실을 먼저 알려 주는 표현이에요.',
+  },
+  e75: {
+    accepted: ['Could you connect me to extension 204?'],
+    alts: ['Could I have extension 204, please?'],
+    alternativeNote: 'connect me to도 전화를 연결해 달라는 뜻이에요. Could I have는 더 짧고 부드러운 부탁이에요.',
+  },
+  e76: {
+    accepted: ['Did you have a chance to look at my email?'],
+    alts: ['Have you seen my email yet?'],
+    alternativeNote: 'Have you seen은 조금 더 직접적인 확인이에요.',
+  },
+  e77: {
+    accepted: ['I’m sorry to ask, but can we move our meeting to Friday?'],
+    alts: ['Can we reschedule our meeting for Friday?'],
+    alternativeNote: 'reschedule은 일정을 다시 잡는다는 뜻으로, 사과 없이 일정만 바꿀 때 써요.',
+  },
+  e78: {
+    accepted: ['Could you explain the process to me once more?'],
+    alts: ['Could you go over the process again step by step?'],
+    alternativeNote: 'go over는 다시 훑어 설명한다는 뜻이에요. walk me through는 단계별로 안내한다는 느낌이 강해요.',
+  },
+  e79: {
+    accepted: ['I’ve given the whole team access to the folder.'],
+    alts: ['The folder is now available to the whole team.'],
+    alternativeNote: 'access를 주었다고 하면 권한까지 넘겼다는 뜻이 분명해져요.',
+  },
+  e80: {
+    accepted: ['We’re working to a tight deadline this week.'],
+    alts: ['We’re really short on time this week.'],
+    alternativeNote: 'short on time은 남은 시간이 부족하다는 뜻으로 더 일상적인 표현이에요.',
+  },
+});
+
+applySpeakingAnswers({
+  e81: {
+    accepted: ['I’d like to set up a savings account.'],
+    alts: ['Can I open a savings account here?'],
+    alternativeNote: 'set up은 계좌를 만든다는 뜻으로 open과 비슷해요. Can I open…?은 더 짧은 부탁이에요.',
+  },
+  e82: {
+    accepted: ['Could you send it to a different address?'],
+    alts: ['I need to update the shipping address.'],
+    alternativeNote: 'update the shipping address는 주소를 새 주소로 바꾼다는 뜻이에요.',
+  },
+  e83: {
+    accepted: ['I still haven’t received my package.'],
+    alts: ['My delivery is late.'],
+    alternativeNote: 'delivery is late는 배달 자체가 늦었다는 뜻이라 택배 상자를 가리키지 않아요.',
+  },
+  e84: {
+    accepted: ['I’d like to send this back and get my money back.'],
+    alts: ['Can I exchange this for something else?'],
+    alternativeNote: 'exchange는 다른 물건으로 바꾸는 것이지 환불은 아니에요.',
+  },
+  e85: {
+    accepted: ['Does this still have warranty coverage?'],
+    alts: ['Can I get this repaired for free?'],
+    alternativeNote: '무상 수리를 물을 때는 get this repaired for free라고 해요.',
+  },
+  e86: {
+    accepted: ['Do you have time for coffee on Thursday?'],
+    alts: ['Shall we grab a coffee on Thursday?'],
+    alternativeNote: 'grab a coffee는 가볍게 커피 한잔하자는 구어 표현이에요.',
+  },
+  e87: {
+    accepted: ['It’s been a while!'],
+    alts: ['Fancy seeing you here!'],
+    alternativeNote: 'Fancy seeing you here는 예상 밖의 장소에서 만났을 때 쓰는 말이에요.',
+  },
+  e88: {
+    accepted: ['I’ve heard a lot about you.'],
+    alts: ['Your name comes up often.'],
+    alternativeNote: 'Your name comes up often은 이야기가 자주 나온다는 뜻이에요.',
+  },
+  e89: {
+    accepted: ['Would you like to come over for dinner?'],
+    alts: ['Shall I cook dinner for you?'],
+    alternativeNote: '내가 요리하겠다는 제안이라 초대의 뜻이 조금 달라요.',
+  },
+  e90: {
+    accepted: ['I’m sorry for snapping at you.'],
+    alts: ['I didn’t mean to sound harsh.'],
+    alternativeNote: '말투가 세게 들렸다는 점을 사과하는 표현이에요.',
+  },
+  e91: {
+    accepted: ['You can do this.'],
+    alts: ['Good luck!'],
+    alternativeNote: 'Good luck은 행운을 비는 말이라 해낼 수 있다는 확신은 덜 담겨요.',
+  },
+  e92: {
+    accepted: ['Congratulations on your promotion!'],
+    alts: ['Well done on the new role!'],
+    alternativeNote: 'Well done은 해낸 일을 칭찬하는 말이에요.',
+  },
+  e93: {
+    accepted: ['That sounds really hard.'],
+    alts: ['That must be exhausting.'],
+    alternativeNote: 'That must be exhausting은 상대가 지쳤을 것이라고 헤아리는 말이에요.',
+  },
+  e94: {
+    accepted: ['Could you keep this between us?'],
+    alts: ['Please don’t tell anyone.'],
+    alternativeNote: 'Please don’t tell anyone은 더 직접적인 부탁이에요.',
+  },
+  e95: {
+    accepted: ['I’d love to, but I’m swamped.'],
+    alts: ['I’m afraid I can’t this time.'],
+    alternativeNote: 'I’m afraid I can’t는 이유를 말하지 않는 짧은 거절이에요.',
+  },
+  e96: {
+    accepted: ['Let’s check in with each other next week.'],
+    alts: ['I’ll follow up next week.'],
+    alternativeNote: 'follow up은 내가 먼저 연락하겠다는 뜻이에요.',
+  },
+  e97: {
+    accepted: ['It’s really cold out there, isn’t it?'],
+    alts: ['Some weather we’re having, huh?'],
+    alternativeNote: 'Some weather we’re having은 날씨가 심하다는 뜻을 가볍게 던지는 말이에요.',
+  },
+  e98: {
+    accepted: ['I think I’ve lost my way. Could you help me?'],
+    alts: ['I’m trying to find the station.'],
+    alternativeNote: '찾고 있는 장소를 먼저 말하는 방식이에요.',
+  },
+  e99: {
+    accepted: ['Is this line for security?'],
+    alts: ['Where do I go through security?'],
+    alternativeNote: '보안 검색대가 어디인지 묻는 다른 방식이에요.',
+  },
+  e100: {
+    accepted: ['Could I have some water, please?'],
+    alts: ['Is it possible to get a glass of water?'],
+    alternativeNote: 'Is it possible to…는 아주 공손한 요청이에요.',
+  },
+});
+
+applySpeakingAnswers({
+  e101: {
+    accepted: ['The air conditioning in my room is broken.'],
+    alts: ['My room is too warm.'],
+    alternativeNote: 'My room is too warm은 방이 덥다는 사실만 말해요. 원인을 짚으려면 air conditioning을 써요.',
+  },
+  e102: {
+    accepted: ['When does it open?'],
+    alts: ['Is it open now?'],
+    alternativeNote: 'Is it open now?는 지금 문을 열었는지만 묻는 말이에요.',
+  },
+  e103: {
+    accepted: ['How long does it take to get there?'],
+    alts: ['Will it take long to get there?'],
+    alternativeNote: 'Will it take long?은 오래 걸리는지 짧게 묻는 표현이에요.',
+  },
+  e104: {
+    accepted: ['I’d like to hire a car for three days.'],
+    alts: ['Do you have cars available for three days?'],
+    alternativeNote: 'hire a car는 영국식 표현이에요. available은 빌릴 차가 있는지 묻는 말이에요.',
+  },
+  e105: {
+    accepted: ['Could I reserve a table for four at seven?'],
+    alts: ['Do you have a table for four at seven?'],
+    alternativeNote: 'Do you have a table…?은 예약 가능 여부를 묻는 자연스러운 표현이에요.',
+  },
+  e106: {
+    accepted: ['I have a peanut allergy.'],
+    alts: ['I can’t eat peanuts.'],
+    alternativeNote: 'I can’t eat peanuts는 알레르기라는 이유까지는 말하지 않아요.',
+  },
+  e107: {
+    accepted: ['Could I have that with oat milk instead?'],
+    alts: ['Can you make it with oat milk?'],
+    alternativeNote: 'make it with는 재료를 바꿔 달라는 뜻이에요.',
+  },
+  e108: {
+    accepted: ['Let’s go halves on the bill.'],
+    alts: ['I’ll pay for my own.'],
+    alternativeNote: 'go halves는 반씩 나눈다는 구어 표현이고, I’ll pay for my own은 내 몫만 낸다는 뜻이에요.',
+  },
+  e109: {
+    accepted: ['Could you lower the price a little?'],
+    alts: ['That’s a bit expensive for me.'],
+    alternativeNote: 'That’s a bit expensive는 가격이 부담스럽다는 간접적인 신호예요.',
+  },
+  e110: {
+    accepted: ['Could I swap this for a different size?'],
+    alts: ['Can I get a refund instead?'],
+    alternativeNote: 'swap은 교환, refund는 환불이라는 차이가 있어요.',
+  },
+  e111: {
+    accepted: ['Just take a little off, please.'],
+    alts: ['Not too short, please.'],
+    alternativeNote: 'Not too short는 길이를 지켜 달라는 부탁이에요.',
+  },
+  e112: {
+    accepted: ['The reservation is under Kim.'],
+    alts: ['I booked a table for seven.'],
+    alternativeNote: 'I booked a table은 예약했다는 사실만 말해요. 이름은 under Kim으로 붙여요.',
+  },
+  e113: {
+    accepted: ['I’d like to book an appointment.'],
+    alts: ['Can I see a doctor today?'],
+    alternativeNote: 'see a doctor today는 오늘 진료가 가능한지 묻는 직접적인 말이에요.',
+  },
+  e114: {
+    accepted: ['Do you have something for a headache?'],
+    alts: ['What do you recommend for a headache?'],
+    alternativeNote: 'What do you recommend는 약사에게 추천을 구하는 표현이에요.',
+  },
+  e115: {
+    accepted: ['I’m considering a membership.'],
+    alts: ['Can I try a day pass first?'],
+    alternativeNote: 'day pass는 하루 이용권이라 등록 전에 시험해 볼 수 있어요.',
+  },
+  e116: {
+    accepted: ['I’m moving into a new place next month.'],
+    alts: ['I’m changing apartments next month.'],
+    alternativeNote: 'move into는 새집에 들어간다는 뜻이에요.',
+  },
+  e117: {
+    accepted: ['Would you mind keeping the noise down after ten?'],
+    alts: ['The noise is a bit loud at night.'],
+    alternativeNote: '소리가 크다는 사실만 말하는 간접적인 부탁이에요.',
+  },
+  e118: {
+    accepted: ['When are you able to come and install it?'],
+    alts: ['What times are available for installation?'],
+    alternativeNote: 'What times are available은 가능한 시간대를 묻는 표현이에요.',
+  },
+  e119: {
+    accepted: ['There’s a crack in my phone screen.'],
+    alts: ['My phone screen is broken.'],
+    alternativeNote: 'broken은 더 심하게 망가진 느낌이고, cracked는 금이 간 상태예요.',
+  },
+  e120: {
+    accepted: ['Let’s grab lunch if the weather improves.'],
+    alts: ['We can have lunch outside if it stays dry.'],
+    alternativeNote: 'stays dry는 비가 오지 않는 상태를 말해요.',
+  },
+});

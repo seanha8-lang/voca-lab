@@ -37,6 +37,7 @@ function render() {
   const tabScroll = shop ? app.querySelector('.fit-tabs')?.scrollLeft || 0 : 0;
   let focusId = shop ? document.activeElement?.id : '';
   if (focusId === 'buy-cancel' || focusId === 'buy-confirm') focusId = 'fit-action';
+  carouselStop();
   app.innerHTML = view() + sheetHTML() + dictHTML();
   if (shop) restoreShop(tabScroll, focusId);
   if (S.screen === 'learn') {
@@ -53,6 +54,7 @@ function render() {
   voiceMounted();
   if (S.screen === 'shadow') shadowMounted();
   if (S.screen === 'commute') commuteMounted();
+  if (S.screen === 'home') carouselMounted();
   if (inLesson()) handsFreeMounted();
 }
 function go(scr) {

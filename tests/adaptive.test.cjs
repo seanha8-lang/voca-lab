@@ -78,7 +78,8 @@ test('oldest overdue rows keep review seats, and remaining mistakes are visible 
   const wrong = seed(app, 10, 8, { stage: 0, last: -1 });
   const home = app.viewHome();
   assert.match(home, /남은 오답 복습하기/);
-  assert.match(home, /오답 3개 포함/);
+  // 복습 카드는 12월 개편 뒤 복습 탭으로 옮겨졌고, 홈에는 남은 오답 바로가기만 남습니다.
+  assert.match(app.reviewCard(), /오답 3개 포함/);
   app.openDaily();
   assert.ok(wrong.includes(app.curQ().id));
   assert.ok(old.slice(0, 3).every((id) => app.S.q.some((q) => q.id === id)));

@@ -928,3 +928,534 @@ const PRACTICE_PAIRS = {
   g142: ['팀 면담', '급여에 대해 논의합시다.', 'Let’s {} salaries.', 'discuss', 'discuss about', 'discuss 바로 뒤에 논의할 주제를 말해요. talk about과 구별하세요.'],
   g143: ['은행 창구', '여기서 돈을 빌릴 수 있나요?', 'Can I {} money here?', 'borrow', 'lend', '내가 빌릴 때는 borrow, 다른 사람에게 빌려줄 때는 lend예요.'],
 };
+
+/* g151~g250 연습 문장 — 규칙, 예문, 대화. 같은 ID의 복습에 이어집니다. */
+Object.assign(PRACTICE_GRAMMAR, {
+  g151: [
+    '시작한 시점을 말할 때는 since, 기간을 말할 때는 for를 써요.',
+    ['회사 생활', '그는 2021년부터 이 프로젝트를 맡고 있어요.', 'He/has/run/this/project/since/2021.', '시작한 해 앞에는 since를 써요.'],
+    ['How long have you known her?', '우리는 대학 때부터 친구예요.', 'We/have/been/friends/since/college.', 'college는 시작 시점이라 since를 붙여요.'],
+  ],
+  g152: [
+    '지금까지의 경험을 물을 때는 Have you ever + 과거분사를 써요.',
+    ['여행 경험', '혹시 그 섬에 가 본 적 있어요?', 'Have/you/ever/been/to/that/island?', '가 본 경험은 been to로 말해요.'],
+    ['Have you ever tried raw fish?', '아니, 한 번도 먹어 본 적 없어.', 'No,/I/have/never/tried/it.', '한 번도 없다는 never로 대답해요.'],
+  ],
+  g153: [
+    'never를 have와 과거분사 사이에 넣어 한 번도 없었던 경험을 말해요.',
+    ['해외 경험', '그녀는 해외에서 산 적이 없어요.', 'She/has/never/lived/abroad.', 'has 뒤에 never를 넣어요.'],
+    ['Do you like seafood?', '나는 회를 한 번도 먹어 본 적이 없어.', 'I/have/never/tried/raw/fish.', '먹어 본 경험은 tried로 말해요.'],
+  ],
+  g154: [
+    '아직 끝나지 않은 기간에는 현재완료로 횟수를 말해요.',
+    ['바쁜 하루', '오늘 회의를 두 번 했어요.', 'I/have/had/two/meetings/today.', 'today는 아직 이어지는 기간이라 현재완료를 써요.'],
+    ['You look tired.', '이번 주에 밤을 세 번 새웠어.', 'I/have/stayed/up/three/nights/this/week.', 'this week도 아직 끝나지 않은 기간이에요.'],
+  ],
+  g155: [
+    '이미 정해 둔 약속은 현재진행형으로 말해요.',
+    ['주말 계획', '우리는 토요일에 부모님을 만나기로 했어요.', 'We/are/visiting/my/parents/on/Saturday.', '이미 정한 방문이라 현재진행형을 써요.'],
+    ['Are you free tonight?', '미안, 나는 여덟 시에 친구를 만나.', 'Sorry,/I/am/meeting/a/friend/at/eight.', '정해 둔 약속을 알려 줄 때 be -ing를 써요.'],
+  ],
+  g156: [
+    'be about to + 동사원형은 곧 일어날 일을 말해요.',
+    ['회의 시작 전', '회의가 곧 시작하려 해요.', 'The/meeting/is/about/to/start.', 'about to 뒤에는 동사원형이 와요.'],
+    ['Can you talk now?', '미안, 나 지금 나가려던 참이야.', 'Sorry,/I/am/about/to/leave.', '지금 막 나가려는 상황이에요.'],
+  ],
+  g157: [
+    '제출 기한이 정해진 일은 be due로 말하고 마감일 앞에는 on을 써요.',
+    ['업무 마감', '이번 달 보고서는 수요일이 마감이에요.', 'This/month’s/report/is/due/on/Wednesday.', '마감일 앞에는 on을 써요.'],
+    ['When do we need to submit it?', '다음 주 월요일까지 내야 해요.', 'It/is/due/on/next/Monday.', 'due on으로 마감일을 말해요.'],
+  ],
+  g158: [
+    'be supposed to + 동사원형은 정해진 규칙이나 약속을 말해요.',
+    ['출근 규칙', '우리는 9시까지 출근하기로 되어 있어요.', 'We/are/supposed/to/be/at/work/by/nine.', '정해진 규칙이라 be supposed to를 써요.'],
+    ['Why are you still here?', '나는 여섯 시에 아이를 데리러 가기로 되어 있어.', 'I/am/supposed/to/pick/up/my/kid/at/six.', '정해 둔 일정을 be supposed to로 말해요.'],
+  ],
+  g159: [
+    '근거 있는 예상은 be likely to + 동사원형으로 말해요.',
+    ['날씨 예보', '오후에 비가 올 것 같아요.', 'It/is/likely/to/rain/this/afternoon.', 'likely 뒤에는 to와 동사원형이 와요.'],
+    ['Do you think she will get the job?', '그녀가 뽑힐 가능성이 높아.', 'She/is/likely/to/get/the/job.', '가능성이 높다는 likely to로 말해요.'],
+  ],
+  g160: [
+    'tend to + 동사원형은 ~하는 경향이 있다는 뜻이에요.',
+    ['성격 이야기', '그는 약속 시간에 늦는 편이에요.', 'He/tends/to/be/late/for/appointments.', '주어가 he라서 tends로 써요.'],
+    ['Why do you drink tea at night?', '나는 밤에 커피를 피하는 편이야.', 'I/tend/to/avoid/coffee/at/night.', 'to 뒤에는 동사원형 avoid가 와요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g161: [
+    'had better + 동사원형은 강한 권고나 경고를 나타내요.',
+    ['늦은 밤', '너는 지금 자는 게 좋겠어.', 'You/had/better/go/to/bed/now.', 'had better 뒤에는 동사원형이 와요.'],
+    ['Should I call him?', '그에게 지금 알려 주는 게 좋겠어.', 'You/had/better/tell/him/now.', '강하게 권할 때 had better를 써요.'],
+  ],
+  g162: [
+    'ought to + 동사원형은 마땅히 해야 할 일을 말해요.',
+    ['예의', '우리는 어른에게 자리를 양보해야 해요.', 'We/ought/to/give/up/our/seats/to/older/people.', 'ought to 뒤에는 동사원형이 와요.'],
+    ['What should I do?', '너는 그녀에게 직접 말하는 게 좋겠어.', 'You/ought/to/talk/to/her/in/person.', 'ought to 뒤에는 동사원형이 와요.'],
+  ],
+  g163: [
+    '과거 일에 대한 강한 추측은 must have + 과거분사로 말해요.',
+    ['택시 안', '그녀는 지갑을 택시에 두고 내렸음에 틀림없어요.', 'She/must/have/left/her/wallet/in/the/taxi.', '확신에 가까운 추측이에요.'],
+    ['Why is the office dark?', '모두 퇴근했음에 틀림없어.', 'Everyone/must/have/gone/home.', '과거에 일어난 일을 추측해요.'],
+  ],
+  g164: [
+    '이미 한 일에 “할 필요 없었는데”라고 할 때 needn’t have + 과거분사를 써요.',
+    ['택시를 탄 뒤', '택시를 탈 필요 없었는데.', 'You/needn’t/have/taken/a/taxi.', '이미 탔다는 사실이 담겨 있어요.'],
+    ['Did you wait long?', '기다릴 필요 없었는데.', 'You/needn’t/have/waited.', '상대가 괜히 기다렸을 때 써요.'],
+  ],
+  g165: [
+    '두 가지 중 하나를 고를 때 would rather A than B를 써요.',
+    ['주말 선택', '나는 집에서 쉬는 게 낫겠어.', 'I/would/rather/rest/at/home.', 'rather 뒤에는 동사원형이 와요.'],
+    ['Do you want to drive?', '아니, 나는 걷는 게 낫겠어.', 'No,/I/would/rather/walk.', '차라리 걷겠다는 뜻이에요.'],
+  ],
+  g166: [
+    'prefer A to B는 than이 아니라 to로 비교해요.',
+    ['음료 취향', '나는 탄산수보다 생수를 더 좋아해요.', 'I/prefer/still/water/to/sparkling/water.', '비교 대상 앞에는 to를 써요.'],
+    ['Coffee or tea?', '그녀는 차보다 커피를 더 좋아해.', 'She/prefers/coffee/to/tea.', '주어가 she라서 prefers를 써요.'],
+  ],
+  g167: [
+    '기꺼이 하겠다는 의향은 be willing to로 말해요.',
+    ['새 프로젝트', '그는 새 프로젝트를 맡을 의향이 있어요.', 'He/is/willing/to/take/on/the/new/project.', 'to 뒤에는 동사원형이 와요.'],
+    ['Can you stay a bit longer?', '네, 저는 기꺼이 남을 수 있어요.', 'Yes,/I/am/willing/to/stay.', '기꺼이 하겠다는 뜻이에요.'],
+  ],
+  g168: [
+    '거의 확실한 결과는 be bound to + 동사원형으로 말해요.',
+    ['시험 전', '이번 시험은 어려울 게 뻔해요.', 'This/exam/is/bound/to/be/hard.', 'bound to 뒤에는 동사원형이 와요.'],
+    ['Should I tell him now?', '그는 틀림없이 화낼 거야.', 'He/is/bound/to/get/mad.', '확신하는 예상이에요.'],
+  ],
+  g169: [
+    'Would you mind + 동명사로 정중하게 부탁해요.',
+    ['문 닫기', '문을 닫아 주시겠어요?', 'Would/you/mind/closing/the/door?', 'mind 뒤에는 동명사가 와요.'],
+    ['It’s a bit loud.', '음량을 줄여 주시겠어요?', 'Would/you/mind/turning/it/down?', '구동사 it down도 그대로 이어요.'],
+  ],
+  g170: [
+    'be worth + 동명사는 ~할 가치가 있다는 뜻이에요.',
+    ['전시회', '이 전시는 볼 가치가 있어요.', 'This/exhibition/is/worth/seeing.', 'worth 뒤에는 동명사가 와요.'],
+    ['Is the book good?', '읽을 가치가 있어.', 'It/is/worth/reading.', '가치가 있다는 뜻이에요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g171: [
+    'can’t help + 동명사는 ~하지 않을 수 없다는 뜻이에요.',
+    ['웃긴 영상', '그 영상을 보고 웃지 않을 수 없었어요.', 'I/couldn’t/help/laughing/at/the/video.', 'help 뒤에는 동명사가 와요.'],
+    ['Why are you smiling?', '그 생각만 하면 웃음이 나.', 'I/can’t/help/smiling/at/the/thought.', '어쩔 수 없이 웃음이 난다는 뜻이에요.'],
+  ],
+  g172: [
+    'be busy + 동명사로 ~하느라 바쁘다는 뜻을 말해요.',
+    ['연말', '그는 세금 신고를 준비하느라 바빠요.', 'He/is/busy/preparing/his/tax/return.', 'busy 뒤에는 동명사가 와요.'],
+    ['Can you talk now?', '미안, 나 지금 회의 준비하느라 바빠.', 'Sorry,/I/am/busy/getting/ready/for/a/meeting.', '하느라 바쁘다는 뜻이에요.'],
+  ],
+  g173: [
+    'avoid 뒤에는 동명사를 붙여 피하는 행동을 말해요.',
+    ['건강', '그는 기름진 음식을 피해요.', 'He/avoids/eating/fatty/food.', 'avoid 뒤에는 동명사가 와요.'],
+    ['Any advice for the trip?', '관광객이 많은 시간대는 피하세요.', 'Avoid/traveling/during/peak/hours.', '피하라는 조언에 동명사를 써요.'],
+  ],
+  g174: [
+    'consider 뒤에는 동명사를 붙여 검토 중인 일을 말해요.',
+    ['여행 계획', '우리는 제주도 여행을 고려하고 있어요.', 'We/are/considering/taking/a/trip/to/Jeju.', 'consider 뒤에는 동명사가 와요.'],
+    ['Are you buying the house?', '아직 고려 중이야.', 'We/are/still/considering/buying/it.', '검토 중이라는 뜻이에요.'],
+  ],
+  g175: [
+    'keep + 동명사로 계속 이어지는 행동을 말해요.',
+    ['수업 중', '그 학생은 계속 질문했어요.', 'The/student/kept/asking/questions.', 'keep 뒤에는 동명사가 와요.'],
+    ['Did he stop calling?', '아니, 계속 전화했어.', 'No,/he/kept/calling/me.', '계속했다는 뜻이에요.'],
+  ],
+  g176: [
+    'instead of 뒤에는 동명사를 붙여 “~하는 대신”을 말해요.',
+    ['교통', '버스를 타는 대신 걸었어요.', 'I/walked/instead/of/taking/the/bus.', 'of 뒤에는 동명사가 와요.'],
+    ['Aren’t you having coffee?', '커피 대신 차를 마실게.', 'I’ll/have/tea/instead/of/coffee.', '명사가 올 때도 instead of를 써요.'],
+  ],
+  g177: [
+    'without 뒤에는 동명사를 붙여 ~하지 않고를 말해요.',
+    ['출근길', '아침을 먹지 않고 나왔어요.', 'I/left/without/eating/breakfast.', 'without 뒤에는 동명사가 와요.'],
+    ['Did you say goodbye?', '인사도 없이 갔어.', 'He/left/without/saying/goodbye.', '~하지 않고 떠났다는 뜻이에요.'],
+  ],
+  g178: [
+    'by + 동명사로 수단과 방법을 말해요.',
+    ['시험 공부', '나는 요약을 만들어서 시험을 준비해요.', 'I/prepare/for/exams/by/making/summaries.', 'by 뒤에는 동명사가 와요.'],
+    ['How did you get here?', '지하철을 타서 왔어.', 'I/got/here/by/taking/the/subway.', '교통수단도 by -ing로 방법을 말해요.'],
+  ],
+  g179: [
+    'on + 동명사는 ~하자마자라는 뜻이에요.',
+    ['회의 시작', '회의를 시작하자마자 문제가 드러났어요.', 'The/problem/appeared/on/starting/the/meeting.', 'on 뒤에는 동명사가 와요.'],
+    ['When did you call him?', '소식을 듣자마자 전화했어.', 'I/called/him/on/hearing/the/news.', '~하자마자라는 뜻이에요.'],
+  ],
+  g180: [
+    'have + 목적어 + 과거분사로 일을 맡긴 결과를 말해요.',
+    ['세탁', '나는 코트를 세탁했어요.', 'I/had/my/coat/cleaned.', '목적어 뒤에는 과거분사가 와요.'],
+    ['Your hair looks different.', '머리를 잘랐어.', 'I/got/my/hair/cut.', 'get + 목적어 + p.p. 형태예요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g181: [
+    '관계대명사 what은 ~하는 것이라는 뜻으로 명사 역할을 해요.',
+    ['선물', '이게 내가 원하던 거예요.', 'This/is/what/I/wanted.', 'what 앞에 명사가 없어요.'],
+    ['Did you find your keys?', '그게 그녀에게 필요한 거야.', 'That/is/what/she/needs.', 'what이 필요한 대상을 이어 줘요.'],
+  ],
+  g182: [
+    '목적격 관계대명사는 whom이나 who로 사람을 이어요.',
+    ['소개', '저분이 제가 말씀드린 변호사예요.', 'That/is/the/lawyer/whom/I/mentioned.', '목적격이라 whom을 써요.'],
+    ['Do you know him?', '그분이 우리가 상담한 의사야.', 'He/is/the/doctor/whom/we/consulted.', '목적어 자리를 whom이 채워요.'],
+  ],
+  g183: [
+    '전치사가 앞에 오면 사람에는 whom을 써요.',
+    ['의뢰인', '그분이 우리가 일한 의뢰인이에요.', 'He/is/the/client/with/whom/we/worked.', '전치사 with 뒤에 whom이 와요.'],
+    ['Is this the manager?', '네, 제가 이야기한 사람이에요.', 'Yes,/he/is/the/person/to/whom/I/spoke.', '격식 있는 자리에서 whom을 써요.'],
+  ],
+  g184: [
+    'whoever는 누구든 ~하는 사람이라는 뜻이에요.',
+    ['면접', '먼저 오는 사람이 기다리면 돼요.', 'Whoever/comes/first/can/wait.', 'whoever가 주어 역할을 해요.'],
+    ['Who can join?', '누구든 관심 있는 사람은 환영이에요.', 'Whoever/is/interested/is/welcome.', '누구든이라는 뜻이에요.'],
+  ],
+  g185: [
+    '시간 명사 뒤에서 when으로 때를 이어 줘요.',
+    ['추억', '그때가 내가 처음 서울에 온 때였어.', 'That/was/the/time/when/I/first/came/to/Seoul.', 'the time when 형태예요.'],
+    ['When did you start?', '그날이 내가 이 일을 시작한 날이야.', 'That/was/the/day/when/I/started/this/job.', 'when 뒤에는 완전한 문장이 와요.'],
+  ],
+  g186: [
+    'the reason why로 이유를 이어 말해요.',
+    ['설명', '그게 우리가 계획을 바꾼 이유예요.', 'That/is/the/reason/why/we/changed/the/plan.', 'why 뒤에는 완전한 문장이 와요.'],
+    ['Why did you call?', '그게 내가 전화한 이유야.', 'That/is/why/I/called.', '회화에서는 the reason을 빼기도 해요.'],
+  ],
+  g187: [
+    '의문사가 목적어면 전치사를 문장 끝에 둬요.',
+    ['상담', '누구와 상담했어요?', 'Who/did/you/consult/with?', '전치사 with가 끝에 와요.'],
+    ['I heard she came with someone.', '그녀는 누구와 왔어?', 'Who/did/she/come/with?', '전치사 with가 문장 끝에 와요.'],
+  ],
+  g188: [
+    '생김새를 물을 때 What does it look like?를 써요.',
+    ['분실물', '그 가방은 어떻게 생겼어요?', 'What/does/the/bag/look/like?', 'like가 문장 끝에 와요.'],
+    ['My brother is coming.', '그는 어떻게 생겼어?', 'What/does/he/look/like?', '사람의 생김새를 물을 때 써요.'],
+  ],
+  g189: [
+    '걸리는 시간은 How long does it take to + 동사원형으로 물어요.',
+    ['이동', '공항까지 얼마나 걸려요?', 'How/long/does/it/take/to/get/to/the/airport?', 'to부정사가 걸리는 일을 설명해요.'],
+    ['Should we take a taxi?', '지하철로 얼마나 걸려?', 'How/long/does/it/take/by/subway?', '수단을 붙여 물을 수도 있어요.'],
+  ],
+  g190: [
+    '앞말에 동의할 때 So나 Neither 뒤에 조동사를 되풀이해요.',
+    ['취향', '나도 그 카페 좋아해.', 'So/do/I.', '앞 문장이 긍정이라 So를 써요.'],
+    ['I can’t swim.', '나도 못 해.', 'Neither/can/I.', '부정에 동의할 때 Neither를 써요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g191: [
+    'both A and B는 둘 다를 뜻하고 동사는 복수로 맞춰요.',
+    ['회의', '두 팀 모두 준비됐어요.', 'Both/teams/are/ready.', '복수 주어라 are를 써요.'],
+    ['Did everyone enjoy it?', '아이들과 부모 모두 즐거워했어.', 'Both/the/children/and/the/parents/enjoyed/it.', 'both A and B 형태예요.'],
+  ],
+  g192: [
+    'either A or B는 둘 중 하나를 뜻해요.',
+    ['일정', '금요일이나 월요일에 보내 주세요.', 'Please/send/it/either/Friday/or/Monday.', 'or로 두 선택을 이어요.'],
+    ['When are you free?', '토요일이나 일요일은 괜찮아.', 'Either/Saturday/or/Sunday/works/for/me.', '둘 중 아무 날이나 괜찮다는 뜻이에요.'],
+  ],
+  g193: [
+    'not only A but also B로 둘 다 강조해요.',
+    ['자기소개', '그녀는 노래뿐 아니라 작곡도 해요.', 'She/not/only/sings/but/also/writes/songs.', 'B 쪽이 더 강조돼요.'],
+    ['Does he speak Japanese?', '일본어뿐 아니라 한국어도 해.', 'He/speaks/not/only/Japanese/but/also/Korean.', '두 언어 모두 가능하다는 뜻이에요.'],
+  ],
+  g194: [
+    'as well as는 ~뿐 아니라라는 뜻이에요.',
+    ['업무', '그는 디자인뿐 아니라 개발도 해요.', 'He/does/development/as/well/as/design.', 'as well as로 덧붙여요.'],
+    ['Does she teach adults?', '성인뿐 아니라 아이들도 가르쳐.', 'She/teaches/kids/as/well/as/adults.', '둘 다 가르친다는 뜻이에요.'],
+  ],
+  g195: [
+    'few는 거의 없음, a few는 조금 있음을 뜻해요.',
+    ['동네', '우리 동네에는 카페가 거의 없어요.', 'There/are/few/cafes/in/my/neighborhood.', '거의 없다는 부정의 뜻이에요.'],
+    ['Do you have time?', '몇 분 정도는 있어.', 'I/have/a/few/minutes.', '조금 있다는 긍정의 뜻이에요.'],
+  ],
+  g196: [
+    'little은 거의 없음, a little은 조금 있음을 뜻해요.',
+    ['바쁜 아침', '시간이 거의 없어요.', 'We/have/little/time.', '거의 없다는 뜻이에요.'],
+    ['Do you need help?', '조금만 도와주면 돼.', 'A/little/help/would/be/great.', '조금이라는 긍정의 뜻이에요.'],
+  ],
+  g197: [
+    'most of the + 복수명사로 특정 집단의 대부분을 말해요.',
+    ['회의', '회의 참석자 대부분이 찬성했어요.', 'Most/of/the/attendees/agreed.', 'of the 뒤에 복수명사가 와요.'],
+    ['What do students prefer?', '학생 대부분이 온라인 수업을 선호해.', 'Most/of/the/students/prefer/online/classes.', 'prefer는 복수에 맞춘 형태예요.'],
+  ],
+  g198: [
+    'each of the + 복수명사 뒤에는 단수 동사를 써요.',
+    ['업무 분담', '각 담당자에게 안내를 보냈어요.', 'Each/of/the/managers/was/notified.', '단수 동사 was를 써요.'],
+    ['Did everyone get a badge?', '각 참가자가 배지를 받았어.', 'Each/of/the/participants/was/given/a/badge.', 'each는 단수 취급이에요.'],
+  ],
+  g199: [
+    'every 뒤에는 단수명사와 단수 동사를 써요.',
+    ['공항', '모든 승객이 보안 검색을 받아요.', 'Every/passenger/goes/through/security.', '단수 동사 goes를 써요.'],
+    ['Do I need a ticket?', '모든 방문객이 표를 사야 해.', 'Every/visitor/has/to/buy/a/ticket.', 'every + 단수명사예요.'],
+  ],
+  g200: [
+    'one of the + 최상급 + 복수명사 형태로 “~중 하나”를 말해요.',
+    ['여행', '이건 내가 가 본 가장 조용한 도시 중 하나예요.', 'This/is/one/of/the/quietest/cities/I/have/visited.', 'cities는 복수예요.'],
+    ['Is this restaurant good?', '여기 내가 아는 최고의 식당 중 하나야.', 'It/is/one/of/the/best/restaurants/I/know.', '복수 restaurants를 써요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g201: [
+    'so + 형용사 + that으로 정도와 결과를 이어요.',
+    ['카페', '커피가 너무 뜨거워서 마실 수 없었어요.', 'The/coffee/was/so/hot/that/I/couldn’t/drink/it.', 'so 뒤에는 형용사 hot이 와요.'],
+    ['Why are you late?', '길이 너무 막혀서 늦었어.', 'The/traffic/was/so/bad/that/I/was/late.', '결과를 that절로 이어요.'],
+  ],
+  g202: [
+    'such + 명사구 + that으로 정도와 결과를 이어요.',
+    ['여행', '너무 멋진 여행이라서 다시 가고 싶어요.', 'It/was/such/a/great/trip/that/we/want/to/go/again.', '단수명사라 such a great trip이에요.'],
+    ['Why are you so happy?', '너무 좋은 소식이라서 기뻐.', 'It/is/such/good/news/that/I/am/happy.', 'news는 셀 수 없어서 a를 쓰지 않아요.'],
+  ],
+  g203: [
+    'enough는 형용사 뒤에 두고 to부정사로 결과를 이어요.',
+    ['이사', '이 가방은 혼자 들 만큼 가벼워요.', 'This/bag/is/light/enough/to/carry/alone.', 'light enough to carry 형태예요.'],
+    ['Can she drive?', '그녀는 운전할 만큼 나이가 들었어.', 'She/is/old/enough/to/drive.', 'enough가 형용사 뒤에 와요.'],
+  ],
+  g204: [
+    '미래의 기간은 in + 기간으로 말해요.',
+    ['배송', '주문은 사흘 뒤에 도착할 거예요.', 'Your/order/will/arrive/in/three/days.', 'in + 기간은 미래 시점이에요.'],
+    ['When is the doctor available?', '한 시간 뒤에 보실 수 있어요.', 'She/will/be/available/in/an/hour.', '지금부터 한 시간 뒤라는 뜻이에요.'],
+  ],
+  g205: [
+    'within + 기간은 그 기간 안에라는 뜻이에요.',
+    ['고객 안내', '환불은 7일 안에 처리돼요.', 'The/refund/is/processed/within/seven/days.', '기간 안이라는 뜻이에요.'],
+    ['When will I hear back?', '이틀 안에 연락드릴게요.', 'We/will/contact/you/within/two/days.', '기간이 끝나기 전에 연락한다는 뜻이에요.'],
+  ],
+  g206: [
+    'as long as로 조건을 부드럽게 말해요.',
+    ['규칙', '규칙을 지키는 한 이용할 수 있어요.', 'You/can/use/it/as/long/as/you/follow/the/rules.', '조건을 나타내요.'],
+    ['Can I borrow your car?', '금요일까지 돌려준다면 빌려줄 수 있어.', 'As/long/as/you/return/it/by/Friday.', '조건을 붙여 허락해요.'],
+  ],
+  g207: [
+    'whereas로 두 사실을 뚜렷하게 대조해요.',
+    ['취향', '나는 고기를 먹는데 아내는 채식만 해요.', 'I/eat/meat/whereas/my/wife/is/vegetarian.', '두 절을 대조해요.'],
+    ['Do you have the same schedule?', '나는 아침형인데 그는 저녁형이야.', 'I/am/a/morning/person/whereas/he/is/a/night/owl.', '차이를 강조해요.'],
+  ],
+  g208: [
+    'in addition to 뒤에는 명사나 동명사를 붙여요.',
+    ['업무', '회의 외에도 보고서도 준비해 주세요.', 'In/addition/to/the/meeting/prepare/the/report.', 'to 뒤에 명사가 와요.'],
+    ['Does she teach only adults?', '성인 외에도 아이들을 가르쳐.', 'In/addition/to/adults/she/teaches/kids.', '~외에도라는 뜻이에요.'],
+  ],
+  g209: [
+    'thanks to + 명사로 좋은 결과의 이유를 말해요.',
+    ['성과', '팀 덕분에 목표를 달성했어요.', 'Thanks/to/the/team/we/hit/the/target.', '좋은 결과의 이유예요.'],
+    ['Did the event go well?', '네 덕분에 잘됐어.', 'Thanks/to/you/it/went/well.', '고마움을 담은 표현이에요.'],
+  ],
+  g210: [
+    'according to + 명사로 정보의 출처를 밝혀요.',
+    ['뉴스', '뉴스에 따르면 내일 눈이 와요.', 'According/to/the/news/it/will/snow/tomorrow.', '출처를 먼저 말해요.'],
+    ['How do you know?', '안내문에 따르면 9시에 문을 열어.', 'According/to/the/notice/it/opens/at/nine.', '안내문이 출처예요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g211: [
+    'It takes + 시간 + to부정사로 걸리는 시간을 말해요.',
+    ['업무', '이 작업은 두 시간쯤 걸려요.', 'It/takes/about/two/hours/to/finish/this/task.', 'It은 형식 주어예요.'],
+    ['How long did it take?', '정리하는 데 한 시간 걸렸어.', 'It/took/an/hour/to/clean/up.', '과거에는 took를 써요.'],
+  ],
+  g212: [
+    'It is + 형용사 + to부정사로 평가를 말해요.',
+    ['여행', '혼자 여행하는 것은 재미있어요.', 'It/is/fun/to/travel/alone.', 'to부정사가 진짜 주어예요.'],
+    ['Is the exam hard?', '합격하기는 어려워.', 'It/is/hard/to/pass.', '평가를 먼저 말해요.'],
+  ],
+  g213: [
+    'seem + 형용사 또는 seem to + 동사원형으로 보이는 상태를 말해요.',
+    ['관찰', '그 계획은 위험해 보여요.', 'The/plan/seems/risky.', 'seem 뒤에 형용사가 와요.'],
+    ['Is he okay?', '그는 좀 지쳐 보여.', 'He/seems/a/bit/tired.', '보이는 상태를 말해요.'],
+  ],
+  g214: [
+    'make sure 뒤에 절을 붙여 확인을 당부해요.',
+    ['출발 전', '여권을 챙겼는지 확인해.', 'Make/sure/you/have/your/passport.', '절이 이어져요.'],
+    ['Anything else?', '창문이 닫혔는지 확인해 줘.', 'Make/sure/the/windows/are/closed.', '상태를 확인해 달라는 뜻이에요.'],
+  ],
+  g215: [
+    'be sure to + 동사원형으로 꼭 하라고 당부해요.',
+    ['예약', '꼭 예약을 확인해.', 'Be/sure/to/confirm/the/booking.', 'to 뒤에 동사원형이 와요.'],
+    ['Do I need anything?', '꼭 신분증을 가져가.', 'Be/sure/to/bring/your/ID.', '당부하는 표현이에요.'],
+  ],
+  g216: [
+    'advise + 사람 + to부정사로 조언을 전해요.',
+    ['상담', '변호사가 계약서를 읽어 보라고 했어요.', 'The/lawyer/advised/me/to/read/the/contract.', '사람 다음에 to부정사가 와요.'],
+    ['Any tips for the interview?', '준비를 많이 하라고 조언했어.', 'She/advised/me/to/prepare/a/lot.', '조언의 내용이 to부정사로 와요.'],
+  ],
+  g217: [
+    'remind + 사람 + to부정사로 잊지 않게 일러 줘요.',
+    ['약속', '그에게 열 시에 전화하라고 알려 줘.', 'Remind/him/to/call/at/ten.', 'to부정사가 할 일을 알려 줘요.'],
+    ['I might forget.', '내가 알려 줄게.', 'I’ll/remind/you/to/send/it.', '상대에게 일러 주는 표현이에요.'],
+  ],
+  g218: [
+    'allow + 사람 + to부정사로 허용을 말해요.',
+    ['사무실', '회사는 점심시간에 외출을 허락해요.', 'The/company/allows/us/to/leave/at/lunch.', '사람 다음에 to부정사가 와요.'],
+    ['Can I take photos?', '여기서는 사진 촬영이 허용돼.', 'You/are/allowed/to/take/photos/here.', '수동태 be allowed to 형태예요.'],
+  ],
+  g219: [
+    'encourage + 사람 + to부정사로 격려를 말해요.',
+    ['수업', '선생님이 우리에게 더 많이 읽으라고 했어요.', 'The/teacher/encouraged/us/to/read/more.', '격려의 내용이 to부정사로 와요.'],
+    ['I’m nervous about the speech.', '잘할 거라고 격려해 줄게.', 'I’ll/encourage/you/to/try.', '용기를 주는 표현이에요.'],
+  ],
+  g220: [
+    'tell + 사람 + to부정사로 말을 전해요.',
+    ['지시', '상사가 나에게 보고서를 보내라고 했어요.', 'My/boss/told/me/to/send/the/report.', 'tell 뒤에 사람이 와요.'],
+    ['What did she say?', '그녀가 나에게 앉으라고 했어.', 'She/told/me/to/sit/down.', '전달에는 told me to를 써요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g221: [
+    'the + 형용사는 사람들 집단을 가리켜요.',
+    ['사회', '가난한 사람들도 교육을 받을 권리가 있어요.', 'The/poor/also/have/the/right/to/education.', '복수 뜻이라 have를 써요.'],
+    ['What does the policy do?', '그 정책은 젊은 사람들을 돕습니다.', 'It/helps/the/young.', 'the young은 젊은 사람들이에요.'],
+  ],
+  g222: [
+    '관사는 첫 소리로 정해요.',
+    ['기다림', '삼십 분을 기다렸어요.', 'I/waited/for/thirty/minutes.', '숫자 앞에서도 첫 소리로 관사를 골라요.'],
+    ['How long is the class?', '한 시간이에요.', 'It/is/an/hour/long.', 'an hour가 맞아요.'],
+  ],
+  g223: [
+    'advice는 셀 수 없어서 pieces of advice로 세요.',
+    ['상담', '좋은 조언을 들었어요.', 'I/got/some/good/advice.', 'some과 함께 써요.'],
+    ['Any suggestions?', '조언 좀 해 줄래?', 'Can/you/give/me/some/advice?', 'advice는 불가산이에요.'],
+  ],
+  g224: [
+    'furniture는 불가산이라 pieces로 세요.',
+    ['집', '가구를 좀 사야 해요.', 'We/need/to/buy/some/furniture.', 'some furniture 형태예요.'],
+    ['Is the apartment furnished?', '가구가 거의 없어요.', 'There/is/little/furniture.', 'furniture는 단수 취급이에요.'],
+  ],
+  g225: [
+    '무생물의 소유·관계는 of로 표현해요.',
+    ['건물', '건물의 색이 마음에 들어요.', 'I/like/the/color/of/the/building.', '무생물이라 of를 써요.'],
+    ['Whose office is this?', '매니저 사무실이에요.', 'It/is/the/manager’s/office.', '사람이라 ’s를 써요.'],
+  ],
+  g226: [
+    'there is/are 뒤 명사의 수에 맞춰 동사를 골라요.',
+    ['주차장', '주차장에 차가 세 대 있어요.', 'There/are/three/cars/in/the/parking/lot.', '복수라 are를 써요.'],
+    ['Is there any milk?', '아니, 냉장고에 우유가 없어.', 'No,/there/is/no/milk/in/the/fridge.', '불가산은 is를 써요.'],
+  ],
+  g227: [
+    '금액·기간·거리는 하나로 묶어 단수 동사를 써요.',
+    ['가격', '이십 달러면 충분해요.', 'Twenty/dollars/is/enough.', '금액은 단수 취급해요.'],
+    ['How far is it?', '오 킬로미터는 걸어가기엔 멀어.', 'Five/kilometers/is/far/to/walk.', '거리도 단수 취급해요.'],
+  ],
+  g228: [
+    '집합명사는 하나의 단위로 보면 단수 동사를 써요.',
+    ['회의', '우리 팀은 매주 월요일에 만나요.', 'Our/team/meets/every/Monday.', '단수 동사 meets를 써요.'],
+    ['How is the group?', '가족 모두 잘 지내.', 'My/family/is/doing/well.', '하나의 단위로 봐요.'],
+  ],
+  g229: [
+    'I’d like로 정중하게 원하는 것을 말해요.',
+    ['호텔', '조용한 방을 원해요.', 'I’d/like/a/quiet/room.', '명사가 바로 와요.'],
+    ['Can I help you?', '커피 한 잔 주세요.', 'I’d/like/a/coffee/please.', '정중한 주문이에요.'],
+  ],
+  g230: [
+    'afraid of + 동명사로 두려움의 대상을 말해요.',
+    ['고소공포', '그녀는 높은 곳이 무서워요.', 'She/is/afraid/of/heights.', '명사가 와도 돼요.'],
+    ['Why doesn’t he speak up?', '그는 말하는 것을 두려워해.', 'He/is/afraid/of/speaking/up.', 'of 뒤에 동명사가 와요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g231: [
+    'said that 뒤의 시제를 한 단계 과거로 맞춰요.',
+    ['전언', '그는 준비됐다고 했어요.', 'He/said/that/he/was/ready.', '현재 is가 was로 바뀌어요.'],
+    ['What did she say?', '그녀는 올 거라고 했어.', 'She/said/that/she/would/come.', 'will이 would로 바뀌어요.'],
+  ],
+  g232: [
+    'tell 뒤에는 사람이 바로 오고 그다음 that절이 와요.',
+    ['업무', '상사가 회의가 취소됐다고 했어요.', 'My/boss/told/me/that/the/meeting/was/canceled.', 'told me that 형태예요.'],
+    ['Did she call?', '그녀가 늦는다고 했어.', 'She/told/me/that/she/was/running/late.', '사람이 바로 와요.'],
+  ],
+  g233: [
+    '간접의문문은 의문사 뒤에 평서문 어순을 써요.',
+    ['상담', '그녀는 내가 무엇을 원하는지 물었어요.', 'She/asked/what/I/wanted.', 'do를 쓰지 않아요.'],
+    ['What did he ask?', '어디서 일하냐고 물었어.', 'He/asked/where/I/worked.', '어순이 평서문이에요.'],
+  ],
+  g234: [
+    '예·아니오 질문은 asked if + 평서문으로 전해요.',
+    ['예약', '손님이 방이 있는지 물었어요.', 'The/guest/asked/if/a/room/was/available.', 'if로 이어요.'],
+    ['What did she ask?', '내가 혼자인지 물었어.', 'She/asked/if/I/was/alone.', '평서문 어순이에요.'],
+  ],
+  g235: [
+    'suggest that절에는 동사원형을 써요.',
+    ['회의', '그는 회의를 미루자고 제안했어요.', 'He/suggested/that/we/postpone/the/meeting.', 'postpone이 원형이에요.'],
+    ['Any suggestions?', '점심을 일찍 먹자고 제안했어.', 'I/suggested/that/we/eat/lunch/early.', 'that절에 원형이 와요.'],
+  ],
+  g236: [
+    'recommend 뒤에는 동명사나 명사가 와요.',
+    ['여행', '일찍 예약하라고 추천해요.', 'I/recommend/booking/early.', 'recommend 뒤에 동명사가 와요.'],
+    ['What should I order?', '파스타를 추천해.', 'I/recommend/the/pasta.', '명사도 바로 와요.'],
+  ],
+  g237: [
+    'It is no use + 동명사로 소용없음을 말해요.',
+    ['고민', '지금 걱정해도 소용없어요.', 'It/is/no/use/worrying/now.', 'no use 뒤에 동명사가 와요.'],
+    ['Should I call again?', '다시 전화해도 소용없어.', 'It/is/no/use/calling/again.', '같은 뜻이에요.'],
+  ],
+  g238: [
+    'try to는 애쓰다, try -ing는 시험 삼아 해 보다예요.',
+    ['시도', '열쇠를 바꿔 보려고 했어요.', 'I/tried/to/change/the/key.', '애썼다는 뜻이에요.'],
+    ['How did you fix it?', '재부팅을 해 봤어.', 'I/tried/restarting/it.', '시험 삼아 해 봤다는 뜻이에요.'],
+  ],
+  g239: [
+    '재료의 모습이 남으면 of, 가공되면 from을 써요.',
+    ['가구', '이 의자는 가죽으로 만들어졌어요.', 'This/chair/is/made/of/leather.', '가죽 모습이 보여 of를 써요.'],
+    ['Is it handmade?', '이건 장인이 만든 거예요.', 'It/is/made/by/a/craftsman.', '만든 사람은 by로 이어요.'],
+  ],
+  g240: [
+    'by the time 뒤 과거 절보다 앞선 일은 과거완료로 써요.',
+    ['공항', '공항에 도착했을 때 비행기는 이미 떠났어요.', 'The/plane/had/left/by/the/time/we/arrived.', '먼저 일어난 일은 had left예요.'],
+    ['Was the store open?', '갔을 때는 이미 닫혔더라고.', 'It/had/closed/by/the/time/I/got/there.', '과거완료로 먼저 일어난 일을 말해요.'],
+  ],
+});
+
+Object.assign(PRACTICE_GRAMMAR, {
+  g241: [
+    '부정 의문문에는 사실에 맞춰 Yes/No를 골라요.',
+    ['확인', '너 그 소식 못 들었어?', 'Didn’t/you/hear/the/news?', '놀라서 되묻는 형태예요.'],
+    ['Didn’t you call him?', '아니, 안 했어.', 'No,/I/didn’t.', '사실이 부정이라 No예요.'],
+  ],
+  g242: [
+    'How come 뒤에는 평서문 어순이 와요.',
+    ['의아함', '왜 아직 안 갔어?', 'How/come/you/are/still/here?', '평서문 어순이에요.'],
+    ['I quit my job.', '왜 그랬어?', 'How/come/you/quit?', '부담 없이 이유를 물어요.'],
+  ],
+  g243: [
+    'Let’s 뒤에는 동사원형을 써요.',
+    ['주문', '같이 메뉴를 보자.', 'Let’s/look/at/the/menu/together.', '동사원형 look이 와요.'],
+    ['Should we go now?', '조금 더 기다리자.', 'Let’s/wait/a/bit/longer.', '청유문이에요.'],
+  ],
+  g244: [
+    'don’t have to는 필요 없음, mustn’t는 금지예요.',
+    ['급한 일', '오늘은 서두를 필요 없어요.', 'We/don’t/have/to/rush/today.', '필요 없다는 뜻이에요.'],
+    ['Can I take a photo?', '여기서는 사진을 찍으면 안 돼.', 'You/mustn’t/take/photos/here.', '금지의 뜻이에요.'],
+  ],
+  g245: [
+    'not ~ until로 어떤 시점에야 일이 일어났음을 말해요.',
+    ['도착', '나는 여섯 시가 돼서야 도착했어요.', 'I/didn’t/arrive/until/six.', '그 전에는 도착하지 않았다는 뜻이에요.'],
+    ['Did you finish early?', '자정이 돼서야 끝냈어.', 'I/didn’t/finish/until/midnight.', '그때서야 끝냈다는 뜻이에요.'],
+  ],
+  g246: [
+    'It was not until A that B로 늦게 알게 된 일을 강조해요.',
+    ['발견', '집에 와서야 지갑을 잃어버린 걸 알았어요.', 'It/was/not/until/I/got/home/that/I/realized/it/was/missing.', 'that 뒤에 비로소 알게 된 일이 와요.'],
+    ['When did you find out?', '그가 말해 주고 나서야 알았어.', 'It/was/not/until/he/told/me/that/I/knew.', '강조 구문이에요.'],
+  ],
+  g247: [
+    'I was wondering if로 부탁을 부드럽게 꺼내요.',
+    ['부탁', '혹시 창문을 닫아 주실 수 있나요?', 'I/was/wondering/if/you/could/close/the/window.', 'could로 공손하게 말해요.'],
+    ['Could I ask a favor?', '혹시 문을 열어 주실 수 있나요?', 'I/was/wondering/if/you/could/open/the/door.', '부탁을 꺼내는 표현이에요.'],
+  ],
+  g248: [
+    'so far는 현재완료와 함께 써요.',
+    ['진행', '지금까지 세 개를 끝냈어요.', 'So/far/we/have/finished/three.', '현재완료와 함께 써요.'],
+    ['How is the project?', '지금까지는 순조로워.', 'So/far/so/good.', '짧은 관용 표현이에요.'],
+  ],
+  g249: [
+    'hardly ever는 부정의 뜻을 담고 있어요.',
+    ['습관', '그녀는 거의 늦지 않아요.', 'She/hardly/ever/is/late.', 'be동사 뒤에 와요.'],
+    ['Do you go to the gym?', '거의 안 가.', 'I/hardly/ever/go.', '거의 안 한다는 뜻이에요.'],
+  ],
+  g250: [
+    'almost는 “거의”, most는 “대부분의”예요.',
+    ['준비', '거의 준비됐어요.', 'We/are/almost/ready.', '형용사 ready를 꾸며요.'],
+    ['Are we there yet?', '거의 다 왔어.', 'We’re/almost/there.', '거의라는 뜻이에요.'],
+  ],
+});

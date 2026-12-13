@@ -55,8 +55,8 @@ test('every original question and review has a bilingual explanation and a diffe
     return {total, ids:ids.size, formats:[...formats], issues};
   })()`);
   t.diagnostic(`${report.ids} IDs · ${report.total} prompts · ${report.formats.join(', ')}`);
-  assert.equal(report.ids, 510);
-  assert.ok(report.total >= 510 * 3);
+  assert.equal(report.ids, 670);
+  assert.ok(report.total >= 670 * 3);
   assert.equal(report.formats.length, 8);
   assert.equal(report.issues.length, 0, report.issues.slice(0, 15).join(', '));
 });

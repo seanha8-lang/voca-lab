@@ -72,8 +72,8 @@ function validateResources() {
 
 const sections = [
   ['v', VOCAB, 155, 300],
-  ['g', GRAMMAR, 100, 150],
-  ['e', EXPR, 14, 60],
+  ['g', GRAMMAR, 100, 250],
+  ['e', EXPR, 14, 120],
   ['s', SPEAK, 36, 100],
 ];
 function validateIds() {

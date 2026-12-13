@@ -9,7 +9,7 @@ const prompts = vm.runInContext('SPEECH_BY_ID', app);
 test('every independent and linked prompt has distinct target variants and explained alternatives', () => {
   const all = Object.values(prompts);
   assert.equal(all.filter((item) => !item.sourceId).length, 100);
-  assert.equal(new Set(all.map((item) => item.sourceId).filter(Boolean)).size, 360);
+  assert.equal(new Set(all.map((item) => item.sourceId).filter(Boolean)).size, 420);
   for (const item of all) {
     const normalize = app.speechLine;
     assert.ok(

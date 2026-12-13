@@ -349,3 +349,123 @@ html[data-mode='dark'] .shortcut em {
     padding: 14px;
   }
 }
+
+/* ---------------- 홈 하단 3종 자동 회전 배너 ---------------- */
+.hcar {
+  position: relative;
+  margin-top: 2px;
+}
+.hcar-view {
+  overflow: hidden;
+  border-radius: var(--r-lg, 20px);
+  touch-action: pan-y;
+}
+.hcar-track {
+  display: flex;
+  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.hcar-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 15px 16px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-lg, 20px);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.45s ease;
+}
+.hcar-slide.on {
+  opacity: 1;
+}
+.hcar-slide.violet {
+  background: #f3f0ff;
+  border-color: #e0d5ff;
+}
+.hcar-slide.gold {
+  background: #fff7e3;
+  border-color: #ffe2a8;
+}
+.hcar-slide.mint {
+  background: #e9fbf3;
+  border-color: #c5f0dd;
+}
+.hcar-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.hcar-slide.violet .hcar-tag {
+  color: #5b21b6;
+}
+.hcar-slide.gold .hcar-tag {
+  color: #92600a;
+}
+.hcar-slide.mint .hcar-tag {
+  color: #0b6b4c;
+}
+.hcar-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: var(--ink, #241f2e);
+}
+.hcar-sub {
+  font-size: 12.5px;
+  color: var(--muted, #6f6a7c);
+  line-height: 1.35;
+}
+.hcar-cta {
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.hcar-slide.violet .hcar-cta {
+  color: #6d28d9;
+}
+.hcar-slide.gold .hcar-cta {
+  color: #a86a00;
+}
+.hcar-slide.mint .hcar-cta {
+  color: #0f7a57;
+}
+.hcar-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 8px;
+}
+.hcar-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line, #ddd8e6);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.hcar-dot.on {
+  width: 18px;
+  background: #7c3aed;
+}
+.hcar-dot:focus-visible,
+.hcar-slide:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hcar-track,
+  .hcar-slide,
+  .hcar-dot {
+    transition: none;
+  }
+}

@@ -35,19 +35,176 @@ function afterParticle(word) {
   return /[aoiuewylrnmhkgbpdjtcsfxzv]/i.test(last) ? '가' : '이';
 }
 
-// 홈에서만 쓰는 '오늘의 원어민 표현' 호기심 훅 카드.
-function exprHookCard() {
-  const q = exprNext();
-  return `<section class="rvc" style="background:#F3F0FF;border:1px solid #E0D5FF">
-    <div class="rvc-top" style="color:#5B21B6"><span style="background:#7C3AED;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">오늘의 원어민 표현</span></div>
-    <div class="rvc-sub" style="color:#3F1D8A;font-weight:700;font-size:15.5px;margin-top:7px">💬 "${esc(q.expr)}"${afterParticle(q.expr)} 무슨 뜻일까요?</div>
-    <div class="rvc-sub" style="color:#6D5AA8">원어민이 매일 쓰는 표현 1개만 보고 가세요</div>
-    <div class="rvc-row"><span class="chip" style="background:#EDE6FF;color:#5B21B6">${esc(q.title)}</span>
-      <button class="go" style="background:#7C3AED" onclick="startExpr('${esc(q.id)}')">뜻 보기 →</button></div>
+/* ---------------- 홈 하단 3종 자동 회전 배너 ---------------- */
+// 오늘의 표현은 홈 중간의 '오늘의 표현' 바로가기와 겹쳐서, 홈 맨 아래는
+// 매일 달라지는 세 가지 행동(대결·상점·자동 듣기)을 4.5초마다 보여 줍니다.
+const CAROUSEL_INTERVAL = 4500;
+let _carTimer = null;
+let _carIndex = 0;
+
+function carouselSlides() {
+  const gems = getGems();
+  let target = null;
+  for (const item of CATALOG) {
+    if (!item.price || owned(item.id)) continue;
+    if (!target || item.price < target.price) target = item;
+  }
+  let shopLine;
+  let shopSub;
+  if (target && gems >= target.price) {
+    shopLine = `지금 골드 ${gems}개로 상점 구경하기`;
+    shopSub = `「${target.name}」을 살 수 있을 만큼 모았어요`;
+  } else if (target) {
+    shopLine = `${target.price - gems}개만 더 모으면 「${target.name}」 살 수 있어요`;
+    shopSub = `지금 골드 ${gems}개 · 오늘 학습하면 금방 모여요`;
+  } else {
+    shopLine = `지금 골드 ${gems}개로 상점 구경하기`;
+    shopSub = '새 꾸미기 아이템이 기다리고 있어요';
+  }
+  return [
+    {
+      key: 'league',
+      emoji: '⚔️',
+      tag: '친구 1:1 대결 · 리그',
+      title: '친구에게 5문제 도전장 보내기',
+      sub: '지금 리그 순위 확인하기',
+      action: "goTab('league')",
+      cta: '리그 가기',
+      tone: 'violet',
+      label: '친구 1:1 대결과 리그',
+    },
+    {
+      key: 'shop',
+      emoji: '🪙',
+      tag: '캐릭터 상점 목표',
+      title: shopLine,
+      sub: shopSub,
+      action: "go('shop')",
+      cta: '상점 가기',
+      tone: 'gold',
+      label: '캐릭터 상점 목표',
+    },
+    {
+      key: 'commute',
+      emoji: '🎧',
+      tag: '3분 자동 듣기',
+      title: '이동 중·자기 전 틀어두는 복습 듣기',
+      sub: '눈 감고 들어도 오늘 배운 표현이 남아요',
+      action: "go('commute')",
+      cta: '자동 듣기 켜기',
+      tone: 'mint',
+      label: '3분 자동 듣기',
+    },
+  ];
+}
+
+function homeCarousel() {
+  const slides = carouselSlides();
+  return `<section class="hcar" id="hcar" aria-roledescription="carousel" aria-label="오늘의 바로가기">
+    <div class="hcar-view" id="hcar-view">
+      <div class="hcar-track" id="hcar-track">
+        ${slides
+          .map(
+            (s, i) => `<button type="button" class="hcar-slide ${s.tone}" data-slide="${i}" onclick="${s.action}" aria-label="${esc(s.label)}: ${esc(s.title)}" ${i ? 'aria-hidden="true" tabindex="-1"' : ''}>
+          <span class="hcar-tag">${s.emoji} ${esc(s.tag)}</span>
+          <span class="hcar-title">${esc(s.title)}</span>
+          <span class="hcar-sub">${esc(s.sub)}</span>
+          <span class="hcar-cta">${esc(s.cta)} →</span>
+        </button>`
+          )
+          .join('')}
+      </div>
+    </div>
+    <div class="hcar-dots" role="group" aria-label="배너 선택">
+      ${slides
+        .map(
+          (s, i) =>
+            `<button type="button" class="hcar-dot ${i ? '' : 'on'}" onclick="carouselGo(${i})" aria-label="${esc(
+              s.label
+            )}" ${i ? '' : 'aria-current="true"'}></button>`
+        )
+        .join('')}
+    </div>
   </section>`;
 }
 
-// 복습 탭(reviewCard)은 그대로 두고, 홈 하단은 복습 유무와 상관없이 항상 호기심 훅 카드를 씁니다.
+function carouselStop() {
+  if (_carTimer) {
+    clearInterval(_carTimer);
+    _carTimer = null;
+  }
+}
+
+function carouselPaint() {
+  const track = document.getElementById('hcar-track');
+  if (!track) return;
+  track.style.transform = `translateX(${-_carIndex * 100}%)`;
+  const slides = track.querySelectorAll('.hcar-slide');
+  const dots = document.querySelectorAll('#hcar .hcar-dot');
+  slides.forEach((el, i) => {
+    el.classList.toggle('on', i === _carIndex);
+    el.setAttribute('aria-hidden', i === _carIndex ? 'false' : 'true');
+    el.tabIndex = i === _carIndex ? 0 : -1;
+  });
+  dots.forEach((el, i) => {
+    el.classList.toggle('on', i === _carIndex);
+    if (i === _carIndex) el.setAttribute('aria-current', 'true');
+    else el.removeAttribute('aria-current');
+  });
+}
+
+function carouselGo(index) {
+  const count = document.querySelectorAll('#hcar .hcar-slide').length || 1;
+  _carIndex = ((index % count) + count) % count;
+  carouselPaint();
+  // 직접 넘기면 4.5초 카운트를 다시 시작해서 곧바로 또 넘어가지 않게 해요.
+  carouselArm();
+}
+
+function carouselArm() {
+  carouselStop();
+  if (!document.getElementById('hcar-view')) return;
+  _carTimer = setInterval(function () {
+    if (document.hidden) return;
+    carouselGo((_carIndex + 1) % 3);
+  }, CAROUSEL_INTERVAL);
+}
+
+// render()가 홈을 다시 그릴 때마다 이전 타이머를 지우고 새로 붙입니다.
+// (목록을 다시 그려도 타이머가 쌓이지 않도록 cleanup은 항상 먼저 합니다.)
+function carouselMounted() {
+  carouselStop();
+  const view = document.getElementById('hcar-view');
+  if (!view) return;
+  carouselPaint();
+  carouselArm();
+  if (view.dataset.swipe) return;
+  view.dataset.swipe = '1';
+  let startX = null;
+  let startY = null;
+  view.addEventListener(
+    'touchstart',
+    function (e) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  view.addEventListener(
+    'touchend',
+    function (e) {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      startY = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) carouselGo(_carIndex + (dx < 0 ? 1 : -1));
+    },
+    { passive: true }
+  );
+}
+
+// 복습 탭(reviewCard)은 그대로 두고, 홈 하단은 세 가지 행동 배너를 씁니다.
 // (복습은 복습 탭에서 안내)
 
 function dailyCard(reviews, queue) {
@@ -120,5 +277,5 @@ function viewHome() {
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
     <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>
       <span><em>오늘의 표현 · ${esc(q.title)}</em><b>${esc(q.expr)}</b><small>${esc(q.ko)}</small></span>${ic('chev', 20)}</button>
-    ${weeklyCard()}${exprHookCard()}${pwaBanner()}</main>${tabBar('home')}`;
+    ${weeklyCard()}${homeCarousel()}${pwaBanner()}</main>${tabBar('home')}`;
 }

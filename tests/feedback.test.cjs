@@ -50,13 +50,13 @@ test('all feedback variants retain the target, use the displayed source and neve
     }
   }
   t.diagnostic(prompts+' feedback panels checked in three playback modes');
-  assert.equal(prompts,2208);
+  assert.equal(prompts,2854);
 });
 
-test('all 150 grammar corrections match the documented wrong form and no unrelated submission', () => {
+test('all 250 grammar corrections match the documented wrong form and no unrelated submission', () => {
   const { app } = device();
   const notes = vm.runInContext('GRAMMAR_NOTES', app);
-  assert.equal(Object.keys(notes).length, 150);
+  assert.equal(Object.keys(notes).length, 250);
   for (const q of app.GRAMMAR) {
     const note = notes[q.id];
     const wrong = q.wrong || note.wrong;
@@ -113,6 +113,6 @@ test('wrong meanings lead to their own model sentence across all banks', t => {
       if (q.format === 'blank') assert.ok(q.en.includes('{}'), base.id);
     }
   }
-  assert.equal(choices,1790);
+  assert.equal(choices,2962);
   t.diagnostic(choices+' wrong meaning options matched to examples');
 });
