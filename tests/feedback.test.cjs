@@ -90,7 +90,8 @@ test('IPA, markup and mistake labels stay out of the wrong speech engine', () =>
 test('wrong meanings lead to their own model sentence across all banks', t => {
   const { app } = device();
   let choices = 0;
-  for (const bank of [app.VOCAB, app.GRAMMAR, app.EXPR]) {
+  // 어휘는 문장 뜻 고르기 대신 어휘 자리 빈칸만 냅니다.
+  for (const bank of [app.GRAMMAR, app.EXPR]) {
     for (const base of bank) {
       const id = base.id;
       for (let rev = 0; rev <= app.reviewVariants(base).length; rev++) {
@@ -104,6 +105,14 @@ test('wrong meanings lead to their own model sentence across all banks', t => {
       }
     }
   }
-  assert.equal(choices,4296);
+  for (const base of app.VOCAB) {
+    for (let rev = 0; rev <= app.reviewVariants(base).length; rev++) {
+      const q = app.questionForItem({ type:'v', id:base.id, rev, format:'meaning' });
+      assert.ok(['blank', 'dialog', 'contrast'].includes(q.format), base.id);
+      assert.ok(app.answerMatches(q, q.answer), base.id);
+      if (q.format === 'blank') assert.ok(q.en.includes('{}'), base.id);
+    }
+  }
+  assert.equal(choices,1790);
   t.diagnostic(choices+' wrong meaning options matched to examples');
 });

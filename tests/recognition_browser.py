@@ -72,7 +72,7 @@ class VoiceAnswer(unittest.TestCase):
             self.p.set_viewport_size(dict(width=width, height=height))
             self.ev('mode=>setMode(mode)', mode)
             for item, form in [('v45', 'blank'), ('g1', 'order'), ('v39', 'contrast'),
-                               ('v45', 'writing'), ('v45', 'dictation'), ('e1', 'blank')]:
+                               ('e1', 'writing'), ('e1', 'dictation'), ('e1', 'blank')]:
                 with self.subTest(screen=width, item=item, form=form):
                     self.ev("""([id,format])=>startQueue('daily',
                         [{type:id[0],id,rev:0,format}],{kind:'daily'})""", [item, form])

@@ -49,6 +49,13 @@ function clipOf(t) {
 function audioSrcOf(t) {
   return clipOf(t) || '';
 }
+// 한국어 해설도 미리 녹음한 음원으로 재생합니다. 등록되지 않은 문장만 기기 음성을
+// 씁니다(iOS 사파리·홈화면 앱에서 영어 mp3 뒤에 기기 음성이 막히는 문제).
+function koClip(t) {
+  if (typeof KO_AUDIO_MAP === 'undefined') return null;
+  var c = KO_AUDIO_MAP[vlKey(t)];
+  return typeof c === 'string' ? c : null;
+}
 // A single owner covers clips, Web Speech, and silent intervals. Starting the
 // first step synchronously inside the tap matters on browsers with autoplay
 // restrictions. Callbacks belong to one step only, including a late rejection
@@ -290,7 +297,7 @@ function beginNarration(steps, options) {
         fail('synthesis-failed');
       }
     }
-    const src = !ko && (step.clip || (job.feedback ? termClip(text) : clipOf(text)));
+    const src = ko ? koClip(text) : step.clip || (job.feedback ? termClip(text) : clipOf(text));
     if (!src || typeof navigator === 'undefined' || (navigator.onLine === false && !src.startsWith('data:'))) return synthesize();
     const token = id;
     const fallback = () => {

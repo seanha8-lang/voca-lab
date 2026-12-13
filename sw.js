@@ -2,7 +2,7 @@
 if (typeof importScripts === 'function') importScripts('./push-worker.js');
 const scope = self.registration.scope;
 const prefix = 'vocalab:' + scope + ':';
-const cacheName = prefix + 'v2.3.2';
+const cacheName = prefix + 'v2.4.0';
 const assets = [
   'index.html',
   'icon-512.png',
@@ -24,6 +24,7 @@ const assets = [
   'data/dictionary.js',
   'data/speech-audio.js',
   'data/term-audio.js',
+  'data/ko-audio.js',
   'data/vocabulary.js',
   'data/vocabulary-extra.js',
   'data/vocabulary-notes.js',

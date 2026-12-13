@@ -634,7 +634,8 @@ function reviewVariants(q) {
   if (!q) return [];
   if (!q._vlist) {
     const list = Array.isArray(q.reviews) ? q.reviews : q.review ? [q.review] : [];
-    q._vlist = list.filter((v) => v && typeof v === 'object');
+    // 어휘는 정답 어휘를 빈칸으로 낼 수 있는 상황만 복습에 씁니다.
+    q._vlist = list.filter((v) => v && typeof v === 'object' && vocabularyVariant(q, v));
   }
   return q._vlist;
 }

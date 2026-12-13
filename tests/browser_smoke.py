@@ -209,15 +209,15 @@ class Browser(unittest.TestCase):
         self.page.clock.fast_forward(20000)
         self.assertEqual(self.ev('[S.screen,dailyCount(),srsDueCount(),savedLesson()]'),['home',0,1,None])
         self.click('.daily-start')
-        # The next day retains the same battery situation and accepted tense,
-        # but rotates from a blank to writing a full sentence.
+        # The next day retains the same battery situation and accepted tense, and
+        # keeps asking for the word in its gap instead of a whole sentence.
         self.assertEqual(self.ev('[curQ().id,curQ().format,modelSentence(curQ())]'),
-                         ['v45','writing','My phone ran out of battery.'])
+                         ['v45','blank','My phone ran out of battery.'])
         self.assertTrue(self.ev("""() => {
             const base = variantAt(findQ('v','v45'),1);
             return base.en === 'My phone {} battery.' && answerMatches(base,'has run out of');
         }"""))
-        self.page.fill('#ansInput','My phone has run out of battery.')
+        self.page.fill('#ansInput','has run out of')
         self.action('checkVocab')
         self.assertEqual(self.ev('[S.fb.ok,streak(),S.run.recovered.length]'),[True,2,1])
 

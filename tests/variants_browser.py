@@ -106,11 +106,13 @@ class Variants(unittest.TestCase):
         self.ev("nextQuestion()")
         self.review('v45')
         second = self.prompt()
+        # 고른 복습 상황은 문장 전체로 적혀 있지만, 어휘는 그 문장 안의 어휘 자리만
+        # 빈칸으로 물어봅니다.
         self.assertEqual(second['kind'], 'say')
-        self.assertEqual(self.page.locator('.qen .blank.long #ansInput').count(), 1)
-        self.assertEqual(self.page.get_by_role('button', name='듣기').count(), 0)
-        self.assertIn('영어로 문장을', self.page.inner_text('.qask'))
-        self.page.fill('#ansInput', 'We have run out of time to present.')
+        self.assertEqual(second['en'], 'We have {} time to present.')
+        self.assertEqual(second['answer'], 'run out of')
+        self.assertEqual(self.page.locator('.qen .blank #ansInput').count(), 1)
+        self.page.fill('#ansInput', 'run out of')
         self.app.action('checkVocab')
         self.assertTrue(self.ev('S.fb.ok'))
         self.assertEqual(self.ev("modelSentence(curQ(), S.fb)"), 'We have run out of time to present.')

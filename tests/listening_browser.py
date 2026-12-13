@@ -47,7 +47,7 @@ class Listening(unittest.TestCase):
         self.app.start()
         self.ev(SPEECH)
         # Disable mapped recordings here to inspect exact synthesis language and order.
-        self.ev("clipOf=()=>null;LS.set('vl.sfx','0')")
+        self.ev("clipOf=()=>null; koClip=()=>null;LS.set('vl.sfx','0')")
 
     def capture(self, name, full=False):
         if folder := os.getenv('V23_SCREENS'):

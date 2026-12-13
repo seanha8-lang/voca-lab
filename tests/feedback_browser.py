@@ -29,7 +29,7 @@ class Feedback(unittest.TestCase):
     def install(self):
         self.ev(SYNTH)
         self.ev(SPEECH)
-        self.ev("clipOf=()=>null; LS.set('vl.sfx','0')")
+        self.ev("clipOf=()=>null; koClip=()=>null; LS.set('vl.sfx','0')")
 
     def begin(self):
         self.ev("startQueue('daily',[{type:'v',id:'v45',rev:0},{type:'g',id:'g1'}],{kind:'daily'})")

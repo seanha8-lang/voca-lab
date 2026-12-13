@@ -63,7 +63,9 @@ class SearchBrowser(unittest.TestCase):
         self.ev('startSrsReview()')
         self.assertEqual(self.ev('[curQ().id, modelSentence(curQ())]'),
                          ['v300', 'She paid me a compliment on my cooking.'])
-        self.assertNotEqual(self.ev('curQ().format'), 'blank')
+        # 어휘 복습은 형식이 바뀌어도 정답 어휘 자리 빈칸으로 냅니다.
+        self.assertEqual(self.ev('curQ().format'), 'blank')
+        self.assertIn('{}', self.ev('curQ().en'))
         self.assertEqual(self.ev("variantAt(findQ('v','v300'),1).en"), 'She paid me a {} on my cooking.')
         self.capture('review')
         self.app.answer()

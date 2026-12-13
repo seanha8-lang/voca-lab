@@ -42,7 +42,17 @@ test('every parent rotates distinct situations and formats, with matching keys, 
       assert.doesNotMatch(model, /[가-힣{}]|undefined|NaN/);
       assert.ok(key.includes(' ') || key.length >= 3, id + ' ' + model);
       assert.notEqual(key, lastModel, id + ' ' + model);
-      assert.notEqual(q.format, lastFormat, id + ' ' + q.format);
+      if (type === 'v') {
+        // 어휘는 언제나 정답 어휘 자리 빈칸입니다(이미 선택지가 있는 문항은 선택).
+        assert.ok(['blank', 'dialog', 'contrast'].includes(q.format), id + ' ' + q.format);
+        if (q.format === 'blank') {
+          assert.ok(q.en.includes('{}') && q.answer, id);
+          assert.ok(app.answerMatches(q, q.answer), id);
+          assert.equal(q.en.replace('{}', q.answer), model, id + ' ' + q.en);
+        }
+      } else {
+        assert.notEqual(q.format, lastFormat, id + ' ' + q.format);
+      }
       if (n < total) {
         assert.ok(!seen.has(key), id + ' ' + model);
         seen.add(key);
@@ -97,7 +107,9 @@ test('saved V2.2 review and full dialogue use only their own targets and grading
   assert.equal(app.modelSentence(app.curQ()), 'No, we ran out of it.');
   assert.ok(!app.answerMatches(app.curQ(), 'has run out of'));
   S.q[0].rev = 3;
-  assert.equal(app.curQ().format, 'writing');
+  // 저장된 형식이 문장 전체여도 어휘는 어휘 자리 빈칸으로 냅니다.
+  assert.equal(app.curQ().format, 'blank');
+  assert.ok(app.answerMatches(app.curQ(), 'run out of'));
   assert.ok(!app.answerMatches(app.curQ(), 'ran out of'));
   assert.equal(app.modelSentence(app.curQ()), 'We have run out of time to present.');
   S.q[0] = { id: 'g12', type: 'g', rep: true, rev: 1 };
