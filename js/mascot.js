@@ -290,16 +290,15 @@ function mascotSVG(size = 150, opt = {}, noAnim = false, mood = 'idle') {
     const mouth =
       shape('M-50 0Q-42 64 0 65Q43 65 50 0Z', 'smile') +
       shape('M-33 42Q-24 28 0 34Q23 28 33 42Q0 85-33 42', 'rose');
-    const bill = duck
-      ? shape('M-80 2Q0 158 80 2Z', 'bill') +
-        group('laugh', mouth, 'scale(1.22 1)') +
-        shape(
-          'M-78-16C-36-9-32-44 0-44C33-44 37-10 78-16C105-14 99 21 62 13Q0-4-62 13C-99 21-105-14-78-16',
-          'bill'
-        )
-      : shape('M-42 1Q0 116 42 1Z', 'bill') +
-        group('laugh', mouth, 'scale(.77 .75)') +
-        shape('M-44-1C-24-11-14-36 1-36C17-36 29-10 45-1Q57 19 24 10Q0 3-24 10Q-57 19-44-1', 'bill');
+    // 부리 자체(아래·위)는 입 표정과 분리해 두어, 놀란 표정에서도 부리가 남습니다.
+    const billLower = shape(duck ? 'M-80 2Q0 158 80 2Z' : 'M-42 1Q0 116 42 1Z', 'bill');
+    const billUpper = shape(
+      duck
+        ? 'M-78-16C-36-9-32-44 0-44C33-44 37-10 78-16C105-14 99 21 62 13Q0-4-62 13C-99 21-105-14-78-16'
+        : 'M-44-1C-24-11-14-36 1-36C17-36 29-10 45-1Q57 19 24 10Q0 3-24 10Q-57 19-44-1',
+      'bill'
+    );
+    const bill = billLower + group('laugh', mouth, duck ? 'scale(1.22 1)' : 'scale(.77 .75)') + billUpper;
     const muzzle =
       mirror(
         oval(-32, 7, 44, 27, 'shade') +
@@ -329,21 +328,24 @@ function mascotSVG(size = 150, opt = {}, noAnim = false, mood = 'idle') {
       : duck || penguin
         ? bill
         : group('laugh', mouth, 'translate(0 5) scale(.86 .92)') + muzzle + whiskers;
+    const mouthTf = `translate(0 ${y}) scale(${mood === 'wrong' ? 0.83 : 1})`;
+    const mouthShadow = oval(0, 42, duck ? 92 : 54, 36, 'shade');
+    // 놀란 표정(.surprised)은 .pet-mouth를 숨기므로, 코·주둥이·수염·부리는
+    // .pet-gasp 쪽에도 같은 자리로 한 번 더 그려 입만 'O'로 바뀌게 합니다.
+    const faceBase = custom ? base : duck || penguin ? billLower + billUpper : muzzle + whiskers;
     return (
       group('blush', blush) +
       group('eyes', excited ? lid : pupils) +
       group('lids', mood === 'wrong' ? brows : '') +
       group('glasses', glasses) +
-      group(
-        'mouth',
-        oval(0, 42, duck ? 92 : 54, 36, 'shade') + smile,
-        `translate(0 ${y}) scale(${mood === 'wrong' ? 0.83 : 1})`
-      ) +
+      group('mouth', mouthShadow + smile, mouthTf) +
       (noAnim
         ? ''
         : group(
             'gasp',
-            oval(0, y + 21, 26, 34, duck || penguin ? 'bill' : 'belly') + oval(0, y + 21, 18, 24, 'smile')
+            group('face', mouthShadow + faceBase, mouthTf) +
+              oval(0, y + 21, 26, 34, duck || penguin ? 'bill' : 'belly') +
+              oval(0, y + 21, 18, 24, 'smile')
           ))
     );
   }
