@@ -53,7 +53,7 @@ function carouselSlides() {
   let shopSub;
   if (target && gems >= target.price) {
     shopLine = `지금 골드 ${gems}개로 상점 구경하기`;
-    shopSub = `「${target.name}」을 살 수 있을 만큼 모았어요`;
+    shopSub = `「${target.name}」 살 수 있을 만큼 모았어요`;
   } else if (target) {
     shopLine = `${target.price - gems}개만 더 모으면 「${target.name}」 살 수 있어요`;
     shopSub = `지금 골드 ${gems}개 · 오늘 학습하면 금방 모여요`;
