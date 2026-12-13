@@ -95,5 +95,5 @@ function viewHome() {
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
     <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>
       <span><em>오늘의 표현 · ${esc(q.title)}</em><b>${esc(q.expr)}</b><small>${esc(q.ko)}</small></span>${ic('chev', 20)}</button>
-    ${weeklyCard()}${reviewCard(schedule, due)}</main>${tabBar('home')}`;
+    ${weeklyCard()}${reviewCard(schedule, due)}${pwaBanner()}</main>${tabBar('home')}`;
 }
