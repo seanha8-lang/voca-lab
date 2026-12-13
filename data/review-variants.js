@@ -82,7 +82,7 @@
     g34: [g('너는 그에게 진실을 말했어야 했어.', 'you|should|have|told|tell|him|the|truth', 'You should have told him the truth.')],
     g35: [g('그녀는 소식을 이미 들었을지도 몰라.', 'she|may|might|have|heard|hear|the|news|already', 'She may have heard the news already.')],
     g36: [g('그들은 시골에 살았었다.', 'they|used|use|to|live|lived|in|the|countryside', 'They used to live in the countryside.')],
-    g37: [g('그녀는 지금 통화하고 있어.', 'she|is|talking|talks|on|the phone|now', 'She is talking on the phone now.', 'She is now talking on the phone.')],
+    g37: [g('그녀는 지금 통화하고 있어.', 'she|is|talking|talks|on|the|phone|now', 'She is talking on the phone now.', 'She is now talking on the phone.')],
     g38: [g('내일 이 시간에 우리는 비행기를 타고 있을 거야.', 'we|will|be|flying|fly|at|this|time|tomorrow', 'We will be flying at this time tomorrow.')],
     g39: [g('그는 5년째 이 도시에 살고 있어.', 'he|has|have|lived|live|in|this|city|for|five|years', 'He has lived in this city for five years.')],
     g40: [g('너는 그 영화를 본 적이 있니?', 'have|has|you|ever|seen|see|that|movie', 'Have you ever seen that movie?')],
