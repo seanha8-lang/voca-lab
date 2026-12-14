@@ -63,7 +63,11 @@ function lessonExplanation(q, fb) {
   if (!fb.ok && !fb.skipped && fb.val) {
     const difference = block('내 답과의 차이', 'difference');
     difference(fb.val, 'mine');
-    for (const row of answerDifferenceRows(q, fb, sentence)) {
+    // 빈칸형은 학습자가 쓴 낱말, 문장형은 학습자가 쓴 문장과 견준다.
+    const compareTarget = q.tiles || q.say || q.en == null || q.format === 'dictation'
+      ? sentence
+      : q.answer || sentence;
+    for (const row of answerDifferenceRows(q, fb, compareTarget)) {
       difference(row.text, row.role || 'reason', { allowRepeat: true, label: row.label });
     }
   }
@@ -246,7 +250,7 @@ function renderExplanation(q, fb) {
   const compact = blocks.filter(b => !b.extra).map(section).join('');
   const extra = blocks.filter(b => b.extra).map(section).join('');
   return `<div class="solution">${narrationControls()}${compact}
-    ${extra ? '<details class="fb-details"><summary>더보기 · 비교와 예문, 실전 팁</summary>' + extra + '</details>' : ''}
+    ${extra ? '<details class="fb-details"><summary>더보기 · 비교와 예문</summary>' + extra + '</details>' : ''}
     </div>`;
 }
 

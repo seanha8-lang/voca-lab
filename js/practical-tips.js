@@ -20,6 +20,8 @@ function practicalStem(word) {
 
 // 문항의 예문들에서 목표 표현과 함께 쓰인 덩어리를 그대로 뽑는다.
 // 새로 지어내지 않고 이미 검수된 예문 안의 결합만 보여 준다.
+const TIP_EDGE = new Set(['after', 'before', 'when', 'if', 'because', 'than', 'then', 'while', 'until', 'since',
+  'during', 'all', 'any', 'some', 'very', 'about']);
 const TIP_STOP = new Set(['a', 'an', 'the', 'of', 'to', 'in', 'on', 'at', 'for', 'with', 'and', 'or', 'but',
   'my', 'your', 'his', 'her', 'their', 'our', 'this', 'that', 'these', 'those', 'is', 'are', 'was', 'were',
   'be', 'been', 'am', 'do', 'does', 'did', 'have', 'has', 'had', 'will', 'would', 'can', 'could', 'should',
@@ -31,27 +33,31 @@ function practicalCollocations(words, sentences, limit = 3) {
   if (!phrases.length) return [];
   const out = [];
   const seen = new Set();
+  const windows = [[1, 1], [2, 1], [1, 2], [2, 2], [3, 1], [1, 3]];
   for (const raw of sentences) {
     const text = String(raw || '').replace(/[.?!,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (!text) continue;
     const tokens = text.split(' ');
     const lower = tokens.map((token) => diagnosisKey(token));
+    const content = (index) => index >= 0 && index < lower.length && lower[index] && !TIP_STOP.has(lower[index]);
     for (const phrase of phrases) {
       const parts = phrase.split(' ');
       for (let i = 0; i + parts.length <= tokens.length; i++) {
         if (!parts.every((part, k) => lower[i + k] === part)) continue;
-        let start = Math.max(0, i - 2);
-        let end = Math.min(tokens.length - 1, i + parts.length + 1);
-        const content = (index) => lower[index] && !TIP_STOP.has(lower[index]);
-        while (start < i && !content(start)) start++;
-        while (end > i + parts.length - 1 && !content(end)) end--;
-        const chunk = tokens.slice(start, end + 1).join(' ').replace(/^[^A-Za-z']+|[^A-Za-z'.]+$/g, '');
-        const size = chunk.split(' ').length;
-        if (!chunk || size < 2 || size > 4) continue;
-        const key = chunk.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(chunk);
+        for (const [before, after] of windows) {
+          let start = Math.max(0, i - before);
+          let end = Math.min(tokens.length - 1, i + parts.length - 1 + after);
+          while (start < i && (!content(start) || TIP_EDGE.has(lower[start]))) start++;
+          while (end > i + parts.length - 1 && (!content(end) || TIP_EDGE.has(lower[end]))) end--;
+          const chunk = tokens.slice(start, end + 1).join(' ').replace(/^[^A-Za-z']+|[^A-Za-z'.]+$/g, '');
+          const size = chunk.split(' ').length;
+          if (!chunk || size < 2 || size > 4) continue;
+          const key = chunk.toLowerCase();
+          if (seen.has(key)) break;
+          seen.add(key);
+          out.push(chunk);
+          break;
+        }
         if (out.length >= limit) return out;
       }
     }
@@ -74,7 +80,7 @@ function practicalPitfall(base, q) {
   const mistakes = base?.mistakes || q?.mistakes;
   if (mistakes) {
     const [form, reason] = Object.entries(mistakes)[0] || [];
-    if (form && reason) return `‘${form}’라고 하면 어색해요. ${reason}`;
+    if (form && reason) return `‘${form}’처럼 쓰면 어색해요. ${reason}`;
   }
   const wrong = base?.wrong;
   if (wrong) return `‘${wrong}’처럼 쓰기 쉬워요. 모범 문장의 형태와 견줘 보세요.`;
