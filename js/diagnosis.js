@@ -183,6 +183,35 @@ function singleWordDifference(q, mine, target) {
   return rows;
 }
 
+// 두 낱말 배열을 순서대로 맞춰 보고 바뀐·빠진·들어간 자리를 나눈다.
+function alignWords(target, mine) {
+  const n = target.length, m = mine.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = target[i] === mine[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (target[i] === mine[j]) { ops.push({ type: 'same', target: target[i] }); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ type: 'missing', target: target[i] }); i++; }
+    else { ops.push({ type: 'extra', mine: mine[j] }); j++; }
+  }
+  while (i < n) { ops.push({ type: 'missing', target: target[i] }); i++; }
+  while (j < m) { ops.push({ type: 'extra', mine: mine[j] }); j++; }
+  // 맞은 낱말 사이에 빠진 것과 들어간 것이 나란히 있으면 같은 자리 교체로 본다.
+  const merged = [];
+  for (const op of ops) {
+    const prev = merged[merged.length - 1];
+    if (op.type === 'extra' && prev?.type === 'missing') { merged[merged.length - 1] = { type: 'swap', target: prev.target, mine: op.mine }; continue; }
+    if (op.type === 'missing' && prev?.type === 'extra') { merged[merged.length - 1] = { type: 'swap', target: op.target, mine: prev.mine }; continue; }
+    merged.push(op);
+  }
+  return merged;
+}
+
 // 문장 답안(타일 조립·영작)에서 어긋난 위치를 찾아 설명한다.
 function sentenceDifference(q, mine, target) {
   const rows = [];
@@ -190,47 +219,15 @@ function sentenceDifference(q, mine, target) {
   const mineWords = answerWords(mine);
   if (!mineWords.length) return rows;
 
-  const sameLength = targetWords.length === mineWords.length;
-  const replaced = sameLength
-    ? targetWords.map((word, i) => ({ word, wrong: mineWords[i], at: i })).filter((row) => row.word !== row.wrong)
-    : [];
-  const sortedSame = sameLength && [...targetWords].sort().join(' ') === [...mineWords].sort().join(' ');
-
-  if (sameLength && replaced.length) {
-    if (sortedSame) {
-      const first = replaced[0];
+  if (targetWords.length === mineWords.length && [...targetWords].sort().join(' ') === [...mineWords].sort().join(' ')) {
+    const swapped = targetWords.map((word, i) => ({ word, wrong: mineWords[i] })).find((row) => row.word !== row.wrong);
+    if (swapped) {
       rows.push({
         label: '어순',
-        text: `같은 낱말을 모두 썼지만 순서가 달라요. 모범 문장에서는 ‘${first.word}’${josa(first.word, '이', '가')} ‘${first.wrong}’보다 먼저 와요.`,
+        text: `같은 낱말을 모두 썼지만 순서가 달라요. 모범 문장에서는 ‘${swapped.word}’${josa(swapped.word, '이', '가')} ‘${swapped.wrong}’보다 먼저 와요.`,
       });
       return rows;
     }
-    for (const row of replaced.slice(0, 2)) {
-      const mineEntry = dictEntry(row.wrong);
-      const targetEntry = dictEntry(row.word);
-      const mineFamily = wordFamily(row.wrong);
-      const targetFamily = wordFamily(row.word);
-      if (mineFamily.base === targetFamily.base) {
-        const note = formNote(row.wrong, row.word, mineFamily.label, targetFamily.label);
-        rows.push({
-          label: '어형',
-          text: `형태가 달라요. ${note ? note + ' ' : ''}‘${row.wrong}’ 대신 ‘${row.word}’${josa(row.word, '을', '를')} 써야 해요.`,
-        });
-      } else if (mineEntry && targetEntry && mineEntry.pos !== targetEntry.pos) {
-        rows.push({
-          label: '문법',
-          text: `‘${row.wrong}’${josa(row.wrong, '은', '는')} ${mineEntry.pos}, ‘${row.word}’${josa(row.word, '은', '는')} ${targetEntry.pos}예요. 이 자리에는 ‘${row.word}’${josa(row.word, '가', '이')} 와야 해요.`,
-        });
-      } else if (mineEntry && targetEntry) {
-        rows.push({
-          label: '뜻',
-          text: `‘${row.wrong}’${josa(row.wrong, '은', '는')} ‘${mineEntry.mean}’, ‘${row.word}’${josa(row.word, '은', '는')} ‘${targetEntry.mean}’이에요. 이 문장에는 ‘${row.word}’${josa(row.word, '가', '이')} 맞아요.`,
-        });
-      } else {
-        rows.push({ label: '어휘', text: `${row.at + 1}번째 자리에는 ‘${row.word}’${josa(row.word, '가', '이')} 와야 하는데 ‘${row.wrong}’${josa(row.wrong, '을', '를')} 썼어요.` });
-      }
-    }
-    return rows;
   }
 
   if (isSpellingSlip(mine, target)) {
@@ -238,24 +235,43 @@ function sentenceDifference(q, mine, target) {
     return rows;
   }
 
-  const counts = new Map();
-  targetWords.forEach((word) => counts.set(word, (counts.get(word) || 0) + 1));
-  const extra = [];
-  for (const word of mineWords) {
-    const left = counts.get(word) || 0;
-    if (left > 0) counts.set(word, left - 1);
-    else if (!extra.includes(word)) extra.push(word);
-  }
-  const missing = [];
-  for (const [word, left] of counts) if (left > 0) missing.push(word);
+  const ops = alignWords(targetWords, mineWords);
+  const swaps = ops.filter((op) => op.type === 'swap');
+  const missing = ops.filter((op) => op.type === 'missing').map((op) => op.target);
+  const extra = ops.filter((op) => op.type === 'extra').map((op) => op.mine);
 
-  if (extra.length) {
-    const shown = extra.slice(0, 2).map((word) => `‘${word}’`).join(', ');
-    rows.push({ label: '군더더기', text: `모범 문장에는 없는 ${shown}${josa(extra[0], '이', '가')} 들어 있어요. 빼고 다시 읽어 보세요.` });
+  for (const swap of swaps.slice(0, 2)) {
+    const mineEntry = dictEntry(swap.mine);
+    const targetEntry = dictEntry(swap.target);
+    const mineFamily = wordFamily(swap.mine);
+    const targetFamily = wordFamily(swap.target);
+    if (mineFamily.base === targetFamily.base) {
+      const note = formNote(swap.mine, swap.target, mineFamily.label, targetFamily.label);
+      rows.push({
+        label: '어형',
+        text: `형태가 달라요. ${note ? note + ' ' : ''}‘${swap.mine}’ 대신 ‘${swap.target}’${josa(swap.target, '을', '를')} 써야 해요.`,
+      });
+    } else if (mineEntry && targetEntry && mineEntry.pos !== targetEntry.pos) {
+      rows.push({
+        label: '문법',
+        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ${mineEntry.pos}, ‘${swap.target}’${josa(swap.target, '은', '는')} ${targetEntry.pos}예요. 이 자리에는 ‘${swap.target}’${josa(swap.target, '가', '이')} 와야 해요.`,
+      });
+    } else if (mineEntry && targetEntry) {
+      rows.push({
+        label: '뜻',
+        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ‘${mineEntry.mean}’, ‘${swap.target}’${josa(swap.target, '은', '는')} ‘${targetEntry.mean}’이에요. 이 문장에는 ‘${swap.target}’${josa(swap.target, '가', '이')} 맞아요.`,
+      });
+    } else {
+      rows.push({ label: '어휘', text: `‘${swap.mine}’ 대신 ‘${swap.target}’${josa(swap.target, '을', '를')} 써야 해요.` });
+    }
   }
-  if (missing.length) {
+  if (missing.length && rows.length < 2) {
     const shown = missing.slice(0, 2).map((word) => `‘${word}’`).join(', ');
     rows.push({ label: '빠짐', text: `모범 문장과 견주면 ${shown}${josa(missing[0], '이', '가')} 빠져 있어요.` });
+  }
+  if (extra.length && rows.length < 2) {
+    const shown = extra.slice(0, 2).map((word) => `‘${word}’`).join(', ');
+    rows.push({ label: '군더더기', text: `모범 문장에는 없는 ${shown}${josa(extra[0], '이', '가')} 들어 있어요.` });
   }
   if (!rows.length) {
     rows.push({ label: '어순', text: '쓴 낱말은 같지만 배열이 모범 문장과 달라요.' });
