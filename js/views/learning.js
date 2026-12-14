@@ -153,17 +153,21 @@ function hintCard(q, choice) {
   const answerText = q.tiles && q.answers ? q.answers[0].join(' ') : String(q.answer || '');
   const letters = (answerText.match(/[A-Za-z]/g) || []).length;
   const words = answerText.trim().split(/\s+/).filter(Boolean).length;
-  const pos = String(q.pos || '').trim();
+  const grammar = q.id?.[0] === 'g';
+  const pos = grammar ? '' : String(q.pos || '').trim();
   const extended = S.hint === 2;
-  const lead = q.tiles ? '첫 단어' : '첫 글자';
+  const showWord = q.tiles || words > 1;
+  const lead = showWord ? '첫 단어' : '첫 글자';
   const shown = choice
     ? q.format === 'meaning'
       ? '문장의 첫 부분 · ' + String(q.ko || '').split(' ')[0] + '…'
       : q.cue || q.mean || q.explain || ''
     : q.tiles
       ? String(q.answers[0][0])
-      : String(answerText).slice(0, extended ? Math.ceil(answerText.length / 2) : 1) + '…';
-  const counts = q.tiles || words > 1
+      : showWord
+        ? answerText.trim().split(/\s+/)[0] + '…'
+        : String(answerText).slice(0, extended ? Math.ceil(answerText.length / 2) : 1) + '…';
+  const counts = showWord
     ? words ? words + '단어' : ''
     : letters
       ? letters + '글자'

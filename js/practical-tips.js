@@ -95,7 +95,11 @@ function vocabularyTips(q, base) {
   const entry = practicalEntry(base?.id) || practicalEntry(q.id);
 
   const situation = [q.situation, base?.altSit].find((value) => value && /[가-힣]/.test(value) && value !== q.ko);
-  if (situation) rows.push({ label: '이럴 때', text: situation });
+  // 지금 문장의 상황은 화면 위에 이미 나오므로, 다른 예문의 상황을 '다른 상황'으로 보여 준다.
+  if (situation) {
+    const same = String(q.situation || '').trim() === String(situation).trim();
+    rows.push({ label: same ? '이럴 때' : '다른 상황', text: situation });
+  }
 
   const scene = practicalScene(q, base);
   if (scene) rows.push({ label: '원어민은', text: scene });
