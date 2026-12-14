@@ -140,7 +140,7 @@ function singleWordDifference(q, mine, target) {
     const note = formNote(mineKey, targetKey, mineFamily.label, targetFamily.label);
     rows.push({
       label: '어형',
-      text: `형태가 달라요. ${note ? note + ' ' : ''}정답은 ‘${targetKey}’${josa(targetKey, '이에요', '예요')}.`,
+      text: ['형태가 달라요.', note, note && note.includes(targetKey) ? '' : `정답은 ‘${targetKey}’예요.`].filter(Boolean).join(' '),
     });
     return rows;
   }
@@ -154,7 +154,7 @@ function singleWordDifference(q, mine, target) {
     if (mineEntry.pos && targetEntry.pos && mineEntry.pos !== targetEntry.pos) {
       rows.push({
         label: '문법',
-        text: `‘${mineKey}’${josa(mineKey, '은', '는')} ${mineEntry.pos}, ‘${targetKey}’${josa(targetKey, '은', '는')} ${targetEntry.pos}예요. 이 자리에는 ${targetEntry.pos} ‘${targetKey}’${josa(targetKey, '이', '가')} 어울려요.`,
+        text: `‘${mineKey}’${josa(mineKey, '은', '는')} ${mineEntry.pos}, ‘${targetKey}’${josa(targetKey, '은', '는')} ${targetEntry.pos}예요. 이 자리는 ${targetEntry.pos} 자리라서 정답은 ‘${targetKey}’예요.`,
       });
     }
     const meaning = meaningLine(mineEntry, targetEntry);
@@ -162,7 +162,7 @@ function singleWordDifference(q, mine, target) {
     if (!rows.length) {
       rows.push({
         label: '뜻',
-        text: `‘${mineKey}’${josa(mineKey, '은', '는')} ‘${mineEntry.mean}’라는 뜻이라 이 문장과 맞지 않아요. 여기에는 ‘${targetKey}’${josa(targetKey, '이', '가')} 필요해요.`,
+        text: `‘${mineKey}’${josa(mineKey, '은', '는')} ‘${mineEntry.mean}’이라는 뜻이라 이 문장과 맞지 않아요. 여기에는 ‘${targetKey}’ 자리가 필요해요.`,
       });
     }
     return rows;
@@ -178,7 +178,7 @@ function singleWordDifference(q, mine, target) {
 
   rows.push({
     label: '어휘',
-    text: `이 빈칸에는 ‘${targetKey}’${josa(targetKey, '이', '가')} 들어가요. ‘${mineKey}’${josa(mineKey, '은', '는')} 같은 자리에 쓰지 않는 말이에요.`,
+    text: `이 빈칸에 들어가는 말은 ‘${targetKey}’예요. ‘${mineKey}’${josa(mineKey, '은', '는')} 같은 자리에 쓰지 않는 말이에요.`,
   });
   return rows;
 }
@@ -224,7 +224,7 @@ function sentenceDifference(q, mine, target) {
     if (swapped) {
       rows.push({
         label: '어순',
-        text: `같은 낱말을 모두 썼지만 순서가 달라요. 모범 문장에서는 ‘${swapped.word}’${josa(swapped.word, '이', '가')} ‘${swapped.wrong}’보다 먼저 와요.`,
+        text: `같은 낱말을 모두 썼지만 순서가 달라요. 모범 문장에서는 ‘${swapped.word}’ 자리가 ‘${swapped.wrong}’보다 앞이에요.`,
       });
       return rows;
     }
@@ -249,29 +249,29 @@ function sentenceDifference(q, mine, target) {
       const note = formNote(swap.mine, swap.target, mineFamily.label, targetFamily.label);
       rows.push({
         label: '어형',
-        text: `형태가 달라요. ${note ? note + ' ' : ''}‘${swap.mine}’ 대신 ‘${swap.target}’${josa(swap.target, '을', '를')} 써야 해요.`,
+        text: ['형태가 달라요.', note, note && note.includes(swap.target) ? '' : `바른 형태는 ‘${swap.target}’예요.`].filter(Boolean).join(' '),
       });
     } else if (mineEntry && targetEntry && mineEntry.pos !== targetEntry.pos) {
       rows.push({
         label: '문법',
-        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ${mineEntry.pos}, ‘${swap.target}’${josa(swap.target, '은', '는')} ${targetEntry.pos}예요. 이 자리에는 ‘${swap.target}’${josa(swap.target, '가', '이')} 와야 해요.`,
+        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ${mineEntry.pos}, ‘${swap.target}’${josa(swap.target, '은', '는')} ${targetEntry.pos}예요. 이 자리는 ${targetEntry.pos} 자리라서 정답은 ‘${swap.target}’예요.`,
       });
     } else if (mineEntry && targetEntry) {
       rows.push({
         label: '뜻',
-        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ‘${mineEntry.mean}’, ‘${swap.target}’${josa(swap.target, '은', '는')} ‘${targetEntry.mean}’이에요. 이 문장에는 ‘${swap.target}’${josa(swap.target, '가', '이')} 맞아요.`,
+        text: `‘${swap.mine}’${josa(swap.mine, '은', '는')} ‘${mineEntry.mean}’, ‘${swap.target}’${josa(swap.target, '은', '는')} ‘${targetEntry.mean}’이에요. 이 문장의 정답은 ‘${swap.target}’예요.`,
       });
     } else {
-      rows.push({ label: '어휘', text: `‘${swap.mine}’ 대신 ‘${swap.target}’${josa(swap.target, '을', '를')} 써야 해요.` });
+      rows.push({ label: '어휘', text: `바른 형태는 ‘${swap.target}’예요.` });
     }
   }
   if (missing.length && rows.length < 2) {
     const shown = missing.slice(0, 2).map((word) => `‘${word}’`).join(', ');
-    rows.push({ label: '빠짐', text: `모범 문장과 견주면 ${shown}${josa(missing[0], '이', '가')} 빠져 있어요.` });
+    rows.push({ label: '빠짐', text: `모범 문장과 견주면 ${shown} 부분이 빠져 있어요.` });
   }
   if (extra.length && rows.length < 2) {
     const shown = extra.slice(0, 2).map((word) => `‘${word}’`).join(', ');
-    rows.push({ label: '군더더기', text: `모범 문장에는 없는 ${shown}${josa(extra[0], '이', '가')} 들어 있어요.` });
+    rows.push({ label: '군더더기', text: `모범 문장에 없는 ${shown} 부분이 들어 있어요.` });
   }
   if (!rows.length) {
     rows.push({ label: '어순', text: '쓴 낱말은 같지만 배열이 모범 문장과 달라요.' });
@@ -292,7 +292,7 @@ function answerComparison(q, value, model) {
       const entry = dictEntry(targetWords[0]);
       return [{
         label: '빈칸',
-        text: `이 빈칸에는 한 낱말 ‘${targetWords[0]}’만 들어가요.${entry?.mean ? ` ‘${targetWords[0]}’${josa(targetWords[0], '은', '는')} ‘${entry.mean}’${josa(entry.mean, '이라는', '라는')} 뜻이에요.` : ''}` ,
+        text: `이 빈칸에는 한 낱말 ‘${targetWords[0]}’만 들어가요.${entry?.mean ? ` ‘${targetWords[0]}’${josa(targetWords[0], '은', '는')} ‘${entry.mean}’${josa(entry.mean, '이라는', '라는')} 뜻이에요.` : ''}`,
       }];
     }
     return singleWordDifference(q, mine, target).slice(0, 2);
