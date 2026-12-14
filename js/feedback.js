@@ -63,7 +63,9 @@ function lessonExplanation(q, fb) {
   if (!fb.ok && !fb.skipped && fb.val) {
     const difference = block('내 답과의 차이', 'difference');
     difference(fb.val, 'mine');
-    difference(narrationDifference(q, fb), 'reason', { allowRepeat: true });
+    for (const row of answerDifferenceRows(q, fb, sentence)) {
+      difference(row.text, row.role || 'reason', { allowRepeat: true, label: row.label });
+    }
   }
 
   const comparison = block(grammar ? '문법 구조와 쓰임' : '비슷한 표현과 차이', 'compare', true);
@@ -159,10 +161,9 @@ function lessonExplanation(q, fb) {
   addExample(base.alt, base.altKo);
   const extra = narrationExample(q, sentence);
   if (extra) addExample(...extra);
-  const tip = block('실전 팁', 'tip', true);
-  if (!grammar) {
-    const situation = q.situation || (q.reviewContext ? '' : base.sit || base.src?.replace('[어휘 출처] ', ''));
-    if (situation && /[가-힣]/.test(situation)) tip(situation, 'situation');
+  const tip = block('실전 팁', 'tip');
+  for (const row of practicalTips(q, base)) {
+    tip(row.text, 'practical', { label: row.label, allowRepeat: true });
   }
   tip(q.tip);
   tip(tipOf(base));
@@ -173,6 +174,29 @@ function lessonExplanation(q, fb) {
     for (const row of section.rows) row.id = id++;
   }
   return sections;
+}
+
+const VAGUE_DIFFERENCE = '어떤 점이 다른지 확실하지 않아요. 모범 답안과 비교해 보세요.';
+
+// 학습자의 답과 모범 답안을 실제로 견준다. 이미 알고 있는 오답 근거가 있으면
+// 그것을 먼저 쓰고, 모르는 답안은 사전과 어형 정보로 한 줄씩 설명한다.
+function answerDifferenceRows(q, fb, sentence) {
+  const rows = [];
+  const push = (text, label) => {
+    const value = String(text || '').trim();
+    if (!value || rows.some((row) => row.text === value)) return;
+    rows.push({ text: value, label });
+  };
+  const legacy = narrationDifference(q, fb);
+  if (legacy && legacy !== VAGUE_DIFFERENCE) push(legacy);
+  for (const row of answerComparison(q, fb.val, sentence)) push(row.text, row.label);
+  if (!rows.length) {
+    const model = String(sentence || q.answer || '').trim();
+    push(model
+      ? `모범 답안은 ‘${model}’이고, 내가 쓴 답은 ‘${String(fb.val).trim()}’이에요. 두 문장에서 단어와 어순이 다른 곳을 하나씩 견줘 보세요.`
+      : '모범 답안과 내 답을 나란히 놓고 다른 부분을 확인해 보세요.');
+  }
+  return rows.slice(0, 3);
 }
 
 function feedbackPronounce(text, caption) {
@@ -201,10 +225,11 @@ function playTerm(button) {
 }
 
 function renderExplanationRow(row) {
-  const { text, role, ipa, pos, form } = row;
+  const { text, role, ipa, pos, form, label: rowLabel } = row;
   const english = ['sentence', 'term', 'example', 'synonym', 'correct', 'incorrect', 'contrast'].includes(role);
-  const label = { incorrect: '잘못된 표현', correct: '올바른 표현', mine: '내 답', contrast: '주의할 표현' }[role];
-  const prefix = label ? `<small>${label}</small> ` : '';
+  const roleLabel = { incorrect: '잘못된 표현', correct: '올바른 표현', mine: '내 답', contrast: '주의할 표현' }[role];
+  const label = rowLabel || roleLabel;
+  const prefix = label ? `<small${rowLabel ? ' class="fb-rowlabel"' : ''}>${esc(label)}</small> ` : '';
   const read = ['term', 'example', 'correct'].includes(role) ? feedbackPronounce(text) : '';
   const phonetics = `<span class="fb-ipa">${form && form !== text ? esc(form) + ' ' : ''}/${esc(ipa)}/</span>`;
   const pronunciation = !ipa ? '' : form && form !== text ? feedbackPronounce(form, phonetics) : phonetics;

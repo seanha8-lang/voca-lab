@@ -65,7 +65,9 @@ function enHTML(q) {
       esc(S.typed) +
       '" style="width:' +
       Math.max(5, q.answer.length + 1) +
-      'ch" placeholder="정답" autocomplete="off" autocapitalize="off" ' +
+      'ch" placeholder="' +
+      esc(blankPlaceholder(q)) +
+      '" autocomplete="off" autocapitalize="off" ' +
       'autocorrect="off" spellcheck="false" enterkeyhint="done" ' +
       'aria-label="영어 정답" onkeydown="if(!event.isComposing && event.key===\'Enter\'){checkVocab()}" ' +
       'oninput="S.typed=this.value;saveLesson()"></span>';
@@ -147,6 +149,48 @@ function maskAlt(alt, ans, word) {
   }
   return s;
 }
+function hintCard(q, choice) {
+  const answerText = q.tiles && q.answers ? q.answers[0].join(' ') : String(q.answer || '');
+  const letters = (answerText.match(/[A-Za-z]/g) || []).length;
+  const words = answerText.trim().split(/\s+/).filter(Boolean).length;
+  const pos = String(q.pos || '').trim();
+  const extended = S.hint === 2;
+  const lead = q.tiles ? '첫 단어' : '첫 글자';
+  const shown = choice
+    ? q.format === 'meaning'
+      ? '문장의 첫 부분 · ' + String(q.ko || '').split(' ')[0] + '…'
+      : q.cue || q.mean || q.explain || ''
+    : q.tiles
+      ? String(q.answers[0][0])
+      : String(answerText).slice(0, extended ? Math.ceil(answerText.length / 2) : 1) + '…';
+  const counts = q.tiles || words > 1
+    ? words ? words + '단어' : ''
+    : letters
+      ? letters + '글자'
+      : '';
+  const ticket = !choice && !q.tiles && S.hint === 1 && bagCount('item_hint') > 0;
+  return `<div class="hintcard" role="status">
+    <div class="hintcard-head">
+      <span class="hintcard-title">${ic('sparkle', 15)} 힌트</span>
+      ${pos ? `<span class="hint-pos">${esc(pos)}</span>` : ''}
+      ${counts ? `<span class="hint-count"><b class="num">${esc(counts.replace(/[^0-9]/g, ''))}</b>${esc(counts.replace(/[0-9]/g, ''))}</span>` : ''}
+      ${ticket ? '<button class="ticketbtn" onclick="useHintTicket()">추가 힌트 사용</button>' : ''}
+    </div>
+    <div class="hintcard-body">
+      ${choice ? '' : `<span class="hint-lead">${lead}</span>`}
+      <span class="hint-word${choice ? ' hint-meaning' : ''}"${choice ? '' : ' lang="en"'}>${esc(shown)}</span>
+    </div>
+  </div>`;
+}
+
+// 힌트를 열면 빈칸의 길이를 밑줄로 보여 준다. 정답 글자 수를 세어 볼 수 있다.
+function blankPlaceholder(q) {
+  if (!S.hint || S.fb) return '정답';
+  const letters = (String(q.answer || '').match(/[A-Za-z]/g) || []).length;
+  if (!letters || letters > 15) return '정답';
+  return Array.from({ length: letters }, () => '_').join(' ');
+}
+
 function lessonHeader(q) {
   const trial = S.kind === 'trial';
   const progress = (S.qi + Number(!!(S.fb || S.gramFb))) / S.q.length;
@@ -284,8 +328,7 @@ function viewVocab() {
     `<section class="qcard">
     <div class="qask">${ask}</div>
     ${targetCue(q)}
-    ${q.dialog ? dialogueHTML(q) : ''}
-    ${!listening && q.format !== 'meaning' ? `<div class="qko">${koHTML(q)}</div>` : ''}
+    ${q.dialog ? dialogueHTML(q) : ''}    ${!listening && q.format !== 'meaning' ? `<div class="qko">${koHTML(q)}</div>` : ''}
     ${
       listening
         ? `<div class="practice-listen">
@@ -306,20 +349,7 @@ function viewVocab() {
         : ''
     }
     </section>`;
-  if (S.hint && !S.fb) {
-    const shown = choice
-      ? q.format === 'meaning'
-        ? '문장의 첫 부분 · ' + q.ko.split(' ')[0] + '…'
-        : q.mean || q.explain
-      : (q.say ? String(q.answer || '').split(' ')[0] : q.answer).slice(
-          0,
-          S.hint === 2 ? Math.ceil(q.answer.length / 2) : 1
-        ) +
-        '…' +
-        (q.pos ? ' · ' + q.pos : '');
-    body += `<p class="hintline">${esc(shown)}
-      ${hints && !choice && S.hint === 1 ? '<button class="ticketbtn" onclick="useHintTicket()">추가 힌트 사용</button>' : ''}</p>`;
-  }
+  if (S.hint && !S.fb) body += hintCard(q, choice);
   if (!S.chMode && !S.fb && S.kind !== 'trial') {
     body += `<div class="assist more-tools">
       ${q.alt && !q.say && !choice ? '<button onclick="toggleAlt()">다른 예문</button>' : ''}
@@ -384,7 +414,7 @@ function viewGram() {
       <button onclick="revealGram()">정답 보기</button></div>`
         : ''
     }</section>
-    ${S.hint && !S.gramFb ? `<p class="hintline">첫 단어 · ${esc(q.answers[0][0])}</p>` : ''}
+    ${S.hint && !S.gramFb ? hintCard(q, false) : ''}
     <div class="bank">${tiles.join('')}</div>${S.gramFb ? feedbackPanel(q) : ''}` +
     lessonActions(q)
   );

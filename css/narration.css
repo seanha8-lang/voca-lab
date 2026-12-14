@@ -195,3 +195,67 @@ html[data-mode='dark'] .fb-correct small {color:var(--green)}
 .fb-form-sound.speaking .fb-ipa { color: var(--purple); }
 .notecard:has(.solution) .rowbtns button { justify-content: center; text-align: center; }
 .notecard .solution { margin: 0; border: none; border-top: 1px solid var(--line); border-radius: 0; }
+
+/* 실전 팁: 화면에 바로 보이도록 접지 않고, 항목 이름표를 붙여 읽기 쉽게 둔다. */
+.fb-topic.topic-tip {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--card2);
+}
+.fb-topic.topic-tip h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--purple-3);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.fb-topic.topic-tip .fb-line {
+  margin: 7px 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.fb-topic.topic-tip .fb-practical {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.fb-topic .fb-line small.fb-rowlabel {
+  flex: none;
+  margin-top: 1px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--purple-soft);
+  color: var(--purple-3);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+html[data-mode='dark'] .fb-topic .fb-line small.fb-rowlabel {
+  background: var(--purple-3);
+  color: #f4f1ff;
+}
+html[data-mode='dark'] .fb-topic.topic-tip h4 {
+  color: var(--purple-2);
+}
+.topic-difference .answer-reason {
+  margin-top: 6px;
+  padding-left: 9px;
+  border-left: 3px solid rgba(180, 54, 64, 0.35);
+  color: var(--ink);
+  font-weight: 600;
+}
+.fb-topic.topic-difference .fb-line small.fb-rowlabel {
+  background: rgba(255, 255, 255, 0.72);
+  color: #8f2a33;
+}
+html[data-mode='dark'] .fb-topic.topic-difference .fb-line small.fb-rowlabel {
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--red);
+}
