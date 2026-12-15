@@ -146,6 +146,7 @@ function startMistakeReview() {
 }
 function startNextSet() {
   if (S.resultType === 'e') return startExpr();
+  if (S.resultType === 'loop') return goHome();
   if (S.resultType === 'daily') return dailyCount() < goalV() ? openDaily() : goTab('learn');
   if (S.resultType === 'review') return goTab('review');
   startSet(S.resultType);
@@ -210,7 +211,7 @@ function nextQuestion() {
   LS.del(lessonKey(S.kind));
   Analytics.track('lesson_completed', lessonStats());
   if (S.reviewRun) Analytics.track('review_completed', lessonStats());
-  LS.set('vl.lastWords', JSON.stringify(S.run.words));
+  if (S.kind !== 'loopspeak') LS.set('vl.lastWords', JSON.stringify(S.run.words));
   if (S.chMode) return chFinish();
   S.screen = 'result';
   sfxComplete();
@@ -447,7 +448,10 @@ function submitAnswer(value, skipped = false, skipKind = '') {
   S.run[skipped ? 'skipped' : ok ? 'ok' : 'no']++;
   S.combo = ok ? S.combo + 1 : 0;
   chMark(ok);
-  if (S.kind !== 'trial') {
+  // 오늘의 루프 ③ is practice: it reorders tomorrow's review but leaves the
+  // SRS stage, notes, gold, points and per-format records untouched.
+  if (S.kind === 'loopspeak') Loop.answered(S.q[S.qi], feedback);
+  else if (S.kind !== 'trial') {
     // Keep per-format analytics separate from a unit's once-a-day SRS and rewards.
     recordQuestionInsight(q, feedback, lessonElapsed() - S.questionAt, skipKind);
     if (S.mode !== 'g' && !skipped && !S.run.words.includes(q.id)) S.run.words.push(q.id);

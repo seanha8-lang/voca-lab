@@ -4,6 +4,7 @@ function view() {
   if (S.screen === 'shadow') return viewShadow();
   if (S.screen === 'loops') return viewLoops();
   if (S.screen === 'commute') return viewCommute();
+  if (S.screen === 'loopdrill') return viewLoopDrill();
   if (S.screen === 'learn') return viewLearn();
   if (S.screen === 'my') return viewMy();
   if (S.screen === 'talk') return viewTalk();

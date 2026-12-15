@@ -151,7 +151,13 @@ function prioritizeReviews(due, slots) {
   const reserved = Math.min(older, Math.ceil(slots * LEARNING.review.olderShare));
   const priority = yesterdayMistakes(due).slice(0, Math.max(1, slots - reserved));
   const selected = new Set(priority.map((item) => item.id));
-  return priority.concat(due.filter((item) => !selected.has(item.id))).slice(0, slots);
+  const queue = priority.concat(due.filter((item) => !selected.has(item.id))).slice(0, slots);
+  // 오늘의 루프: expressions missed in ③ or rated unsure/wrong in ② lead the next review.
+  const first = typeof loopFirstIds === 'function' ? loopFirstIds() : null;
+  const lead = first?.size ? due.filter((item) => first.has(item.id)) : [];
+  if (!lead.length) return queue;
+  const led = new Set(lead.map((item) => item.id));
+  return lead.concat(queue.filter((item) => !led.has(item.id))).slice(0, slots);
 }
 
 function reviewSlots(limit, due, schedule) {

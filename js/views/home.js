@@ -269,7 +269,7 @@ function viewHome() {
     due = srsDueIds(null, schedule);
   const queue = prepareMorning(due, schedule);
   const mistakes = due.filter(morningMistake).length;
-  return `<main class="wrap dashboard">${topHome()}${dailyCard(due, queue)}
+  return `<main class="wrap dashboard">${topHome()}${loopCard()}${dailyCard(due, queue)}
     ${typeof focusHTML === 'function' ? focusHTML(queue) : ''}
     ${homeChallengeBanner()}
     ${mistakes ? menuRow('refresh', '남은 오답 복습하기', 'startMistakeReview()', mistakes + '개') : ''}

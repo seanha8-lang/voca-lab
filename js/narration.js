@@ -278,11 +278,11 @@ function narrationRoute() {
 if (typeof window !== 'undefined' && window.addEventListener) {
   // Auto-listen keeps playing while a home screen app is only in the background.
   window.addEventListener('pagehide', (event) => {
-    if (event?.persisted && S.screen === 'commute') return;
+    if (event?.persisted && ['commute', 'loopdrill'].includes(S.screen)) return;
     stopNarration();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && S.screen !== 'commute') stopNarration();
+    if (document.hidden && !['commute', 'loopdrill'].includes(S.screen)) stopNarration();
   });
 }
 

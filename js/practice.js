@@ -262,7 +262,9 @@ function applyPracticeFormat(base, q, item) {
           ? 'writing'
           : 'blank';
   // 저장된 예전 문제 형식과 관계없이 어휘는 어휘 자리 빈칸으로 냅니다.
-  if ((base.id || '')[0] === 'v' || item?.type === 'v') return vocabPracticeQuestion(base, q);
+  // 오늘의 루프 ③ asks for the whole sentence aloud, vocabulary included.
+  const loopSpeech = item?.loop && item.format === 'speech';
+  if (((base.id || '')[0] === 'v' || item?.type === 'v') && !loopSpeech) return vocabPracticeQuestion(base, q);
   const format = item.format || q.format || original;
   if (format === original || (format === 'dialog' && q.prompt)) {
     return { ...q, format, prompt: format === 'dialog' ? q.prompt : undefined };

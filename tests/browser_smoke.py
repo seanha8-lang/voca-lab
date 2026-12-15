@@ -366,7 +366,8 @@ class Browser(unittest.TestCase):
             self.page.set_viewport_size(dict(width=width,height=height))
             for mode in ['light','dark']:
                 self.ev('m=>{goHome();setMode(m)}',mode)
-                bottom=self.ev("document.querySelector('.daily-start').getBoundingClientRect().bottom")
+                # 오늘의 루프 sits at the top of home: its next step is the first-screen action.
+                bottom=self.ev("document.querySelector('.loop-step button:not(:disabled)').getBoundingClientRect().bottom")
                 top=self.ev("document.querySelector('.tabbar').getBoundingClientRect().top")
                 if bottom>top:
                     issues.append((width,mode,'CTA',bottom,top))

@@ -156,23 +156,27 @@ function hintCard(q, choice) {
   const grammar = q.id?.[0] === 'g';
   const pos = grammar ? '' : String(q.pos || '').trim();
   const extended = S.hint === 2;
-  const showWord = q.tiles || words > 1;
+  // 오늘의 루프 ③: the first letter of every word of the sentence to say.
+  const initials = !choice && S.kind === 'loopspeak' && words > 1;
+  const showWord = !initials && (q.tiles || words > 1);
   const lead = showWord ? '첫 단어' : '첫 글자';
   const shown = choice
     ? q.format === 'meaning'
       ? '문장의 첫 부분 · ' + String(q.ko || '').split(' ')[0] + '…'
       : q.cue || q.mean || q.explain || ''
-    : q.tiles
+    : initials
+      ? answerText.trim().split(/\s+/).map((w) => (w.match(/[A-Za-z0-9]/) || [w[0]])[0] + '…').join(' ')
+      : q.tiles
       ? String(q.answers[0][0])
       : showWord
         ? answerText.trim().split(/\s+/)[0] + '…'
         : String(answerText).slice(0, extended ? Math.ceil(answerText.length / 2) : 1) + '…';
-  const counts = showWord
+  const counts = showWord || initials
     ? words ? words + '단어' : ''
     : letters
       ? letters + '글자'
       : '';
-  const ticket = !choice && !q.tiles && S.hint === 1 && bagCount('item_hint') > 0;
+  const ticket = !initials && !choice && !q.tiles && S.hint === 1 && bagCount('item_hint') > 0;
   return `<div class="hintcard" role="status">
     <div class="hintcard-head">
       <span class="hintcard-title">${ic('sparkle', 15)} 힌트</span>
@@ -299,7 +303,7 @@ function lessonActions(q) {
       S.kind === 'trial' ? '맞춤 설정하기' : S.qi + 1 === S.q.length ? '결과 보기' : '다음 문제';
     primary = `<button class="primary" onclick="nextQuestion()">${label} ${ic('chev', 18)}</button>`;
   } else {
-    if (S.kind !== 'trial' && !S.chMode) {
+    if (S.kind !== 'trial' && S.kind !== 'loopspeak' && !S.chMode) {
       secondary = `<button class="tool" onclick="skipQuestion()">건너뛰기 ${bagCount('item_skip')}장</button>`;
     }
     if (q.type === 'choice') {
@@ -445,7 +449,11 @@ function viewResult(summary = false) {
     <section class="surface">
       <div class="pair"><b>${summary ? '오늘' : '이번 세트'} 정답률 ${pct}</b><b>${coinSVG(18)} +${summary ? run.gold || 0 : run.gems}</b></div>
       ${!summary && run.skipped ? `<p>건너뛴 ${run.skipped}문제는 목표에서 제외했어요.</p>` : ''}
-      ${list('새로 배운 표현', run.learned)}${list('다시 맞힌 표현', run.recovered)}${list('내일 복습', tomorrow)}
+      ${
+        !summary && S.kind === 'loopspeak'
+          ? list('내일 복습 맨 앞', Loop.speakMissed().map((p) => questionLabel(findQ(p.type, p.id))))
+          : list('새로 배운 표현', run.learned) + list('다시 맞힌 표현', run.recovered)
+      }${list('내일 복습', tomorrow)}
     </section>
     <button class="primary" onclick="startSpeak('linked')">${ic('mic', 22)} ${linkedSpeaking().length ? '배운 표현 말하기' : '일반 말하기 연습'}</button>
     ${due ? menuRow('refresh', '남은 복습 풀기', 'startSrsReview()', due + '개') : ''}

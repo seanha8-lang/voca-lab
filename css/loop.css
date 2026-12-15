@@ -1,0 +1,200 @@
+/* 오늘의 루프: 홈 맨 위 체크리스트와 ② 이동 중 머릿속 연습 화면 */
+.loop {
+  margin-top: 4px;
+  box-shadow: var(--shadow);
+}
+.loop h2 {
+  font-size: 19px;
+  font-weight: 780;
+  letter-spacing: -0.05em;
+}
+.loop .pair > b {
+  font-size: 19px;
+  color: var(--purple);
+}
+.loop .pair > b span {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink3);
+}
+.loop-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.loop-step {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 15px;
+  background: var(--card2);
+}
+.loop-step > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 760;
+  font-size: 14px;
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+.loop-step.done > i {
+  background: var(--green);
+  color: white;
+}
+.loop-step.locked {
+  opacity: 0.62;
+}
+.loop-step > span:not(.loop-auto) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.loop-step b {
+  font-size: 15px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+.loop-step b em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1px 6px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+.loop-step small {
+  font-size: 13px;
+  color: var(--ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loop-step button,
+.loop-auto {
+  flex: none;
+  min-width: 58px;
+  min-height: 38px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 720;
+  display: grid;
+  place-items: center;
+}
+.loop-step button {
+  background: var(--purple);
+  color: white;
+  cursor: pointer;
+  padding: 0 12px;
+}
+.loop-step.done button {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+.loop-step button:disabled {
+  background: var(--line);
+  color: var(--ink3);
+  cursor: default;
+}
+.loop-auto {
+  color: var(--ink3);
+}
+.loop-step.done .loop-auto {
+  color: var(--green);
+}
+
+.loop-drill {
+  max-width: 560px;
+}
+.loop-drill .nav h1 {
+  margin-right: auto;
+}
+.loop-count {
+  font-weight: 720;
+  color: var(--ink2);
+}
+.loop-drill-card {
+  margin: 16px 0;
+  padding: 24px 20px;
+  min-height: 190px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.loop-drill-card small {
+  color: var(--purple);
+  font-weight: 700;
+}
+.loop-drill-ko {
+  font-size: 19px;
+  font-weight: 680;
+  line-height: 1.45;
+}
+.loop-drill-en {
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.loop-rate {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.loop-rate button {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 740;
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.loop-rate button:first-child {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.loop-rate button:last-child {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.loop-again {
+  margin: 12px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink2);
+  font-weight: 650;
+  cursor: pointer;
+}
+.loop-drill-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+  font-weight: 650;
+}
+.loop-guide {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.5;
+}

@@ -365,7 +365,12 @@ const Commute = (() => {
     narrationKick();
     tick();
   }
-  return { view, mounted, playlist, allRows, choose, filter, edit, setTime, move, toggle, end, leave, steps, wake };
+  // One learned item as a Korean prompt and its English answer (오늘의 루프 ②).
+  function rowFor(type, id) {
+    const base = BY_ID[id] || findQ(type, id);
+    return base ? forLesson(base) : null;
+  }
+  return { view, mounted, playlist, allRows, rowFor, choose, filter, edit, setTime, move, toggle, end, leave, steps, wake };
 })();
 function viewCommute() {
   return Commute.view();
