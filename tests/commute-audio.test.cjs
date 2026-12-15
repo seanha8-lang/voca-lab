@@ -142,7 +142,7 @@ test('every sentence auto-listen can play has a recording in every Korean voice'
       const rows = Commute.allRows();
       for (const row of rows) for (const step of Commute.steps(row)) {
         if (step.wait != null) continue;
-        const text = String(step.text || '').replace(/\s+/g, ' ').trim();
+        const text = String(step.text || '').replace(/\\s+/g, ' ').trim();
         if (!text) continue;
         steps++;
         const clip = step.lang === 'ko' ? koClip(text) : termClip(text);
@@ -154,7 +154,7 @@ test('every sentence auto-listen can play has a recording in every Korean voice'
     context
   );
   assert.ok(report.rows > 1000, 'speaking topics and every lesson variant');
-  assert.deepEqual(report.missing.slice(0, 10), []);
+  assert.deepEqual([...report.missing].slice(0, 10), []);
   const absent = [];
   for (const file of report.files) {
     for (const dir of ['clips/ko/', 'clips/ko-injoon/', 'clips/ko-hyunsu/']) {
