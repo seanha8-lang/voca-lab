@@ -70,6 +70,9 @@ EXTRACT = r"""() => {
     }
   }
   for (const base of EXPR) scan({ ...base, answer: base.expr, say: true, study: true });
+  // 말하기 탭 '자동 듣기'(js/commute.js)가 읽는 상황·해설 문장도 모두 녹음합니다.
+  // 녹음이 없으면 기기 음성으로 넘어가 iOS에서 끊기고, 화면이 꺼지면 소리가 나지 않습니다.
+  for (const row of Commute.allRows()) add(Commute.steps(row));
   return [...out].map(([key, text]) => [key, text]);
 }"""
 
@@ -177,7 +180,7 @@ def generate(rows, mapping, limit=None, dry=False):
             raw = pathlib.Path(tmp) / 'raw.mp3'
             for attempt in range(3):
                 try:
-                    await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(raw))
+                    await edge_tts.Communicate(text, VOICE, rate=RATE, proxy=os.getenv('HTTPS_PROXY') or None).save(str(raw))
                     break
                 except Exception as exc:  # 일시적인 네트워크 오류
                     if attempt == 2:

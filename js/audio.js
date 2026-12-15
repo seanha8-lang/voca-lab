@@ -105,6 +105,50 @@ function preloadClip(src) {
     if (_vlPreload.length > 6) _vlPreload.shift();
   } catch (e) {}
 }
+// A pause in a background playlist is played as real silence through the same
+// audio element. A setTimeout gap leaves nothing playing, so iOS suspends the
+// page when the screen is off or another app is in front and the next sentence
+// never starts. A continuously playing element keeps the page awake and lets
+// each clip start from the previous clip's ended event.
+var _vlSilence = {};
+function silenceSrc(ms) {
+  ms = Math.max(50, Math.round(Number(ms) || 0));
+  if (_vlSilence[ms]) return _vlSilence[ms];
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return null;
+  try {
+    // 16-bit mono PCM at the clips' 22.05 kHz: every iOS version plays it,
+    // and the output does not switch sample rate between voice and silence.
+    var rate = 22050,
+      n = Math.round((rate * ms) / 1000),
+      bytes = n * 2,
+      buf = new ArrayBuffer(44 + bytes),
+      v = new DataView(buf),
+      text = function (at, str) {
+        for (var i = 0; i < str.length; i++) v.setUint8(at + i, str.charCodeAt(i));
+      };
+    text(0, 'RIFF');
+    v.setUint32(4, 36 + bytes, true);
+    text(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true);
+    v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    text(36, 'data');
+    v.setUint32(40, bytes, true);
+    return (_vlSilence[ms] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+  } catch (e) {
+    return null;
+  }
+}
+// After the page returns to the front, restart a clip that the system paused
+// while it was hidden. Does nothing for a job the learner paused.
+function narrationKick() {
+  const job = narrationJob;
+  if (job && !job.paused) job.kick();
+}
 // A single owner covers clips, Web Speech, and silent intervals. Starting the
 // first step synchronously inside the tap matters on browsers with autoplay
 // restrictions. Callbacks belong to one step only, including a late rejection
@@ -197,6 +241,7 @@ function beginNarration(steps, options) {
     pause: noop,
     resume: noop,
     clear: noop,
+    kick: noop,
     update() {
       if (typeof updateNarrationUI === 'function') updateNarrationUI();
     },
@@ -217,7 +262,7 @@ function beginNarration(steps, options) {
     id++;
     if (timer != null) clearTimeout(timer);
     const clear = job.clear;
-    job.clear = job.pause = job.resume = noop;
+    job.clear = job.pause = job.resume = job.kick = noop;
     clear();
   }
   function warn(lang, message) {
@@ -228,7 +273,97 @@ function beginNarration(steps, options) {
   // One place decides which recording a step plays, for playback and preload.
   function stepSource(step, text, ko) {
     if (ko) return koClip(text);
-    return step.clip || (job.feedback ? termClip(text) : clipOf(text));
+    // termClip() tries the sentence recordings first, then the term and
+    // explanation recordings. Auto-listen used clipOf() alone and sent about
+    // a third of its English to device speech although a recording existed.
+    const terms = (job.feedback || options.background) && typeof termClip === 'function';
+    return step.clip || (terms ? termClip(text) : clipOf(text));
+  }
+  function waitFor(ms) {
+    const waitId = id;
+    let remaining = Math.max(0, Number(ms) || 0),
+      started;
+    job.pause = () => {
+      clearTimeout(timer);
+      remaining = Math.max(0, remaining - (Date.now() - started));
+    };
+    job.resume = () => {
+      started = Date.now();
+      timer = setTimeout(() => {
+        if (waitId === id && !job.paused) advance();
+      }, remaining);
+    };
+    job.started = true;
+    job.resume();
+  }
+  // Play one file on the shared, tap-authorized element. `failed` runs at most
+  // once for this step: a media error, a rejected play() or a long stall.
+  function playSource(src, rate, finished, failed) {
+    const token = id;
+    const fallback = () => {
+      if (token === id) failed();
+    };
+    try {
+      if (!_vlAudio) {
+        _vlAudio = new Audio();
+        _vlAudio.preload = 'auto';
+        _vlAudio.setAttribute('playsinline', '');
+        _vlAudio.setAttribute('webkit-playsinline', '');
+        _vlAudio.style.display = 'none';
+        if (document.body) document.body.appendChild(_vlAudio);
+      }
+      const audio = _vlAudio;
+      job.clear = () => {
+        audio.onended = audio.onerror = audio.onplaying = audio.onwaiting = audio.onpause = null;
+        audio.pause();
+      };
+      const guard = () => {
+        if (typeof setTimeout !== 'function') return;
+        clearTimeout(timer);
+        timer = setTimeout(fallback, 12000);
+      };
+      audio.onended = () => {
+        if (token === id) finished();
+      };
+      audio.onerror = fallback;
+      audio.onplaying = () => clearTimeout(timer);
+      audio.onwaiting = guard;
+      // iOS pauses media for a phone call, Siri, another app's audio or
+      // unplugged headphones without an ended event. Without this the
+      // playlist waited forever. A pause the app asked for, the pause that
+      // precedes ended, and a stale event from the previous clip are ignored.
+      audio.onpause = () => {
+        if (token !== id || job.paused || audio.ended || !audio.paused) return;
+        clearTimeout(timer);
+        options.onInterrupt?.();
+      };
+      audio.src = src;
+      audio.playbackRate = rate;
+      let attempt = 0;
+      job.pause = () => {
+        attempt++;
+        if (timer != null) clearTimeout(timer);
+        audio.pause();
+      };
+      job.resume = () => {
+        try {
+          guard();
+          const current = ++attempt;
+          audio.play()?.catch(() => {
+            if (attempt === current) fallback();
+          });
+          job.started = true;
+        } catch {
+          fallback();
+        }
+      };
+      job.kick = () => {
+        if (token === id && audio.paused && !audio.ended) job.resume();
+      };
+      job.resume();
+    } catch {
+      fallback();
+    }
   }
   function advance() {
     release();
@@ -241,22 +376,15 @@ function beginNarration(steps, options) {
     options.onStep?.(step, index - 1);
     if (narrationJob !== job) return;
     if (step.wait != null) {
-      const waitId = id;
-      let remaining = Math.max(0, Number(step.wait) || 0),
-        started;
-      job.pause = () => {
-        clearTimeout(timer);
-        remaining = Math.max(0, remaining - (Date.now() - started));
-      };
-      job.resume = () => {
-        started = Date.now();
-        timer = setTimeout(() => {
-          if (waitId === id && !job.paused) advance();
-        }, remaining);
-      };
-      job.started = true;
-      job.resume();
-      return;
+      const quiet = options.background && silenceSrc(step.wait);
+      if (quiet) {
+        job.started = true;
+        return playSource(quiet, 1, advance, () => {
+          release();
+          waitFor(step.wait);
+        });
+      }
+      return waitFor(step.wait);
     }
     const text = String(step.text || '')
       .replace(/\s+/g, ' ')
@@ -293,7 +421,7 @@ function beginNarration(steps, options) {
       const fail = (code) => {
         if (token !== id) return;
         job.failed = true;
-        if (!['canceled', 'interrupted'].includes(code)) {
+        if (!['canceled', 'interrupted', 'hidden'].includes(code)) {
           const label = ko ? '한국어' : '영어';
           warn(
             label,
@@ -305,6 +433,9 @@ function beginNarration(steps, options) {
         advance();
       };
       if (!syn || typeof SpeechSynthesisUtterance === 'undefined') return fail('unsupported');
+      // Device speech does not run behind a locked screen or another app.
+      // Skip the unrecorded fragment instead of stalling for its timeout.
+      if (options.background && typeof document !== 'undefined' && document.hidden) return fail('hidden');
       try {
         const utterance = new SpeechSynthesisUtterance(text);
         const voices = syn.getVoices?.() || [];
@@ -355,59 +486,7 @@ function beginNarration(steps, options) {
     const ahead = steps[index];
     if (ahead && ahead.text) preloadClip(stepSource(ahead, String(ahead.text || '').replace(/\s+/g, ' ').trim(), ahead.lang === 'ko'));
     if (!src || typeof navigator === 'undefined' || (navigator.onLine === false && !src.startsWith('data:'))) return synthesize();
-    const token = id;
-    const fallback = () => {
-      if (token === id) synthesize();
-    };
-    try {
-      if (!_vlAudio) {
-        _vlAudio = new Audio();
-        _vlAudio.preload = 'auto';
-        _vlAudio.setAttribute('playsinline', '');
-        _vlAudio.setAttribute('webkit-playsinline', '');
-        _vlAudio.style.display = 'none';
-        if (document.body) document.body.appendChild(_vlAudio);
-      }
-      const audio = _vlAudio;
-      job.clear = () => {
-        audio.onended = audio.onerror = audio.onplaying = audio.onwaiting = null;
-        audio.pause();
-      };
-      const guard = () => {
-        if (typeof setTimeout !== 'function') return;
-        clearTimeout(timer);
-        timer = setTimeout(fallback, 12000);
-      };
-      audio.onended = () => {
-        if (token === id) done();
-      };
-      audio.onerror = fallback;
-      audio.onplaying = () => clearTimeout(timer);
-      audio.onwaiting = guard;
-      audio.src = src;
-      audio.playbackRate = rate;
-      let attempt = 0;
-      job.pause = () => {
-        attempt++;
-        if (timer != null) clearTimeout(timer);
-        audio.pause();
-      };
-      job.resume = () => {
-        try {
-          guard();
-          const current = ++attempt;
-          audio.play()?.catch(() => {
-            if (attempt === current) fallback();
-          });
-          job.started = true;
-        } catch {
-          fallback();
-        }
-      };
-      job.resume();
-    } catch {
-      fallback();
-    }
+    playSource(src, rate, () => done(), () => synthesize());
   }
   job.update();
   advance();

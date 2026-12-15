@@ -42,6 +42,17 @@ const Commute = (() => {
       ...VOCAB.concat(EXPR).map((q) => forLesson(q)),
     ];
   }
+  // Every row auto-listen can play, for the recording generators: speaking
+  // topics and each part and review variant of every lesson. The learner's own
+  // word book is not known in advance.
+  function allRows() {
+    const out = Object.values(SPEECH_BY_ID).map(forSpeech);
+    for (const base of [...VOCAB, ...GRAMMAR, ...EXPR]) {
+      (base.qs || [base]).forEach((_, part) => out.push(forLesson(base, { part })));
+      reviewVariants(base).forEach((_, i) => out.push(forLesson(base, { rev: i + 1 })));
+    }
+    return out;
+  }
   function custom() {
     const ids = readJSON(customKey);
     return Array.isArray(ids) ? [...new Set(ids.filter((id) => typeof id === 'string'))] : [];
@@ -134,7 +145,7 @@ const Commute = (() => {
    <div class="listen-times" role="group" aria-label="듣기 시간">${durations.map((min) => `<button aria-pressed="${p.mins === min}" onclick="Commute.setTime(${min})">${min}분</button>`).join('')}</div>
    <div class="listen-guide"><b>듣고, 떠올리고, 다시 듣기</b>
    <p>한국어를 들은 뒤 3초 동안 영어로 떠올려 보세요. 영어 문장을 두 번 듣고 해설을 들어요. 선택한 시간이 끝날 때까지 목록을 반복해요.</p>
-   <p>듣기는 학습 목표나 보상에 포함되지 않아요. 기기와 브라우저에 따라 화면을 잠그면 재생이 멈출 수 있어요.</p></div></main>${tabBar('talk')}`;
+   <p>듣기는 학습 목표나 보상에 포함되지 않아요. 화면을 끄거나 다른 앱으로 가도 계속 들려요. 전화 등으로 멈추면 잠금 화면이나 이 화면에서 이어서 재생하세요.</p></div></main>${tabBar('talk')}`;
   }
   function elapsed(p) {
     return p.elapsed + (p.state === 'playing' ? Math.max(0, performance.now() - p.start) : 0);
@@ -225,6 +236,14 @@ const Commute = (() => {
       seq = ++p.seq;
     if (!p.rows.length) return;
     const ok = await playNarration(steps(p.rows[p.index]), {
+      // Silent gaps play as audio and unrecorded fragments are skipped while
+      // hidden, so the list keeps going with the screen off or in another app.
+      background: true,
+      // A call, Siri or another app took the audio. Show it as paused so the
+      // play button here or on the lock screen continues from this sentence.
+      onInterrupt() {
+        if (p === player && p.seq === seq && p.state === 'playing') toggle();
+      },
       onStep(s) {
         if (p === player && p.seq === seq) {
           p.phase = s.phase;
@@ -339,7 +358,14 @@ const Commute = (() => {
     if ($('query')) filter();
     draw();
   }
-  return { view, mounted, playlist, choose, filter, edit, setTime, move, toggle, end, leave, steps };
+  // Back in front: restart a clip the system paused while hidden, and check
+  // the time limit that a throttled timer may have missed.
+  function wake() {
+    if (player?.state !== 'playing') return;
+    narrationKick();
+    tick();
+  }
+  return { view, mounted, playlist, allRows, choose, filter, edit, setTime, move, toggle, end, leave, steps, wake };
 })();
 function viewCommute() {
   return Commute.view();
@@ -350,4 +376,14 @@ function commuteMounted() {
 function stopCommute() {
   Commute.leave();
 }
-if (typeof window !== 'undefined') window.addEventListener?.('pagehide', () => Commute.end());
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  // iOS can report pagehide for a home screen app that only moved to the
+  // background (persisted). Stop only when the page is really unloading.
+  window.addEventListener?.('pagehide', (event) => {
+    if (!event?.persisted) Commute.end();
+  });
+  window.addEventListener?.('pageshow', () => Commute.wake());
+  document.addEventListener?.('visibilitychange', () => {
+    if (!document.hidden) Commute.wake();
+  });
+}

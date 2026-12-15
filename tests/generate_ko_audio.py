@@ -80,6 +80,9 @@ EXTRACT = r"""() => {
   }
   // 오늘의 표현 화면은 학습 문항과 별도의 읽기 카드를 씁니다.
   for (const base of EXPR) scan({ ...base, answer: base.expr, say: true, study: true });
+  // 말하기 탭 '자동 듣기'(js/commute.js)가 읽는 상황·해설 문장도 모두 녹음합니다.
+  // 녹음이 없으면 기기 음성으로 넘어가 iOS에서 끊기고, 화면이 꺼지면 소리가 나지 않습니다.
+  for (const row of Commute.allRows()) add(Commute.steps(row));
   // 설정의 '한국어 음성 미리 듣기'와 음성 전용 학습의 고정 안내 문장.
   for (const text of [
     '우유가 다 떨어졌어요. 가지고 있던 것을 다 써서 지금은 남아 있지 않다는 뜻이에요.',
@@ -218,7 +221,7 @@ def generate(rows, mapping, voice='sunhi', limit=None, dry=False, concurrency=CO
             raw = pathlib.Path(tmp) / 'raw.mp3'
             for attempt in range(4):
                 try:
-                    await edge_tts.Communicate(text, voice_name, rate=rate, pitch=pitch).save(str(raw))
+                    await edge_tts.Communicate(text, voice_name, rate=rate, pitch=pitch, proxy=os.getenv('HTTPS_PROXY') or None).save(str(raw))
                     if raw.stat().st_size > 500:
                         break
                     raise RuntimeError('empty audio')
