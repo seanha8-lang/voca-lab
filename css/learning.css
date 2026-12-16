@@ -1118,3 +1118,52 @@ html[data-mode='dark'] .hint-pos {
   opacity: 1;
   letter-spacing: 0.04em;
 }
+
+/* 한국인 실수 유형 (js/mistakes.js) */
+.mistake-type {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--purple-soft);
+  color: var(--ink);
+}
+.mistake-type p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+.mistake-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mistake-panel .mistake-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.mistake-panel .mistake-row:first-of-type {
+  border-top: 0;
+}
+.mistake-panel .mistake-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.mistake-panel p,
+.mistake-panel .mistake-empty {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+.mistake-panel small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink3);
+}

@@ -32,8 +32,12 @@ test('every original question and review has a bilingual explanation and a diffe
         S.q = [{...row,format}];
         S.qi = 0;
         const q = curQ();
-        const steps = explanationSteps(q,{ok:false,val:'unknown'});
+        // 해설 듣기 기본값은 더보기(추가 예문)를 읽지 않고, detail:'full'일 때만 읽습니다.
+        const steps = explanationSteps(q,{ok:false,val:'unknown'},{detail:'full'});
+        const brief = explanationSteps(q,{ok:false,val:'unknown'});
         const extra = narrationExample(q,expected);
+        const extraRows = new Set(lessonExplanation(q,{ok:false,val:'unknown'}).filter(b=>b.extra).flatMap(b=>b.rows.map(r=>r.id)));
+        if (brief.some(s=>extraRows.has(s.row))) issues.push(base.id + '/' + row.rev + ' brief-reads-extra');
         if (!narrationRule(q) || !q.ko || !extra || !expected || answerKey(extra[0])===answerKey(expected)
           || steps[0]?.text!==spokenText(expected) || steps[0]?.lang!=='en' || !steps.some(s=>s.text===spokenText(extra[0]))
           || steps.some(s=>!s.text || s.lang==='ko' && /[a-z]/i.test(s.text)

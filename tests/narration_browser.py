@@ -76,11 +76,12 @@ class Narration(unittest.TestCase):
         self.assertEqual([row[:2] for row in spoken[:3]],
                          [['en-US', 'We ran out of milk.'], ['ko-KR', '우유가 다 떨어졌어.'], ['en-US', 'run out of']])
         self.assertIn(['en-US', 'of', 1], spoken)
-        self.assertIn(['en-US', 'We ran out of time.', 1], spoken)
-        self.assertIn(['ko-KR', '시간이 다 됐어.', 1], spoken)
+        # 해설 듣기는 더보기(비교·추가 예문·실전 팁)를 읽지 않습니다.
+        self.assertNotIn(['en-US', 'We ran out of time.', 1], spoken)
+        self.assertNotIn(['ko-KR', '시간이 다 됐어.', 1], spoken)
         self.assertIn('붙여요', spoken[-1][1])
-        self.assertIn('잘못된 표현', [s[1] for s in spoken])
-        self.assertIn('올바른 표현', [s[1] for s in spoken])
+        self.assertNotIn('잘못된 표현', [s[1] for s in spoken])
+        self.assertNotIn('올바른 표현', [s[1] for s in spoken])
         for lang, text, _ in spoken:
             self.assertNotRegex(text, '[a-zA-Z]' if lang == 'ko-KR' else '[가-힣]')
         self.assertFalse(self.ev('synthLog.overlap'))

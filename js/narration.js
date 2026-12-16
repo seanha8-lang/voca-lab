@@ -135,10 +135,13 @@ function narrationExample(q, sentence) {
 // by sentence, not by voice changes or individual Korean postpositions.
 function explanationSteps(q, fb, overrides = {}) {
   const prefs = { ...voicePrefs(), ...overrides };
+  // 해설 듣기는 화면에 바로 보이는 핵심 해설만 읽습니다. 더보기(비교·추가 예문·
+  // 실전 팁)는 detail: 'full'을 직접 넘길 때만 읽습니다(음원 생성기, 핸즈프리 "자세히").
+  const withExtra = overrides.detail === 'full';
   const steps = [];
   let unit = 0;
   for (const section of lessonExplanation(q, fb)) {
-    if (prefs.korean && prefs.detail === 'brief' && section.extra) continue;
+    if (section.extra && !withExtra) continue;
     for (const row of section.rows) {
       if (['mine', 'aside'].includes(row.role)) continue;
       const example = ['sentence', 'example', 'correct'].includes(row.role);
@@ -178,8 +181,8 @@ function narrationSettings() {
     modes('narrate', '해설 재생', pref.explain ? pref.narrate : 'off', [
       ['manual', '버튼을 누를 때만'], ['wrong', '오답만 자동'], ['all', '모든 문제 자동'], ['off', '끄기'],
     ]) +
-    modes('detail', '해설 분량', pref.korean ? pref.detail : 'english', [
-      ['brief', '핵심 해설만'], ['full', '전체 해설'], ['english', '영어 예문만'],
+    modes('detail', '해설 분량', pref.korean ? 'brief' : 'english', [
+      ['brief', '핵심 해설 (더보기 제외)'], ['english', '영어 예문만'],
     ]) +
     voiceSelect('koreanRate', '한국어 해설 속도', koreanRates) +
     narrationVoiceSelect() +

@@ -134,6 +134,7 @@ function recordQuestionInsight(q, feedback, ms, skipKind) {
   if (!sample.ok && !feedback.skipped) {
     const skill = errorSkill(q, feedback.val);
     if (skill) row.evidence[skill] = (row.evidence[skill] || 0) + 1;
+    if (typeof Mistakes !== 'undefined') Mistakes.record(q, feedback);
   }
   countInsight(row, sample);
   // The schedule itself remains in vl.srs and may change after this submission.

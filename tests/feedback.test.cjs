@@ -37,12 +37,13 @@ test('all feedback variants retain the target, use the displayed source and neve
         assert.doesNotMatch(step.text, /[<>{}~]|personal unverified|undefined|[ˈəɪ]/,id);
         assert.doesNotMatch(step.text, step.lang==='en' ? /[가-힣]/ : /[a-z]/i,id);
       }
-      const read = new Set(steps.map(s=>s.row));
+      // 기본 해설 듣기는 더보기를 읽지 않습니다.
+      assert.ok(steps.every(s => !extra.some(r=>r.id===s.row)), id);
+      const full = app.explanationSteps(q, fb, {detail:'full'});
+      const read = new Set(full.map(s=>s.row));
       for (const r of all) {
         if (!['mine','aside'].includes(r.role)) assert.ok(read.has(r.id),id+' '+r.text);
       }
-      const brief = app.explanationSteps(q, fb, {detail:'brief'});
-      assert.ok(brief.every(s => !extra.some(r=>r.id===s.row)), id);
       const english = app.explanationSteps(q, fb, {korean:false});
       assert.ok(english.length && english.every(s => s.lang==='en'),id);
       assert.ok(!english.some(s=>all[s.row].role==='incorrect'),id);

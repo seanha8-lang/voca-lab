@@ -13,7 +13,7 @@ const VOICE_OPTIONS = {
   explain: [true, false],
   narrate: ['manual', 'wrong', 'all'],
   korean: [true, false],
-  detail: ['full', 'brief'],
+  detail: ['brief', 'full'],
   repeats: [1, 2, 3, 4, 5, 10],
 };
 function voicePrefs() {

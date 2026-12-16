@@ -287,6 +287,7 @@ function feedbackPanel(q) {
       <div><b>${headline}</b>
       <small>${fb.ok ? (fb.gold ? '골드 코인 +' + fb.gold : '잘했어요!') : noteSaved ? '오답노트에 저장했어요' : '천천히 다시 읽어 봐요.'}</small></div>
     </div>
+    ${typeof Mistakes !== 'undefined' ? Mistakes.badge(q, fb) : ''}
     ${renderExplanation(q, fb)}</section>`;
 }
 

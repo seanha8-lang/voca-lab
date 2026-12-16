@@ -194,7 +194,7 @@ function hfFeedback(slow = false, details = false) {
   const pref = voicePrefs();
   const result = fb.skipped ? '정답을 확인해 볼게요.' : fb.ok ? '정답이에요.' : '오답이에요.';
   const steps = pref.explain
-    ? explanationSteps(q, fb, { detail: details ? 'full' : pref.detail })
+    ? explanationSteps(q, fb, { detail: details ? 'full' : 'brief' })
     : [{ lang: 'en', text: modelSentence(q, fb) }];
   steps.unshift(...koSteps(result));
   const parts = pref.answerAudio ? steps : koSteps(result);
