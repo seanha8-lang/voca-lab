@@ -298,7 +298,7 @@ function reviewPicker(q, fb) {
   const now = srsChoice(S.mode, q.id);
   const label = (REVIEW_CHOICES.find(([value]) => value === now) || REVIEW_CHOICES[0])[1];
   return `<details class="review-pick">
-    <summary>${ic('refresh', 15)} 다시 볼 날 <span id="reviewPickNow">${label}</span> <span class="review-change">바꾸기</span></summary>
+    <summary>${ic('refresh', 15)} 복습 날짜 <span id="reviewPickNow">${label}</span> <span class="review-change">바꾸기</span><span class="review-close" aria-label="닫기">✕</span></summary>
     <div class="review-chips" role="group" aria-label="다음 복습 시점">${REVIEW_CHOICES.map(([value, label]) =>
       `<button type="button" data-c="${value}" class="${value === now ? 'on' : ''}" aria-pressed="${value === now}" onclick="pickReview('${value}')">${label}</button>`).join('')}</div>
     <small id="reviewPickNote">${esc(reviewChoiceStatus(now))}</small></details>`;
