@@ -1167,3 +1167,39 @@ html[data-mode='dark'] .hint-pos {
   font-size: 12px;
   color: var(--ink3);
 }
+
+/* 틀린 문제의 다음 복습 시점 선택 */
+.review-pick {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line);
+}
+.review-pick b {
+  font-size: 13px;
+}
+.review-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+.review-chips button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+.review-chips button.on {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+  font-weight: 700;
+}
+.review-pick small {
+  font-size: 12px;
+  color: var(--ink3);
+}

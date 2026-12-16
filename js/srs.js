@@ -111,6 +111,39 @@ function srsUpdate(t, id, ok) {
   var gap = ok ? SRS_GAP[Math.max(0, stage - 1)] : 1;
   LS.set(srsKey(t, id), JSON.stringify({ stage: stage, d: todayStr(), due: dateKeyOffset(gap) }));
 }
+/* 틀린 문제에서 학습자가 직접 고르는 다음 복습 시점.
+   고르지 않으면 기존처럼 내일 복습합니다. 'off'는 복습 목록에서 뺍니다.
+   같은 문항을 나중에 다시 풀면 srsUpdate가 새 기록을 써서 일정이 다시 시작됩니다. */
+var REVIEW_CHOICES = [
+  ['1', '내일'],
+  ['7', '1주 뒤'],
+  ['14', '2주 뒤'],
+  ['30', '1개월 뒤'],
+  ['90', '3개월 뒤'],
+  ['off', '다시 안 보기'],
+];
+function srsChoose(t, id, choice) {
+  var o = srsGet(t, id) || { stage: 0 };
+  if (choice === 'off') {
+    LS.set(srsKey(t, id), JSON.stringify({ stage: num(o.stage, 0), d: todayStr(), due: o.due || dateKeyOffset(1), off: true }));
+    return;
+  }
+  var days = Math.max(1, Math.min(365, parseInt(choice, 10) || 1));
+  LS.set(srsKey(t, id), JSON.stringify({ stage: 0, d: todayStr(), due: dateKeyOffset(days), pick: days }));
+}
+function srsChoice(t, id) {
+  var o = srsGet(t, id);
+  if (!o) return '1';
+  if (o.off) return 'off';
+  return o.pick ? String(o.pick) : '1';
+}
+function reviewChoiceStatus(choice) {
+  if (choice === 'off') return '복습 목록에서 뺐어요. 오답노트에는 그대로 남아 있어요.';
+  var days = parseInt(choice, 10) || 1;
+  var due = dateKeyOffset(days);
+  var md = due.split('-');
+  return (days === 1 ? '내일' : +md[1] + '월 ' + +md[2] + '일에') + ' 복습 탭에 다시 나와요.';
+}
 function reviewSchedule() {
   const rows = [];
   for (const key of LS.keys('vl.srs.')) {
@@ -118,7 +151,7 @@ function reviewSchedule() {
     if (!match) continue;
     const [, type, id] = match;
     const row = readJSON(key);
-    if (!findQ(type, id) || !row || !/^\d{4}-\d{2}-\d{2}$/.test(row.due)) continue;
+    if (!findQ(type, id) || !row || row.off || !/^\d{4}-\d{2}-\d{2}$/.test(row.due)) continue;
     rows.push({ type, id, due: row.due, d: row.d, stage: num(row.stage, 0), rep: true, srs: true });
   }
   return rows.sort((a, b) => a.due.localeCompare(b.due) || a.stage - b.stage);

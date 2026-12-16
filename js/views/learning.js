@@ -288,7 +288,32 @@ function feedbackPanel(q) {
       <small>${fb.ok ? (fb.gold ? '골드 코인 +' + fb.gold : '잘했어요!') : noteSaved ? '오답노트에 저장했어요' : '천천히 다시 읽어 봐요.'}</small></div>
     </div>
     ${typeof Mistakes !== 'undefined' ? Mistakes.badge(q, fb) : ''}
+    ${reviewPicker(q, fb)}
     ${renderExplanation(q, fb)}</section>`;
+}
+
+// 틀린 문제: 다음 복습 시점을 학습자가 고릅니다. 기본값은 내일.
+function reviewPicker(q, fb) {
+  if (fb.ok || !q?.id || !['v', 'g', 'e'].includes(S.mode) || S.kind === 'trial') return '';
+  const now = srsChoice(S.mode, q.id);
+  return `<div class="review-pick" role="group" aria-label="다음 복습 시점">
+    <b>언제 다시 볼까요?</b>
+    <div class="review-chips">${REVIEW_CHOICES.map(([value, label]) =>
+      `<button type="button" data-c="${value}" class="${value === now ? 'on' : ''}" aria-pressed="${value === now}" onclick="pickReview('${value}')">${label}</button>`).join('')}</div>
+    <small id="reviewPickNote">${esc(reviewChoiceStatus(now))}</small></div>`;
+}
+
+function pickReview(choice) {
+  const q = curQ();
+  if (!q?.id) return;
+  srsChoose(S.mode, q.id, choice);
+  document.querySelectorAll('.review-pick button').forEach((b) => {
+    const on = b.dataset.c === choice;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const note = document.getElementById('reviewPickNote');
+  if (note) note.textContent = reviewChoiceStatus(choice);
 }
 
 function lessonActions(q) {
