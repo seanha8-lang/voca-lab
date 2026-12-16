@@ -1170,14 +1170,40 @@ html[data-mode='dark'] .hint-pos {
 
 /* 틀린 문제의 다음 복습 시점 선택 */
 .review-pick {
-  margin: 10px 0 4px;
-  padding: 10px 12px;
+  margin: 8px 0 2px;
+  padding: 0 12px;
   border-radius: 12px;
-  background: var(--card, #fff);
   border: 1px solid var(--line);
 }
-.review-pick b {
+.review-pick summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 0;
   font-size: 13px;
+  color: var(--ink2);
+}
+.review-pick summary::-webkit-details-marker {
+  display: none;
+}
+.review-pick summary #reviewPickNow {
+  font-weight: 700;
+  color: var(--ink);
+}
+.review-pick .review-change {
+  margin-left: auto;
+  color: var(--purple);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.review-pick[open] .review-change {
+  visibility: hidden;
+}
+.review-pick small {
+  display: block;
+  padding-bottom: 10px;
 }
 .review-chips {
   display: flex;

@@ -296,11 +296,12 @@ function feedbackPanel(q) {
 function reviewPicker(q, fb) {
   if (fb.ok || !q?.id || !['v', 'g', 'e'].includes(S.mode) || S.kind === 'trial') return '';
   const now = srsChoice(S.mode, q.id);
-  return `<div class="review-pick" role="group" aria-label="다음 복습 시점">
-    <b>언제 다시 볼까요?</b>
-    <div class="review-chips">${REVIEW_CHOICES.map(([value, label]) =>
+  const label = (REVIEW_CHOICES.find(([value]) => value === now) || REVIEW_CHOICES[0])[1];
+  return `<details class="review-pick">
+    <summary>${ic('refresh', 15)} 다시 볼 날 <span id="reviewPickNow">${label}</span> <span class="review-change">바꾸기</span></summary>
+    <div class="review-chips" role="group" aria-label="다음 복습 시점">${REVIEW_CHOICES.map(([value, label]) =>
       `<button type="button" data-c="${value}" class="${value === now ? 'on' : ''}" aria-pressed="${value === now}" onclick="pickReview('${value}')">${label}</button>`).join('')}</div>
-    <small id="reviewPickNote">${esc(reviewChoiceStatus(now))}</small></div>`;
+    <small id="reviewPickNote">${esc(reviewChoiceStatus(now))}</small></details>`;
 }
 
 function pickReview(choice) {
@@ -314,6 +315,8 @@ function pickReview(choice) {
   });
   const note = document.getElementById('reviewPickNote');
   if (note) note.textContent = reviewChoiceStatus(choice);
+  const now = document.getElementById('reviewPickNow');
+  if (now) now.textContent = (REVIEW_CHOICES.find(([value]) => value === choice) || REVIEW_CHOICES[0])[1];
 }
 
 function lessonActions(q) {
