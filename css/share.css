@@ -1,0 +1,134 @@
+/* 마이 → 공유 링크 만들기 (릴스 설명란용 표현 세트 링크) */
+.share .nav h1 {
+  font-size: 21px;
+}
+.share-guide {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.share-box {
+  margin-bottom: 16px;
+}
+.share-box h2 {
+  font-size: 17px;
+}
+#share-count {
+  color: var(--ink2);
+  font-weight: 700;
+  font-size: 14px;
+}
+.share-picked {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.share-picked li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 6px 7px 12px;
+  border-radius: 13px;
+  background: var(--card2);
+}
+.share-picked li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.share-picked small {
+  display: block;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 680;
+}
+.share-picked b {
+  font-size: 15px;
+}
+.share-picked .iconbtn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.share-picked .iconbtn:disabled {
+  opacity: 0.3;
+}
+.share-picked .share-empty {
+  display: block;
+  color: var(--ink2);
+  font-size: 14px;
+  padding: 12px;
+}
+.share-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.share-link {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 14px;
+}
+.share-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.share-actions button {
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 750;
+}
+.share-actions button:not(.primary) {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.share-actions button:disabled {
+  opacity: 0.45;
+}
+.share-reset {
+  display: block;
+  margin: 8px auto 0;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font-size: 13px;
+  text-decoration: underline;
+}
+.share-match > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--card2);
+  color: var(--purple);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 18px;
+}
+.share-match.on {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+}
+.share-match.on > i {
+  background: var(--purple);
+  color: #fff;
+}

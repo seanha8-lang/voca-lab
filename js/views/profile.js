@@ -204,7 +204,6 @@ function viewStudy() {
     num(LS.get('vl.dc.' + todayStr() + '.o'), 0) +
     '</b><em>문제</em></div>' +
     '</section>' +
-    (typeof Mistakes !== 'undefined' ? Mistakes.panel() : '') +
     '<section class="panel">' +
     '<div class="panel-head"><h3>최근 14일</h3><span class="link">문제 수</span></div>' +
     rows +

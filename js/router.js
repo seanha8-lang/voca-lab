@@ -5,6 +5,7 @@ function view() {
   if (S.screen === 'loops') return viewLoops();
   if (S.screen === 'commute') return viewCommute();
   if (S.screen === 'loopdrill') return viewLoopDrill();
+  if (S.screen === 'sharelink') return viewShareLink();
   if (S.screen === 'learn') return viewLearn();
   if (S.screen === 'my') return viewMy();
   if (S.screen === 'talk') return viewTalk();
@@ -56,6 +57,7 @@ function render() {
   if (S.screen === 'shadow') shadowMounted();
   if (S.screen === 'commute') commuteMounted();
   if (S.screen === 'home') carouselMounted();
+  if (S.screen === 'sharelink') shareMounted();
   if (inLesson()) handsFreeMounted();
 }
 function go(scr) {
@@ -270,6 +272,7 @@ function viewReview() {
     'review',
     '복습',
     reviewCard() +
+      (typeof Mistakes !== 'undefined' ? Mistakes.panel() : '') +
       weakReviewHTML() +
       menuRow('note', '오답노트', 'openNotes("vocab")', noteCount() + '개') +
       menuRow('book', '내 단어장', 'go("wordbook")', wordCount() + '개') +
@@ -317,6 +320,7 @@ function viewMy() {
       menuRow('mic', '음성 학습 · 해설 설정', 'go("voice")') +
       menuRow('gear', '화면 · 소리 · 알림 설정', 'openSettings()') +
       menuRow('book', '학습 가이드', 'tutorial()') +
+      menuRow('sparkle', '공유 링크 만들기', 'go("sharelink")', '릴스 설명란용') +
       checkinCard() +
       planPanel() +
       pwaBanner()

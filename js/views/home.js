@@ -36,7 +36,7 @@ function afterParticle(word) {
 }
 
 /* ---------------- 홈 하단 3종 자동 회전 배너 ---------------- */
-// 오늘의 표현은 홈 중간의 '오늘의 표현' 바로가기와 겹쳐서, 홈 맨 아래는
+// 오늘의 표현은 홈 맨 위 '오늘의 미션' ①에 들어 있어서, 홈 맨 아래는
 // 매일 달라지는 세 가지 행동(대결·상점·자동 듣기)을 4.5초마다 보여 줍니다.
 const CAROUSEL_INTERVAL = 4500;
 let _carTimer = null;
@@ -264,7 +264,6 @@ function weeklyCard() {
 }
 
 function viewHome() {
-  const q = exprNext();
   const schedule = reviewSchedule(),
     due = srsDueIds(null, schedule);
   const queue = prepareMorning(due, schedule);
@@ -275,7 +274,5 @@ function viewHome() {
     ${mistakes ? menuRow('refresh', '남은 오답 복습하기', 'startMistakeReview()', mistakes + '개') : ''}
     <button class="surface shortcut" onclick="startSpeak()"><i>${ic('mic', 26)}</i>
       <span><b>7초 영어 말하기</b><small>${esc(spkFeatured().ko)}</small></span>${ic('chev', 20)}</button>
-    <button class="surface shortcut phrase" onclick="startExpr()"><i>${ic('chat', 25)}</i>
-      <span><em>오늘의 표현 · ${esc(q.title)}</em><b>${esc(q.expr)}</b><small>${esc(q.ko)}</small></span>${ic('chev', 20)}</button>
     ${weeklyCard()}${homeCarousel()}${pwaBanner()}</main>${tabBar('home')}`;
 }

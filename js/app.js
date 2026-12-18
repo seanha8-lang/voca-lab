@@ -85,7 +85,15 @@
       }
     }
   } catch (e) {}
-  if (!LS.get('vl.onboarded') && !S.pendingCh) obStart(false);
+  // 공유 링크(#set=…)는 온보딩보다 먼저: 처음 온 사람도 바로 그 세트를 풉니다.
+  var sharedStarted = false;
+  if (!S.pendingCh) {
+    try {
+      sharedStarted = openSharedFromHash();
+    } catch (e) {}
+  }
+  if (sharedStarted);
+  else if (!LS.get('vl.onboarded') && !S.pendingCh) obStart(false);
   else {
     if (S.pendingCh) S.sheet = 'ch_invite';
     render();

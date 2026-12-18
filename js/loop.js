@@ -1,4 +1,5 @@
-/* ---------------- 오늘의 루프 ----------------
+/* ---------------- 오늘의 미션 (코드 이름: Loop) ----------------
+   화면에는 '오늘의 미션'으로 보이고, 저장 키는 예전처럼 vl.loop.* 를 씁니다.
    홈 맨 위의 하루 체크리스트입니다.
    ① 표현 3개 배우기: 앱이 그날 아직 안 배운 어휘 1 · 문법 1 · 오늘의 표현 1을 골라
       평소 학습 화면으로 풉니다(하루 목표·복습 일정에 그대로 반영).
@@ -9,7 +10,8 @@
 
    기록은 새 키에만 씁니다. 기존 vl.* 기록의 형식은 바꾸지 않고, ②·③의 결과는
    복습 순서만 바꿀 뿐 복습 단계·점수·골드에는 반영하지 않습니다.
-     vl.loop.<날짜> = { date, picks:[{type,id}], drill:{done,ratings}, speak:{done,results} }
+     vl.loop.<날짜> = { date, picks:[{type,id}], got:['v.v1',…], drill:{done,ratings}, speak:{done,results} }
+       (got: 그날 ①에서 실제로 배운 표현. 다음 날 '어제 배운 표현 복습하기'에 씁니다.)
      vl.loop.first  = [{ type, id, since }]  // 다음 복습 때 맨 앞에 둘 표현 */
 const Loop = (() => {
   const firstKey = 'vl.loop.first';
@@ -66,6 +68,18 @@ const Loop = (() => {
   function attempted(p, date) {
     return LS.get(doneKey(p.type, p.id)) === date || srsGet(p.type, p.id)?.d === date;
   }
+  // Keeps which picks were learned on the mission's own day (st.got), because a
+  // later review moves their 'last solved' date forward.
+  function remember(st) {
+    const got = new Set(Array.isArray(st.got) ? st.got : []);
+    const size = got.size;
+    for (const p of st.picks) if (attempted(p, st.date)) got.add(unit(p));
+    if (got.size !== size) {
+      st.got = [...got];
+      save(st);
+    }
+    return got;
+  }
   function learned(st = today()) {
     return st.picks.every((p) => attempted(p, st.date));
   }
@@ -112,6 +126,34 @@ const Loop = (() => {
     const queue = st.picks.filter((p) => !attempted(p, st.date)).map((p) => ({ type: p.type, id: p.id }));
     if (!queue.length) return toast('오늘의 표현 3개를 모두 배웠어요');
     startQueue('loop', queue, { kind: 'loop' });
+  }
+
+  /* -------- 어제 배운 3개 복습하기 -------- */
+  // Only the expressions yesterday's mission actually taught. The row is hidden
+  // when there was no mission yesterday or nothing in it was learned.
+  function yesterdayPicks() {
+    const date = dateKeyOffset(-1);
+    const st = readJSON(dayKey(date), null);
+    if (!valid(st, date)) return [];
+    const got = remember(st);
+    return st.picks.filter((p) => got.has(unit(p)));
+  }
+  // Done once each of them has been answered today (any lesson counts).
+  function reviewed(picks = yesterdayPicks()) {
+    const date = todayStr();
+    return picks.length > 0 && picks.every((p) => attempted(p, date));
+  }
+  function review() {
+    const picks = yesterdayPicks();
+    if (!picks.length) return toast('어제 미션에서 배운 표현이 없어요');
+    savedLesson();
+    const saved = readJSON(lessonKey('loopreview'), null);
+    if (saved) return resumeLesson(saved);
+    const due = new Map(srsDueIds().map((row) => [row.id, row]));
+    const date = todayStr();
+    const left = picks.filter((p) => !attempted(p, date));
+    const queue = (left.length ? left : picks).map((p) => due.get(p.id) || { type: p.type, id: p.id });
+    startQueue('loop', queue, { kind: 'loopreview' });
   }
 
   /* -------- ③ 배운 표현 말해보기 -------- */
@@ -263,17 +305,21 @@ const Loop = (() => {
   /* -------- 홈 카드 -------- */
   function card() {
     const st = today();
+    remember(st);
     const isLearned = learned(st);
     const spoke = !!st.speak.done;
     const drilled = !!st.drill.done;
     const tomorrow = dateKeyOffset(1);
     const booked = st.picks.filter((p) => srsGet(p.type, p.id)?.due === tomorrow).length;
     const front = flaggedToday().length;
-    const done = Number(isLearned) + Number(spoke) + Number(isLearned);
+    const past = yesterdayPicks();
+    const pastDone = reviewed(past);
+    const done = Number(isLearned) + Number(spoke) + Number(isLearned) + Number(past.length > 0 && pastDone);
+    const total = past.length ? 4 : 3;
     const names = st.picks.map(label);
     const step = (n, state, title, detail, action, button, optional = false) => {
       const locked = state === 'locked';
-      const mark = state === 'done' ? ic('check', 17) : n;
+      const mark = state === 'done' ? ic('check', 17) : n === 0 ? ic('refresh', 16) : n;
       return `<li class="loop-step ${state}">
         <i aria-hidden="true">${mark}</i>
         <span><b>${title}${optional ? ' <em>선택</em>' : ''}</b><small>${detail}</small></span>
@@ -285,16 +331,17 @@ const Loop = (() => {
     };
     const lock = '① 표현 3개 배우기를 끝내면 열려요';
     return `<section class="surface loop" aria-labelledby="loop-title">
-      <div class="pair"><h2 id="loop-title">오늘의 루프</h2><b>${done}<span> / 3</span></b></div>
+      <div class="pair"><h2 id="loop-title">오늘의 미션</h2><b>${done}<span> / ${total}</span></b></div>
       <ol class="loop-steps">
+        ${past.length ? step(0, pastDone ? 'done' : 'open', '어제 배운 ' + past.length + '개 복습하기', esc(past.map(label).join(' · ')), 'Loop.review()', pastDone ? '다시' : '시작') : ''}
         ${step(1, isLearned ? 'done' : 'open', '표현 3개 배우기', esc(names.join(' · ')), isLearned ? '' : 'Loop.learn()', st.picks.some((p) => attempted(p, st.date)) ? '이어서' : '시작')}
         ${step(2, drilled ? 'done' : isLearned ? 'open' : 'locked', '이동 중 머릿속 연습', isLearned ? '한국어를 듣고 2초 뒤 정답 듣기' : lock, 'Loop.startDrill()', drilled ? '다시' : '시작', true)}
         ${step(3, spoke ? 'done' : isLearned ? 'open' : 'locked', '배운 표현 말해보기', isLearned ? (spoke ? '못 말한 표현 ' + speakMissed(st).length + '개' : '표현마다 새 상황 2개 · 6문제') : lock, 'Loop.speak()', spoke ? '다시' : '시작')}
-        ${step(4, isLearned ? 'done' : 'locked', '내일 복습', isLearned ? '내일 복습 ' + booked + '개 예약됨' + (front ? ' · 맨 앞 ' + front + '개' : '') : '①을 끝내면 자동으로 예약돼요', '', '')}
+        ${step(4, isLearned ? 'done' : 'locked', '내일 복습', isLearned ? '내일 복습 탭에 ' + booked + '개가 나와요' + (front ? ' · 맨 앞 ' + front + '개' : '') : '①을 끝내면 자동으로 예약돼요', '', '')}
       </ol></section>`;
   }
 
-  return { today, learned, card, learn, speak, answered, speakQueue, startDrill, play, rate, again, leaveDrill, viewDrill, firstIds, flag, speakMissed };
+  return { today, learned, card, learn, review, yesterdayPicks, noteLearned: () => remember(today()), speak, answered, speakQueue, startDrill, play, rate, again, leaveDrill, viewDrill, firstIds, flag, speakMissed };
 })();
 function loopCard() {
   return Loop.card();

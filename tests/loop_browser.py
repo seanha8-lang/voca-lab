@@ -69,7 +69,7 @@ class DailyLoop(unittest.TestCase):
         self.assertIn('done', self.step(1).get_attribute('class'))
         self.assertFalse(self.step(2).locator('button').is_disabled())
         self.assertFalse(self.step(3).locator('button').is_disabled())
-        self.assertIn('내일 복습 3개 예약됨', self.step(4).inner_text())
+        self.assertIn('내일 복습 탭에 3개가 나와요', self.step(4).inner_text())
 
         # ② Korean, a 2-second gap, the English answer, then a self-rating.
         self.step(2).locator('button').click()

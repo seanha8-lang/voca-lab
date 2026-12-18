@@ -147,6 +147,7 @@ function startMistakeReview() {
 function startNextSet() {
   if (S.resultType === 'e') return startExpr();
   if (S.resultType === 'loop') return goHome();
+  if (S.resultType === 'shared') return finishSharedSet();
   if (S.resultType === 'daily') return dailyCount() < goalV() ? openDaily() : goTab('learn');
   if (S.resultType === 'review') return goTab('review');
   startSet(S.resultType);
@@ -212,6 +213,7 @@ function nextQuestion() {
   Analytics.track('lesson_completed', lessonStats());
   if (S.reviewRun) Analytics.track('review_completed', lessonStats());
   if (S.kind !== 'loopspeak') LS.set('vl.lastWords', JSON.stringify(S.run.words));
+  if (S.kind !== 'trial' && typeof Loop !== 'undefined') Loop.noteLearned();
   if (S.chMode) return chFinish();
   S.screen = 'result';
   sfxComplete();

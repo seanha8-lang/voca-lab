@@ -75,7 +75,7 @@ test('③ and ② stay locked until ① is finished, ④ follows ①', () => {
   assert.equal(run('Loop.learned()'), true);
   card = run('Loop.card()');
   assert.doesNotMatch(card, /disabled/);
-  assert.match(card, /내일 복습 3개 예약됨/);
+  assert.match(card, /내일 복습 탭에 3개가 나와요/);
   assert.match(card, /<b>2<span> \/ 3<\/span><\/b>/);
 });
 
@@ -183,4 +183,73 @@ test('the hint in ③ shows the first letter of each word', () => {
   assert.match(html, /첫 글자/);
   assert.ok(html.includes(expected), html);
   assert.doesNotMatch(html, /추가 힌트 사용/);
+});
+
+test('어제 배운 표현 복습: hidden without yesterday, then only what yesterday taught', () => {
+  const { run, context } = app();
+  assert.doesNotMatch(run('Loop.card()'), /어제 배운/);
+  const st = clone(run('Loop.today()'));
+  // Only two of the three were learned yesterday.
+  for (const p of st.picks.slice(0, 2)) run(`solve('${p.type}','${p.id}'); srsUpdate('${p.type}','${p.id}', true)`);
+  context.__day = '2026-12-16';
+  run('S.localDate = todayStr()');
+  let card = run('Loop.card()');
+  assert.match(card, /오늘의 미션/);
+  assert.match(card, /어제 배운 2개 복습하기/);
+  assert.match(card, /<b>0<span> \/ 4<\/span><\/b>/);
+  run('Loop.review()');
+  assert.equal(run('S.kind'), 'loopreview');
+  assert.deepEqual(
+    clone(run('S.q.map(item => item.id)')),
+    st.picks.slice(0, 2).map((p) => p.id)
+  );
+  for (const p of st.picks.slice(0, 2)) run(`solve('${p.type}','${p.id}'); srsUpdate('${p.type}','${p.id}', true)`);
+  card = run('Loop.card()');
+  assert.match(card, /<b>1<span> \/ 4<\/span><\/b>/);
+  // Two days later there is no mission for "yesterday": the row hides again.
+  context.__day = '2026-12-18';
+  assert.doesNotMatch(run('Loop.card()'), /어제 배운/);
+});
+
+test('home has no separate 오늘의 표현 card, review tab shows 나의 실수 TOP 3 first', () => {
+  const { run } = app();
+  run(`LS.set('vl.onboarded', 1)`);
+  const home = run('viewHome()');
+  assert.doesNotMatch(home, /shortcut phrase/);
+  const review = run('viewReview()');
+  const top = review.indexOf('나의 실수 TOP 3');
+  assert.ok(top > 0 && top < review.indexOf('오답노트'));
+  assert.doesNotMatch(run('viewStudy()'), /나의 실수 TOP 3/);
+});
+
+test('#set= links: valid v/g/e ids only, in order, no duplicates, at most 10', () => {
+  const { run } = app();
+  assert.equal(run(`shareParse('#other=1')`), null);
+  assert.deepEqual(clone(run(`shareParse('#set=v45,g12,e3')`)), [
+    { type: 'v', id: 'v45' },
+    { type: 'g', id: 'g12' },
+    { type: 'e', id: 'e3' },
+  ]);
+  assert.deepEqual(
+    clone(run(`shareParse('#set=V45,%20v45,x1,v999999,s1,g12')`)).map((r) => r.id),
+    ['v45', 'g12']
+  );
+  const many = Array.from({ length: 15 }, (_, i) => 'v' + (i + 1)).join(',');
+  assert.equal(run(`shareParse('#set=${many}').length`), 10);
+});
+
+test('a shared set starts without onboarding and leaves every vl.* record format alone', () => {
+  const { run, store } = app();
+  run(`location = { hash: '#set=v45,g12,e3', pathname: '/voca-lab/', search: '', origin: 'https://x' };
+    history = { state: null, replaceState(s, t, url) { location.hash = ''; } };`);
+  assert.equal(run('openSharedFromHash()'), true);
+  assert.equal(run('S.kind'), 'shared');
+  assert.equal(run('S.resultType'), 'shared');
+  assert.deepEqual(clone(run('S.q.map(item => item.id)')), ['v45', 'g12', 'e3']);
+  assert.equal(run('location.hash'), '');
+  assert.equal(store.has('vl.onboarded'), false);
+  assert.equal(run(`shareLink(['v45','g12'])`), 'https://x/voca-lab/#set=v45,g12');
+  // After the set a newcomer is offered onboarding (its first trial question).
+  run('finishSharedSet()');
+  assert.equal(run('S.kind'), 'trial');
 });

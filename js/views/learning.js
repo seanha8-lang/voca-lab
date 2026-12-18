@@ -486,7 +486,13 @@ function viewResult(summary = false) {
     </section>
     <button class="primary" onclick="startSpeak('linked')">${ic('mic', 22)} ${linkedSpeaking().length ? '배운 표현 말하기' : '일반 말하기 연습'}</button>
     ${due ? menuRow('refresh', '남은 복습 풀기', 'startSrsReview()', due + '개') : ''}
-    ${menuRow('book', !summary ? '다음 세트' : '더 학습하기', summary ? 'goTab("learn")' : 'startNextSet()')}
+    ${
+      !summary && S.resultType === 'shared'
+        ? LS.get('vl.onboarded')
+          ? menuRow('book', '더 학습하기', 'goTab("learn")')
+          : menuRow('flag', '나에게 맞게 시작하기', 'finishSharedSet()', '1분 설정')
+        : menuRow('book', !summary ? '다음 세트' : '더 학습하기', summary ? 'goTab("learn")' : 'startNextSet()')
+    }
     ${menuRow('home', '홈으로', 'goHome()')}</main>`;
 }
 
